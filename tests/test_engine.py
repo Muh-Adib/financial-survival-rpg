@@ -79,3 +79,46 @@ class EngineTests(unittest.TestCase):
         self.fund(100000,operational=100000)
         self.assertEqual(self.e.hp('u','2026-11-21',pending_holds=10000)['daily_limit'],9000)
         self.assertEqual(self.e.hp('u','2026-12-02',fixed_daily_allowance=10000,today_spending=12000)['daily_variance'],-2000)
+
+    def test_journal_rejects_foreign_references_and_currency(self):
+        self.e.setup('other','2026-11-01','2026-12-01')
+        self.e.add_account('other','private')
+        self.e.db.execute("INSERT INTO virtual_pockets VALUES('other','private-pocket','OPERATIONAL')")
+        tx=self.post('opening','OPENING',100,account='bca')
+        for ref,currency in [('private','IDR'),('bca','USD')]:
+            with self.assertRaises(sqlite3.IntegrityError):
+                self.e.db.execute("INSERT INTO ledger_postings VALUES(?,?,?,?,?,?,?,?)",('u',tx,99,'FINANCIAL_ACCOUNT',ref,'DEBIT',1,currency))
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.e.db.execute("INSERT INTO pocket_postings VALUES(?,?,?,?,?)",('u',tx,99,'private-pocket',1))
+
+    def test_closed_cycle_rejects_late_journal_insert(self):
+        tx=self.post('opening','OPENING',100,account='bca')
+        self.e.db.execute("UPDATE financial_cycles SET status='CLOSED' WHERE owner_scope_id='u'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.e.db.execute("INSERT INTO ledger_postings VALUES(?,?,?,?,?,?,?,?)",('u',tx,99,'FINANCIAL_ACCOUNT','bca','DEBIT',1,'IDR'))
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.e.db.execute("INSERT INTO pocket_postings VALUES(?,?,?,?,?)",('u',tx,99,'unallocated',1))
+
+    def test_failed_post_rolls_back_all_journals(self):
+        self.fund(1000,operational=1000)
+        before=self.e.snapshot('u')
+        self.e.db.execute("CREATE TEMP TRIGGER fail_pocket BEFORE INSERT ON pocket_postings BEGIN SELECT RAISE(ABORT,'injected failure'); END")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.post('retry','EXPENSE',100,account='bca',pocket='operational')
+        self.assertEqual(self.e.snapshot('u'),before)
+        self.assertEqual(self.e.db.execute("SELECT COUNT(*) FROM transactions WHERE idempotency_key='retry'").fetchone()[0],0)
+        self.e.db.execute("DROP TRIGGER fail_pocket")
+        self.post('retry','EXPENSE',100,account='bca',pocket='operational')
+        self.assertEqual(self.e.balance('u','bca'),900)
+
+    def test_scope_local_idempotency_and_invalid_timestamp(self):
+        self.e.setup('other','2026-11-01','2026-12-01')
+        self.e.add_account('other','bca')
+        first=self.post('same','OPENING',100,account='bca')
+        second=self.e.post('other','same','OPENING',effective_at=T,amount=200,account='bca')
+        self.assertNotEqual(first,second)
+        for timestamp in ['2026-11-30','2026-11-30T10:00:00','invalid']:
+            with self.assertRaises(DomainError):
+                self.e.post('u','bad','INCOME',effective_at=timestamp,amount=1,account='bca')
+        self.assertEqual(self.e.balance('u','bca'),100)
+        self.assertEqual(self.e.balance('other','bca'),200)

@@ -4,7 +4,7 @@ One vertical slice per run. Status is evidence-based; do not mark complete befor
 
 | ID | Task | Acceptance gate | Status |
 |---|---|---|---|
-| M0-A | Revalidate baseline, audit opening/idempotency/timestamp/rollback and scope integrity; add noncontroversial adversarial regressions | Existing suite plus targeted tests; no policy change | Ready |
+| M0-A | Revalidate baseline, audit opening/idempotency/timestamp/rollback and scope integrity; add noncontroversial adversarial regressions | Existing suite plus targeted tests; no policy change | Draft: scope/currency and closed-cycle insert guards; pending regression |
 | M1-A | Receivable origination, repayment and write-off | Exact double entry; write-off leaves pockets unchanged; no double counting; owner isolation | Ready after M0-A |
 | M1-B | Asset purchase and manual valuation | Cost versus valuation, exact minor units and dated valuation; investment cash allocated once | Ready after M0-A |
 | M1-C | Asset sale/refund handling | Balanced journals, provenance, correct gain/loss; resolve valuation and refund edge cases first | Needs specification where ambiguous |
@@ -20,3 +20,5 @@ Refer to docs/IMPLEMENTATION_PLAN.md. Ask only when next slice genuinely depends
 
 ## Handoff
 Current baseline: M0 reference implementation, 12 previous local tests. Re-run before any new change; no CI or deployment claim. Keep the latest evidence in the corresponding PR, and update the queue after verification.
+
+M0-A candidate: four new regression cases cover scoped references/currency, late closed-cycle inserts, injected rollback, and scoped idempotency/timestamps. Opening balance policy remains undecided. Local clone failed DNS; exact candidate tests must run before merge.
