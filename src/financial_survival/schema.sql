@@ -60,3 +60,22 @@ CREATE TRIGGER IF NOT EXISTS ledger_postings_no_UPDATE BEFORE UPDATE ON ledger_p
 CREATE TRIGGER IF NOT EXISTS ledger_postings_no_DELETE BEFORE DELETE ON ledger_postings BEGIN SELECT RAISE(ABORT,'append-only'); END;
 CREATE TRIGGER IF NOT EXISTS pocket_postings_no_UPDATE BEFORE UPDATE ON pocket_postings BEGIN SELECT RAISE(ABORT,'append-only'); END;
 CREATE TRIGGER IF NOT EXISTS pocket_postings_no_DELETE BEFORE DELETE ON pocket_postings BEGIN SELECT RAISE(ABORT,'append-only'); END;
+
+-- Defense in depth for scoped references and immutable closed journals.
+CREATE TRIGGER IF NOT EXISTS ledger_scope_guard BEFORE INSERT ON ledger_postings
+WHEN NOT EXISTS (SELECT 1 FROM owner_scopes WHERE id=NEW.owner_scope_id AND base_currency=NEW.currency_code)
+ OR (NEW.account_ref_type='FINANCIAL_ACCOUNT' AND NOT EXISTS (
+ SELECT 1 FROM financial_accounts WHERE owner_scope_id=NEW.owner_scope_id AND id=NEW.account_ref_id AND currency_code=NEW.currency_code))
+BEGIN SELECT RAISE(ABORT,'invalid ledger scope or currency'); END;
+CREATE TRIGGER IF NOT EXISTS pocket_scope_guard BEFORE INSERT ON pocket_postings
+WHEN NEW.target_id<>'@UNFUNDED_DEFICIT' AND NOT EXISTS (
+ SELECT 1 FROM virtual_pockets WHERE owner_scope_id=NEW.owner_scope_id AND id=NEW.target_id)
+BEGIN SELECT RAISE(ABORT,'invalid pocket scope'); END;
+CREATE TRIGGER IF NOT EXISTS closed_ledger_insert_guard BEFORE INSERT ON ledger_postings
+WHEN EXISTS (SELECT 1 FROM transactions t JOIN financial_cycles c ON c.owner_scope_id=t.owner_scope_id AND c.id=t.cycle_id
+ WHERE t.owner_scope_id=NEW.owner_scope_id AND t.id=NEW.transaction_id AND c.status='CLOSED')
+BEGIN SELECT RAISE(ABORT,'closed cycle'); END;
+CREATE TRIGGER IF NOT EXISTS closed_pocket_insert_guard BEFORE INSERT ON pocket_postings
+WHEN EXISTS (SELECT 1 FROM transactions t JOIN financial_cycles c ON c.owner_scope_id=t.owner_scope_id AND c.id=t.cycle_id
+ WHERE t.owner_scope_id=NEW.owner_scope_id AND t.id=NEW.transaction_id AND c.status='CLOSED')
+BEGIN SELECT RAISE(ABORT,'closed cycle'); END;
