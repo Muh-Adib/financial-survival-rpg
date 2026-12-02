@@ -12,7 +12,7 @@ Selection follows the curated engineering references supplied by the project own
 | [GitHub Spec-Kit](https://github.com/github/spec-kit) | Spec-first workflow; reuse existing PRD and ADRs rather than scaffold again | spec-gate |
 | [RTK](https://github.com/rtk-ai/rtk) | Optional terminal output compression; preserve failure details | only if already approved and installed |
 | [ThumbGate](https://thumbgate.ai/learn/proof-before-claim-deploy-gate) | Proof before release claims | safe-release |
-| [Expo skills](https://github.com/expo/skills) | Conditional mobile implementation guidance | only if Expo selected |
-| [Anti-Slop](https://github.com/miqdadbadjuber/anti-slop) | Clear copy and non-generic design | M3 only |
+| Flutter SDK documentation (flutter.dev) | Native platform setup, widget testing and accessibility | mobile slices; verify installed SDK |
+| [Anti-Slop](https://github.com/miqdadbadjuber/anti-slop) | Clear copy and non-generic design | mobile UI slices |
 
 Defer Beads/Claude-Mem/CodeGraph/Ruler, orchestration frameworks and extra MCP integrations until actual measured need; Git plus the queue is adequate at current repo size. For upstream installation, inspect actual SKILL.md and scripts, provenance, license, network/data access and pinned revision; scan with a trusted local security tool if available. Never execute an unreviewed installation command. The public repo must not contain internal board content, IDs, personal records or secrets.

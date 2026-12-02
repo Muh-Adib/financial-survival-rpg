@@ -1,6 +1,8 @@
 # Financial Survival RPG
 
-**Milestone M1-B: tested local ledger, receivables and asset valuation — not a complete MVP or production service.**
+**Mobile-first transition: Flutter/Dart/SQLite Android and iOS. The Python M1-B engine is a reference only. The mobile source shell is not yet built or tested.**
+
+See [Mobile architecture](docs/MOBILE_ARCHITECTURE.md), [mobile setup](mobile/README.md) and [development queue](docs/DEV_QUEUE.md).
 
 A financial survival RPG powered by a real financial ledger. The original PRD, glossary, and four accepted ADRs are preserved in `docs/` without changes.
 
@@ -24,14 +26,14 @@ The demo creates a disposable in-memory database and runs the PRD's capped credi
 
 ## Architecture and decisions
 
-- Python + SQLite local-first prototype, selected from the PRD's open implementation choices. The Python engine is a portable executable reference for the future mobile/backend implementation; no Flutter or React Native decision is locked in.
+- Flutter/Dart/SQLite is the product target; the Python + SQLite prototype is an executable reference frozen at M1-B. Its tests are not evidence of mobile implementation.
 - All financial writes through `Engine.post`: `BEGIN IMMEDIATE` serializes writers database-wide (stronger, less concurrent than per-scope locking). Both journals and recovery event creation are committed atomically; invariant failures roll back. Financial and budget postings are independently append-only, with scope-aware keys.
 - Ledger balances are derived, not separately mutable caches. The budget deficit uses a reserved system target that is not a normal Virtual Pocket. No automatic debits to Vault/Bills. Direct protected-pocket use requires explicit approval.
 - One base currency per scope; this reference implements IDR only. `PARTY` is reserved in schema, not enabled in the API.
 - Idempotency keys are unique per Owner Scope; changed payloads on retry are rejected. Effective timestamps must include a timezone.
 - No network access, external integrations, dependencies, CI runner, or deployment are required for the test suite.
 
-## Supported scope (0.1)
+## Supported scope (Python reference only)
 
 Opening balances, income, cash expense, internal transfer with fee, pocket reallocation, capped CC accrual, CC settlement including deficit fallback, PayLater principal/interest posting, bank fee deficit, explicit deficit recovery, payday deficit recovery consent, basic HP calculations and cash-plus-receivables-plus-asset-valuation-minus-debt projection. Receivable origination, partial/full repayment, and full outstanding write-off are supported. Asset purchases from Investment Pocket and append-only manual valuation updates are supported. Recovery event generation is partial. The tests cover pooled liquidity, CC paths, fee deficit, PayLater, idempotency, append-only triggers, explicit approval, isolation, concurrency and HP arithmetic.
 
