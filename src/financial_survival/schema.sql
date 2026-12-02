@@ -91,3 +91,13 @@ CREATE TABLE IF NOT EXISTS receivables (
 ) STRICT;
 CREATE TRIGGER IF NOT EXISTS receivables_no_UPDATE BEFORE UPDATE ON receivables BEGIN SELECT RAISE(ABORT,'append-only'); END;
 CREATE TRIGGER IF NOT EXISTS receivables_no_DELETE BEFORE DELETE ON receivables BEGIN SELECT RAISE(ABORT,'append-only'); END;
+
+CREATE TABLE IF NOT EXISTS asset_holdings (
+ owner_scope_id TEXT NOT NULL, id TEXT NOT NULL, linked_account_id TEXT NOT NULL,
+ asset_type TEXT NOT NULL CHECK(asset_type IN ('GOLD','STOCK','MUTUAL_FUND','DEPOSITO','PROPERTY','VEHICLE','FX')),
+ quantity TEXT NOT NULL, acquired_at TEXT NOT NULL,
+ PRIMARY KEY(owner_scope_id,id), UNIQUE(owner_scope_id,linked_account_id),
+ FOREIGN KEY(owner_scope_id,linked_account_id) REFERENCES financial_accounts(owner_scope_id,id)
+) STRICT;
+CREATE TRIGGER IF NOT EXISTS asset_holdings_no_UPDATE BEFORE UPDATE ON asset_holdings BEGIN SELECT RAISE(ABORT,'append-only'); END;
+CREATE TRIGGER IF NOT EXISTS asset_holdings_no_DELETE BEFORE DELETE ON asset_holdings BEGIN SELECT RAISE(ABORT,'append-only'); END;

@@ -2,6 +2,7 @@ from contextlib import contextmanager
 from datetime import datetime, date, timezone
 from pathlib import Path
 import json
+import re
 import sqlite3
 import uuid
 
@@ -123,7 +124,15 @@ class Engine:
         # Linked receivable accounts are internal ledger refs, not physical accounts.
         for r in receivables.values():
             accounts.pop(r['linked_account_id'])
-        return dict(accounts=accounts,pockets=pockets,liquid=liquid,unfunded_deficit=self.allocation(s,DEFICIT),liabilities=liabilities,unfunded_cc_debt=max(cc-pockets['cc-reserve'],0),receivables=receivables,net_worth=liquid+receivable_total-liabilities)
+        assets={r['id']:self._asset_view(s,r) for r in self.db.execute('SELECT * FROM asset_holdings WHERE owner_scope_id=?',(s,))}
+        for a in assets.values(): accounts.pop(a['linked_account_id'])
+        return dict(assets=assets,accounts=accounts,pockets=pockets,liquid=liquid,unfunded_deficit=self.allocation(s,DEFICIT),liabilities=liabilities,unfunded_cc_debt=max(cc-pockets['cc-reserve'],0),receivables=receivables,net_worth=liquid+receivable_total+sum(a['current_valuation_minor'] for a in assets.values())-liabilities)
+
+    def _asset_view(self,s,r):
+        cost=self.balance(s,r['linked_account_id'])
+        latest=self.db.execute("SELECT request_json,effective_at FROM transactions WHERE owner_scope_id=? AND tx_type='ASSET_VALUATION' AND json_extract(request_json,'$[2].asset')=? ORDER BY rowid DESC LIMIT 1",(s,r['id'])).fetchone()
+        value=json.loads(latest['request_json'])[2]['amount'] if latest else cost
+        return dict(linked_account_id=r['linked_account_id'],asset_type=r['asset_type'],quantity=r['quantity'],acquisition_cost_minor=cost,current_valuation_minor=value,valuation_updated_at=latest['effective_at'] if latest else r['acquired_at'],unrealized_gain_minor=value-cost)
 
     def _receivable_view(self,s,r):
         remaining=self.balance(s,r['linked_account_id'])
@@ -167,7 +176,7 @@ class Engine:
                 return prior['id']
             cycle=self.cycle(s)
             currency=self.one('SELECT base_currency FROM owner_scopes WHERE id=?',(s,))[0]
-            n=money(data['amount']); j=[]; p=[]; events=[]; damage='NONE'
+            n=money(data['amount'],zero=kind=='ASSET_VALUATION'); j=[]; p=[]; events=[]; damage='NONE'
             def leg(t,a,d,v):
                 if v: j.append((t,a,d,money(v)))
             def fa(a,d,v):
@@ -212,6 +221,20 @@ class Engine:
                 a=data['account']; b=data['credit_card']; self._liquid(s,a); require(self.account(s,b)['account_subtype']=='CREDIT_CARD','not credit card')
                 require(n<=self.balance(s,b),'settlement exceeds debt'); fa(b,'DEBIT',n); fa(a,'CREDIT',n)
                 funded=min(n,self.allocation(s,'cc-reserve')); alloc('cc-reserve',-funded); deficit(n-funded)
+            elif kind=='ASSET_PURCHASE':
+                a=data['account']; rid=data['asset']; q=data['quantity']; typ=data['asset_type']
+                require(isinstance(rid,str) and bool(rid.strip()),'asset id required')
+                require(isinstance(q,str) and re.fullmatch(r'[0-9]{1,12}(?:\.[0-9]{1,8})?',q) and any(c in '123456789' for c in q),'invalid decimal quantity')
+                require(typ in ('GOLD','STOCK','MUTUAL_FUND','DEPOSITO','PROPERTY','VEHICLE','FX'),'invalid asset type')
+                self._liquid(s,a); self._source(s,'investment',n)
+                linked='@ASSET:'+rid
+                require(not self.db.execute('SELECT 1 FROM financial_accounts WHERE owner_scope_id=? AND id=?',(s,linked)).fetchone(),'asset already exists')
+                self.db.execute('INSERT INTO financial_accounts VALUES(?,?,?,?,?)',(s,linked,'OFF_BUDGET','ASSET',currency))
+                self.db.execute('INSERT INTO asset_holdings VALUES(?,?,?,?,?,?)',(s,rid,linked,typ,q,effective_at))
+                fa(linked,'DEBIT',n); fa(a,'CREDIT',n); alloc('investment',-n)
+            elif kind=='ASSET_VALUATION':
+                r=self.one('SELECT * FROM asset_holdings WHERE owner_scope_id=? AND id=?',(s,data['asset']))
+                require(timestamp>=datetime.fromisoformat(self._asset_view(s,r)['valuation_updated_at']),'valuation predates latest valuation')
             elif kind=='RECEIVABLE_ORIGINATE':
                 a=data['account']; b=data['pocket']; rid=data['receivable']
                 require(isinstance(rid,str) and bool(rid.strip()),'receivable id required')
