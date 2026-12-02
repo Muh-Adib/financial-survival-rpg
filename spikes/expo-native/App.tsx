@@ -16,14 +16,27 @@ async function databaseProbe(): Promise<string> {
     await db.runAsync(insert, 'u', 'one', validatePair(100, 100), 100);
     await db.runAsync(insert, 'v', 'one', 200, 200);
     let rejected = false;
+    let inserted = false;
     try {
       await db.withExclusiveTransactionAsync(async tx => {
-        await tx.runAsync(insert, 'u', 'two', 100, 100);
-        await tx.runAsync(insert, 'u', 'bad', 100, 99);
+        const result = await tx.runAsync(insert, 'u', 'two', 100, 100);
+        if (result.changes !== 1) throw new Error('Initial write did not occur');
+        inserted = true;
+        try {
+          await tx.runAsync(insert, 'u', 'bad', 100, 99);
+        } catch (error) {
+          // Only count the deliberately invalid statement as the expected failure.
+          if (!/constraint/i.test(String(error))) throw error;
+          rejected = true;
+          throw error;
+        }
       });
-    } catch { rejected = true; }
+    } catch (error) {
+      if (!inserted || !rejected) throw error;
+    }
     const row = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM probe_journal WHERE scope=?', 'u');
-    if (!rejected || row?.n !== 1) throw new Error('Rollback probe failed');
+    const other = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM probe_journal WHERE scope=?', 'v');
+    if (!inserted || !rejected || row?.n !== 1 || other?.n !== 1) throw new Error('Rollback probe failed');
     return 'Synthetic SQLite rollback passed; encryption not tested.';
   } finally {
     await db.closeAsync();
