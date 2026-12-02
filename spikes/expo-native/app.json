@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Financial Survival Native Spike",
+    "slug": "financial-survival-native-spike",
+    "version": "0.0.1",
+    "ios": {
+      "bundleIdentifier": "com.financialsurvival.nativeprobe"
+    },
+    "android": {
+      "package": "com.financialsurvival.nativeprobe",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_CONTACTS",
+        "android.permission.READ_SMS",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow camera access for the synthetic receipt test.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Face ID for the local authentication test."
+        }
+      ],
+      "expo-secure-store",
+      "expo-notifications"
+    ],
+    "updates": {
+      "enabled": false
+    }
+  }
+}
