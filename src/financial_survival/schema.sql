@@ -79,3 +79,15 @@ CREATE TRIGGER IF NOT EXISTS closed_pocket_insert_guard BEFORE INSERT ON pocket_
 WHEN EXISTS (SELECT 1 FROM transactions t JOIN financial_cycles c ON c.owner_scope_id=t.owner_scope_id AND c.id=t.cycle_id
  WHERE t.owner_scope_id=NEW.owner_scope_id AND t.id=NEW.transaction_id AND c.status='CLOSED')
 BEGIN SELECT RAISE(ABORT,'closed cycle'); END;
+
+-- Receivable metadata is immutable; outstanding principal is a ledger projection.
+CREATE TABLE IF NOT EXISTS receivables (
+ owner_scope_id TEXT NOT NULL REFERENCES owner_scopes(id), id TEXT NOT NULL,
+ linked_account_id TEXT NOT NULL, source_pocket_id TEXT NOT NULL,
+ principal_minor INTEGER NOT NULL CHECK(principal_minor>0),
+ PRIMARY KEY(owner_scope_id,id), UNIQUE(owner_scope_id,linked_account_id),
+ FOREIGN KEY(owner_scope_id,linked_account_id) REFERENCES financial_accounts(owner_scope_id,id),
+ FOREIGN KEY(owner_scope_id,source_pocket_id) REFERENCES virtual_pockets(owner_scope_id,id)
+) STRICT;
+CREATE TRIGGER IF NOT EXISTS receivables_no_UPDATE BEFORE UPDATE ON receivables BEGIN SELECT RAISE(ABORT,'append-only'); END;
+CREATE TRIGGER IF NOT EXISTS receivables_no_DELETE BEFORE DELETE ON receivables BEGIN SELECT RAISE(ABORT,'append-only'); END;

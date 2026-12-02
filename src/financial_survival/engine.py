@@ -118,7 +118,19 @@ class Engine:
         liquid=sum(v for a,v in accounts.items() if self.account(s,a)['account_class']=='ON_BUDGET_LIQUID')
         liabilities=sum(v for a,v in accounts.items() if self.account(s,a)['account_class']=='LIABILITY')
         cc=sum(v for a,v in accounts.items() if self.account(s,a)['account_subtype']=='CREDIT_CARD')
-        return dict(accounts=accounts,pockets=pockets,liquid=liquid,unfunded_deficit=self.allocation(s,DEFICIT),liabilities=liabilities,unfunded_cc_debt=max(cc-pockets['cc-reserve'],0),net_worth=liquid-liabilities)
+        receivables={r['id']:self._receivable_view(s,r) for r in self.db.execute('SELECT * FROM receivables WHERE owner_scope_id=?',(s,))}
+        receivable_total=sum(r['remaining_minor'] for r in receivables.values())
+        # Linked receivable accounts are internal ledger refs, not physical accounts.
+        for r in receivables.values():
+            accounts.pop(r['linked_account_id'])
+        return dict(accounts=accounts,pockets=pockets,liquid=liquid,unfunded_deficit=self.allocation(s,DEFICIT),liabilities=liabilities,unfunded_cc_debt=max(cc-pockets['cc-reserve'],0),receivables=receivables,net_worth=liquid+receivable_total-liabilities)
+
+    def _receivable_view(self,s,r):
+        remaining=self.balance(s,r['linked_account_id'])
+        require(0<=remaining<=r['principal_minor'],'invalid receivable balance')
+        written_off=self.db.execute("SELECT 1 FROM ledger_postings l JOIN transactions t ON t.owner_scope_id=l.owner_scope_id AND t.id=l.transaction_id WHERE l.owner_scope_id=? AND l.account_ref_type='FINANCIAL_ACCOUNT' AND l.account_ref_id=? AND t.tx_type='RECEIVABLE_WRITEOFF' LIMIT 1",(s,r['linked_account_id'])).fetchone()
+        status='ACTIVE' if remaining else ('WRITTEN_OFF' if written_off else 'PAID')
+        return dict(principal_minor=r['principal_minor'],remaining_minor=remaining,status=status,linked_account_id=r['linked_account_id'],source_pocket_id=r['source_pocket_id'])
 
     def hp(self,s,as_of,*,pending_holds=0, fixed_daily_allowance=None,today_spending=0):
         money(pending_holds,zero=True); money(today_spending,zero=True)
@@ -200,6 +212,24 @@ class Engine:
                 a=data['account']; b=data['credit_card']; self._liquid(s,a); require(self.account(s,b)['account_subtype']=='CREDIT_CARD','not credit card')
                 require(n<=self.balance(s,b),'settlement exceeds debt'); fa(b,'DEBIT',n); fa(a,'CREDIT',n)
                 funded=min(n,self.allocation(s,'cc-reserve')); alloc('cc-reserve',-funded); deficit(n-funded)
+            elif kind=='RECEIVABLE_ORIGINATE':
+                a=data['account']; b=data['pocket']; rid=data['receivable']
+                require(isinstance(rid,str) and bool(rid.strip()),'receivable id required')
+                self._liquid(s,a); require(self.pocket(s,b)=='OPERATIONAL','receivable requires operational pocket'); self._source(s,b,n)
+                linked='@RECEIVABLE:'+rid
+                require(not self.db.execute('SELECT 1 FROM financial_accounts WHERE owner_scope_id=? AND id=?',(s,linked)).fetchone(),'receivable or linked account already exists')
+                self.db.execute('INSERT INTO financial_accounts VALUES(?,?,?,?,?)',(s,linked,'OFF_BUDGET','RECEIVABLE',currency))
+                self.db.execute('INSERT INTO receivables VALUES(?,?,?,?,?)',(s,rid,linked,b,n))
+                fa(linked,'DEBIT',n); fa(a,'CREDIT',n); alloc(b,-n); damage='NORMAL_NEEDS'
+            elif kind in ('RECEIVABLE_REPAY','RECEIVABLE_WRITEOFF'):
+                r=self.one('SELECT * FROM receivables WHERE owner_scope_id=? AND id=?',(s,data['receivable']))
+                linked=r['linked_account_id']; remaining=self.balance(s,linked)
+                require(n<=remaining,'amount exceeds outstanding receivable')
+                if kind=='RECEIVABLE_REPAY':
+                    a=data['account']; self._liquid(s,a); fa(a,'DEBIT',n); alloc(r['source_pocket_id'],n)
+                else:
+                    require(n==remaining,'write-off must close remaining principal'); leg('EXPENSE','bad_debt','DEBIT',n)
+                fa(linked,'CREDIT',n)
             elif kind=='PAYLATER_ACCRUAL':
                 a=data['account']; require(self.account(s,a)['account_subtype']=='PAYLATER','not paylater'); leg('EXPENSE',data.get('category','general'),'DEBIT',n); fa(a,'CREDIT',n)
             elif kind=='PAYLATER_PAYMENT':
