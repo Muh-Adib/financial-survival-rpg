@@ -1,5 +1,9 @@
 # Financial Survival RPG — agent operating contract
 
+## Discovery branch checkpoint — 7 Dec 2026
+
+When assigned to product re-discovery, read [Product Re-Discovery and decision register](docs/discovery/PRODUCT-DISCOVERY.md) first. Current work is owner-led discovery only: record decisions, distinguish proposals from acceptance, keep canonical financial contracts intact, and stop at the next unresolved owner decision. Existing engineering queue remains historical/paused for this assignment. Do not start product implementation, native feasibility execution, automated runs, paid services, or merge while discovery is ongoing without explicit owner authorization. This checkpoint is on the discovery branch; it is not a change to main until reviewed and merged.
+
 Read this file first. Then read only the relevant skill in `.agents/skills/`, the relevant PRD/ADR sections, the current implementation plan and `docs/DEV_QUEUE.md`. The accepted PRD, glossary and ADRs are authoritative; no agent may silently replace them. These are project-local instructions, not a grant of additional permissions.
 
 ## Execution loop
