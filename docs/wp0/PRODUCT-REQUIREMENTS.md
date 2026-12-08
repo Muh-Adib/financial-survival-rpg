@@ -1,0 +1,41 @@
+# Master PRD — review candidate
+Source: D01–D60 and v1 baseline. Normative intent from accepted decisions; candidate details explicitly marked. See DOMAIN for posting and ARCHITECTURE for security. P0 means proposed first gated early-access baseline, not already built. No reduction of mandatory v1 financial requirements.
+
+## Vision and users
+Your life. Your adventure. A hybrid real-life financial RPG: playable entry, dependable daily finance, optional life adventure, actionable companion. Audience hypothesis: Indonesian adults becoming financially independent, employees, freelancers, students, people in recovery and stable earners. Not an accounting service, bank, lending service, investment adviser, psychological diagnosis or professional credential platform. No money movement, social wealth ranking, shame or compulsory game attendance.
+JTBD: understand actual available runway, obligations and options in minutes; record real activity; make feasible choices; see enduring growth without judging wealth. Survival/stability/building/growth/freedom are contextual chapters, not fixed wealth tiers. Nonfinancial actions and hardship are legitimate.
+Business: free core finance, recovery, correction, data access/export and earned progression (D11,D19). Optional deterministic cosmetics/content extensions only after separate commercial, platform and entitlement review. No pay-to-win, distressed upsell, loot boxes, gambling, debt referral or sale of financial data. No price fixed.
+
+## Requirements / acceptance
+All IDs are stable links for backlog and tests. A P0 user must be able to complete the integrated flow without external AI, paid entitlement or bank connection, except initial authenticated setup and canonical sync require connectivity.
+
+| ID | Requirement | P0 observable acceptance | Decisions |
+|---|---|---|---|
+| R01 | Browser playable prologue; fictional or voluntarily entered scenario, no account required | Value before install CTA; no real money needed; no auto-upload, optional privacy-safe share; reviewed fresh-start handoff | D01–D06 |
+| R02 | Progressive onboarding and owner scope, confirmed opening, unknown not zero | Create account, choose context/pocket templates, record once; no duplicate opening; review missing data | D07 D19 D23 D26 |
+| R03 | Accounts, virtual pockets, per-card reserves, protected allocations and recovery | Separate physical vs allocation; transfers don't duplicate money; actual insufficiency and protected preview verified | D13 D26 D33 D44–D53 |
+| R04 | Quick Log, Smart Repeat, reviewed inbox/basic import and catch-up | Offline durable draft; confirmed actual typed command; duplicates, wrong sources and failed parsing visible; no auto-post | D07.1 D15 D38 D39 D56 |
+| R05 | HP pools, adaptive/discipline, financial cycles and payday | Configurable pools, clear nominal/effective HP, conditional daily allowance/overtime; explicit transition and unchanged snapshot | D14 D34 D35 D37 D45 D46 D54 |
+| R06 | Commitments, income, calendar, debt/PayLater/CC | Scheduled vs paid; actual vs expected; principal/interest/fees; no duplicate expense; per-card shortage; partial payment | D26.1 D36 D37 D47 D55 |
+| R07 | Assets, restricted/off-budget, receivables and net worth | Manual dated value, purchase/sale, receivable collection/write-off; unknown valuations labelled; no double count | D26.3 D49–D52 |
+| R08 | Correction, reconciliation and data health | Linked active replacement, closed adjustment, refund and unidentified adjustment; observed vs ledger gap; no false reconciliation | D15 D39 D44 D48 D53 |
+| R09 | Goal planning and funding | Dedicated eligible pocket; nonfinancial goals; forecast distinct from funded/completed; cancel/pause no automatic transfer | D26.4 D33 |
+| R10 | Auth, isolation, encrypted offline cache, outbox and sync | Initial authenticated setup; pending and acknowledged amounts; account switch isolation; retries, conflicts, restore | D18–D25 D28 D56 |
+| R11 | Today and Finance reports/export | Daily snapshot, income/expense, cashflow, pocket/debt/wealth, cycle review, goal progress; lossless CSV/JSON; freshness and estimates | D29 D30 |
+| R12 | Avatar, progression, quest, skill and basic world | Distinct live status, valid permanent history, real vs cosmetic inventory; no XP for wealth, duplicate events, mere transfers or debt | D04 D05 D08 D16 D41–D43 |
+| R13 | Deterministic Companion and what-if | Evidence -> options -> simulation -> voluntary plan -> outcome; no AI mutation, no simulated financial achievement | D09 D17 D27 D29 D37 D40 |
+| R14 | Accessible Flutter experience and design system | Today/Finance/Journey/Companion/Quick Log; direct finance access, non-color cues, text scaling, reduced motion, privacy mode | D10 D10.1 D18 D30 D31 |
+| R15 | Security, backups and operational quality | Owner scope authorization, private DB, restore drill, logs redacted, export/deletion and recovery semantics; test gates | D22 D23 D28 D32 D59 |
+| R16 | Quality/release/engineering governance | Traceability, isolated synthetic testing, exact-SHA review, staged release and rollback; no critical financial/security/data loss defects | D12 D20 D32 D55–D60 |
+| R17 | Capability-adaptive BYOA | Local deterministic experience and reviewed portable context; supported MCP optional after permission/capability testing | D09.1 D27.1 D27.2 |
+| R18 | Currency aware and future owner scopes | One IDR base; integer money, original foreign amount metadata, no estimated FX as actual; USER only P0, PARTY schema-ready not enabled | D24 D26 D51 D52 |
+
+## Release scope
+P0 R01–R16/R18 plus R17 portable/manual fallback; minimal coherent RPG content/one basic world, no real-time 3D. Core ability to record assets/receivables/debt/refunds/corrections/recovery cannot be silently deferred. Source gaps block affected requirements; don't label incomplete flow ready.
+P1 conditional: richer quests/skills/world/reporting, alternative life paths, Android notification capture, local receipt OCR, iOS share/Shortcuts, verified opportunity research, remote/local MCP and consented recurring insight. Keep capabilities behind separate gates, permission revocation and manual fallback; no provider promised.
+P2 conditional: Party/family (roles, consent, funds transfer ownership), advanced FX, bank/provider links, business/investment, desktop, deterministic optional cosmetics/crafting, institutional licensing; no automatic approval of payments, service cost or integration. Reconcile full-product acceptance baseline with owner before removing a mandatory item. D57 B eventual complete agreed product; D58 C early access only after P0 scope and all applicable gates, limits transparent. No public launch now.
+## UX map
+Today shows avatar, actual/synced balance freshness, effective HP versus nominal, conditional runway, Shield and due commitments, data issue, suggested action. Finance: accounts, pockets, transaction detail, inbox, bills/income/debts, assets/receivables, reports/cycle. Quick Log: amount/source/type/pocket/category/date; confirm with preview; split event, fee, protection, receipt link, undo as correction. Journey: world, progression, skill tree, quests, goals, real/game inventory, chronicle. Companion: insights, simulation, recovery, skills/context, connections and permission preview. Settings: identity/devices, privacy/lock, sync health, export/deletion/recovery, accessibility.
+Every screen requires loading/empty/unknown/pending/offline/conflict/denied/error states where relevant; retry preserves draft; no false success. Financial information uses readable currency and separate status labels. Confirmation only when effect is clear; stale preview re-confirm. No core task behind a quest.
+## Validation hypotheses, not results
+Existing SOSTAC hypotheses: interviews 20–30; prologue 300 visitors, 25% start, 60% completion, 15% beta intent; first value <=60 seconds, quick log <=10 seconds, D7 >=40%, D30 >=20%. No mandatory streak. Re-evaluate sample, denominators, consent and instrumentation with owner before any external testing. At least one full financial cycle pilot, distinct financial and data health. No raw financial data in analytics. Test worker/freelancer/student/novice/recovery personas, low-end devices and network loss. All target values are hypotheses until observed.
