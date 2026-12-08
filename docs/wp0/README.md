@@ -13,6 +13,7 @@ This package consolidates accepted decisions, not implemented software. Start he
 | [ADR-AMENDMENTS](ADR-AMENDMENTS.md) | Explicit clause replacements and historical ADR status; draft consolidated amendments |
 | [DELIVERY-PLAN](DELIVERY-PLAN.md) | Master backlog, dependencies, acceptance criteria, release/validation gates |
 | [REVIEW-AND-BLOCKERS](REVIEW-AND-BLOCKERS.md) | Traceability, author-side review findings, open blockers and owner gates |
+| [OPEN-CONTRACT-PROPOSALS](OPEN-CONTRACT-PROPOSALS.md) | Concrete candidate resolutions for outstanding policy/engineering boundaries |
 | [LOCAL-AGENT-HANDOFF](LOCAL-AGENT-HANDOFF.md) | Copyable master prompt and evidence workflow |
 
 Status terms: ACCEPTED = explicitly selected owner policy; SPEC = derived requirement consistent with decisions; PROPOSED = engineering choice/threshold needing review or evidence; BLOCKED = unresolved material policy/permission/feasibility, no affected implementation; VERIFIED = actual evidence at exact SHA. Document presence is not implementation evidence. No runtimes executed, no market-fit claim, no sizing promise.

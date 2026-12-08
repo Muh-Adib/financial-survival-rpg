@@ -1,4 +1,6 @@
 # WP0 — Specification consolidation and engineering handoff
+
+**Historical WP0 seed.** Consolidated candidate now lives in [docs/wp0](../wp0/README.md). This seed is retained for provenance; no independent review or engineering GO yet.
 Status: IN PROGRESS — documentation only. Owner decision D60 C, 2026-12-08.
 Source checkpoint: 7edd3a02c759bd28d892ad9c001061d5a988b3da, draft PR #6. Numbered interview closed; specification and independent review NOT complete. No implementation, merge, deployment, infrastructure provisioning, paid service, real-user pilot, scheduled automation or deliberate CI execution authorized.
 

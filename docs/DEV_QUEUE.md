@@ -1,5 +1,7 @@
 # Development queue
 
+**HISTORICAL / PAUSED.** Use [WP0 delivery plan](wp0/DELIVERY-PLAN.md) for proposed new tasks. No work item below is active until explicit engineering GO. Preserve historical evidence.
+
 One vertical slice per run. Status is evidence-based; do not mark complete before tests and review. The PRD and accepted ADRs override this queue.
 
 | ID | Task | Acceptance gate | Status |
