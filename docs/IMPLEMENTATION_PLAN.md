@@ -1,5 +1,7 @@
 # Implementation plan and outstanding Grill Me decisions
 
+**HISTORICAL / PAUSED.** [WP0 index](wp0/README.md) and [master backlog](wp0/DELIVERY-PLAN.md) consolidate D01–D60; this plan records the older prototype only.
+
 ## M0 — Ledger foundation (current)
 - [x] Preserve PRD, glossary, and ADRs.
 - [x] Implement basic financial and budget journals, atomic writes, idempotency, scope isolation and integer money.

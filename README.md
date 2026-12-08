@@ -1,5 +1,7 @@
 # Financial Survival RPG
 
+**Current branch checkpoint:** D01–D60 closed; [WP0 consolidated specification candidate](docs/wp0/README.md) is under review. The text below documents the historical Python prototype, not the selected Flutter/Rust/PostgreSQL architecture or permission to run engineering. No implementation/merge/deployment authorized.
+
 **Milestone M1-B: tested local ledger, receivables and asset valuation — not a complete MVP or production service.**
 
 A financial survival RPG powered by a real financial ledger. The original PRD, glossary, and four accepted ADRs are preserved in `docs/` without changes.

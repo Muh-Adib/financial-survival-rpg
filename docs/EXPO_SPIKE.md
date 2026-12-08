@@ -1,5 +1,7 @@
 # Expo feasibility spike — evidence and handoff
 
+**HISTORICAL / SUPERSEDED DIRECTION.** D18/D24.2 select Flutter; D21 selects server authority. Do not resume Expo spike. Retain past evidence; see [WP0](wp0/README.md).
+
 Base: 03d029b6fcc07a35acfad054e7bc606a3d65fd64. Owner approved feasibility work, not unconditional migration. PR #4 Flutter remains draft; do not develop parallel product engines or merge either candidate until the decision.
 
 ## Executed locally 2026-12-02
