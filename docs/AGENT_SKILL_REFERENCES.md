@@ -1,5 +1,7 @@
 # Selected engineering skill references
 
+> **WP0 / Issue #9 Supersession Notice:** For active skill inventory, pinned commits, licenses, and progressive task routing under Flutter + Rust/PostgreSQL (`D18`–`D60`), use [SKILL-REGISTRY.md](SKILL-REGISTRY.md). Expo skills listed below are **REJECTED / DISABLED** for active work.
+
 Selection follows the curated engineering references supplied by the project owner. The local skills are original lightweight project procedures inspired by the listed methods, not installed or copied upstream packages. No third-party installation scripts or MCP servers are enabled.
 
 | Reference | Use | Activation |
