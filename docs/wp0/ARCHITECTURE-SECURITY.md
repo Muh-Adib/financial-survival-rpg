@@ -1,60 +1,81 @@
-# Architecture, API, security and operations — review candidate
-D18–D25, D27–D28, D31–D32, D52,D55,D56,D59. Selected technology direction Flutter/Dart + Rust/Axum/SQLx/PostgreSQL; exact versions and libraries remain evidence-gated. Do not migrate or install dependencies in WP0.
+# Architecture, API, Security and Operations — WP0 Closure Update
+Sources: `D18–D25, D27–D28, D31–D32, D52, D55, D56, D59`; formalized in [ADR-0008](../adr/adr_0008_rust_postgresql_modular_monolith.md)–[ADR-0013](../adr/adr_0013_staged_release_and_cost_governance.md). Resolves `FND-08`, `FND-09`, `FND-10`, `FND-14`, `FND-18`, `FND-24`. Do not implement app code or provision infrastructure until `G0` + explicit Owner GO.
 
-## Boundaries
-Flutter app: presentation, pure calculations/conditional preview, encrypted read replica, per-account pending outbox, native adapter boundary; no authoritative financial write. Browser prologue isolated fictional session, optional reviewed handoff, no real ledger or mandatory account. Rust modular monolith: identity/access, accounts/financial domain, posting/allocations, commitments/cycle/HP, projections, rewards, simulation, context/consent/companion, optional MCP, change feed and background jobs. One authoritative domain crate; service adapter handles authenticated scope and transactions; repositories cannot expose unrestricted balance CRUD. PostgreSQL private, one atomic transaction for accepted journal, pocket, lifecycle, durable ack/feed and authoritative reward evidence. Worker only when justified, durable idempotent job/outbox, no independent ledger. No mandatory Redis, Kafka, Kubernetes, vector DB or model API. Python frozen regression reference; update test expectations for explicit policy differences. Optional Rust FFI/WASM pure simulator only after evidence, not second ledger. No Tauri/Expo production migration.
+## System Boundaries & Web Prologue (`FND-18`, `FND-20`)
+- **Flutter Mobile Client (`D18 A`, `D24.2 A`):** Presentation, pure conditional previews, encrypted SQLCipher read replica, FIFO pending outbox, native capture adapters (`P1` conditional); **zero authoritative ledger commits**.
+- **Rust Authoritative Modular Monolith (`D24 C`, `D24.1 D`):** `Axum + Tokio + SQLx + PostgreSQL` hosting bounded modules: `identity`, `domain_ledger`, `accounts_pockets`, `commitments_cycles`, `reconciliation_inbox`, `projections_reports`, `sync_feed`, `progression_rpg`, `companion_sim`, `mcp_gateway` (`P1`), `audit_export`. Background worker strictly for idempotent non-ledger jobs (exports/scheduled checks). No Redis, Kafka, Kubernetes, or microservices unless load evidence demands.
+- **Browser Playable Prologue (`W4-06` / `FND-18`):** **Lightweight static TypeScript/HTML SPA** (not heavy Flutter Web bundle), using **`BigInt`** / decimal-string arithmetic validated against the single shared JSON golden corpus (`W1-04`). Runs 100% client-side with zero PII upload or telemetry; exports an optional one-way private handoff package (local JSON / QR / non-server deep link) reviewed explicitly inside `W4-02` onboarding.
+- **Python Reference (`M1-B`):** Frozen executable oracle (`src/financial_survival/`); update expectations explicitly for deliberate `D13–D56` policy changes. Defer Rust FFI/WASM unless measurable drift/perf evidence requires it; enforce 3-runtime parity via one shared JSON golden vector suite.
+
 ```mermaid
 flowchart TD
-  UI[Flutter UX] --> CACHE[Encrypted replica and pending outbox]
-  CACHE --> API[Typed HTTPS REST]
-  API --> AUTH[Identity and scope authorization]
-  AUTH --> APP[Application command and query services]
-  APP --> FIN[Financial domain and invariant checks]
-  FIN --> PG[Private PostgreSQL transaction]
-  APP --> SIM[Pure simulation and read projections]
-  APP --> RPG[Evidence and progression]
+  UI[Flutter UX] --> CACHE[SQLCipher Encrypted Replica + FIFO Outbox]
+  CACHE --> API[Typed HTTPS REST /v1]
+  API --> AUTH[OIDC + Scope Auth + Token Hygiene]
+  AUTH --> APP[Modular Monolith Services]
+  APP --> FIN[Checked i128 Financial Domain + Invariants]
+  FIN --> PG[(Private PostgreSQL: FORCE RLS + REVOKE UPDATE/DELETE)]
+  APP --> SIM[Pure Simulation & Read Projections]
+  APP --> RPG[Idempotent Evidence & Progression]
   RPG --> PG
-  PG --> FEED[Durable scoped change feed]
+  PG --> FEED[Dual-Sequence Feed: ledgerVersion & feedSequence]
   FEED --> CACHE
-  MCP[Optional scoped MCP] --> APP
-  PG --> BACKUP[Independent encrypted backup]
-  PRO[Accountless playable prologue] --> UI
+  MCP[Optional P1 MCP Gateway: RFC 8707 aud=mcp-gateway] --> APP
+  PG --> BACKUP[Off-Host Encrypted Backup + Restore Drill]
+  PRO[Static TS/BigInt Web Prologue] -->|One-Way Local Reviewed Handoff| UI
 ```
 
-## Conceptual schema / constraints (not migration)
-identity user internal immutable ID, external identity issuer+subject unique; devices/session and revocation; owner_scope ID type USER/PARTY, currency, version, timezone version, role; scope membership disabled PARTY API initially; account eligibility and currency; allocation pockets and protected flag, one system D and U per scope, reserve card unique; hp pools/membership active uniqueness; cycles one active per scope, immutable closed snapshot; command request unique(scope,idempotency_key), canonical request hash, result/status/ack seq; observed event source fingerprint/provenance and unresolved reason; journal event + financial postings and pocket postings, append-only composite scoped FKs; obligation/commitment/schedule links; asset/valuation/receivable/liability distinct economic identity and exact quantity; correction links and dedup; goal funding; recovery evidence; reward event/entitlement and rule version; feed sequence and snapshot checkpoints; consent/security audit. Projections rebuildable, not editable truth. Every query/write resolved by server scope, not caller-provided ID; cross-scope references rejected; scoped unique/index constraints. Candidate BIGINT monetary bounds checked with wider intermediate and explicit reject; no floats. Use DB transactions and domain validation, DB constraints/triggers/privileges for append-only and referential integrity; proof on real PG, not SQLite equivalence.
+## PostgreSQL Schema Hardening & Precision (`FND-10`, `ADR-0008`)
+- **Non-Superuser & Tenant Isolation:** Application connects via non-superuser DB role; every scoped table enforces `ENABLE ROW LEVEL SECURITY` + **`FORCE ROW LEVEL SECURITY`** bound to `SET LOCAL app.owner_scope_id = '<uuid>'` inside each transaction. Cross-scope refs rejected at both domain & composite FK layers.
+- **Append-Only Enforcement:** `REVOKE UPDATE, DELETE` on `transactions`, `ledger_postings`, `pocket_postings`, `asset_valuations`, `reconciliation_reclassifications`, `reward_events`, `security_audit_log`, plus DB triggers as defense-in-depth.
+- **Deterministic Lock Order (Deadlock Prevention):**
+  1. `SET LOCAL lock_timeout = '2000ms'` -> `SELECT ... FROM owner_scopes WHERE id = $1 FOR UPDATE` (timeouts map cleanly to retryable HTTP `503` with `Retry-After`).
+  2. Check/insert `(owner_scope_id, idempotency_key)` in `command_requests` (NEVER insert before scope lock).
+  3. Validate referents, versions, balances, invariants, checked `i64`/`i128` (and parse PG `SUM(BIGINT)` `NUMERIC` through checked `i128` overflow bounds).
+  4. Commit postings, inbox items, `ledger_version`/`feed_sequence`, `command_requests`, and `reward_events` atomically.
+- **Permanent Financial Idempotency:** Never TTL-prune `(owner_scope_id, idempotency_key)` records for active scopes (`FND-08`).
 
-## REST contract proposal
-Version prefix /v1; OpenAPI authored before code. JSON monetary signed/unsigned decimal strings per field, explicit currency, exact quantity decimal strings, timezone-aware ISO timestamps. Server controls user/scope, permission, version. Example (synthetic):
-```json
-{"commandId":"opaque-client-generated-id","type":"RECORD_EXPENSE","schemaVersion":1,"expectedVersion":17,"effectiveAt":"2026-12-08T10:00:00+07:00","payload":{"accountId":"bank-a","pocketId":"op-a","amountMinor":"50000","currency":"IDR","category":"food","observationId":"obs-a"}}
-```
-Envelope candidate: commandId, schemaVersion, type, effectiveAt, expectedVersion where relevant, consentToken/preview hash for protected or changed allocation, payload/provenance. Server adds recorded/committed stamps, actor, scope, policy version. Commands cover F01–F40 in DOMAIN; reject raw postings/balance edits. Example ack {commandId,status:"POSTED",transactionId,scopeVersion,sequence}; unresolved actual result {status:"NEEDS_RECONCILIATION",observationId,reason,scopeVersion}; validation/forbidden/stale/duplicate-key-mismatch explicit and safe without leaks. Ack lookup GET /commands/{id}; POST /commands; POST /previews (no mutation), GET /snapshot; GET /changes?cursor=...&limit=...; GET /accounts, /pockets, /cycles, /inbox, /reports, /commitments, /goals, /progression etc as scoped projections; export/delete and device/consent management separate step-up endpoints. No direct journal CRUD. HTTP 401/403, 409 stale/key mismatch, 422 invalid contract, 429 retry policy; unresolved accepted observation response distinct from canonical posting, use documented typed status. Exact schema/status versioning and cursor retention B03.
+## REST API & Semantic Sync Protocol (`FND-08`, `ADR-0009`)
+- **Versioned Endpoints (`/v1`):** `POST /v1/commands`, `GET /v1/commands/{id}`, `POST /v1/previews` (read-only), `GET /v1/snapshot`, `GET /v1/changes?cursor=...&limit=...`, scoped projection GETs (`/accounts`, `/pockets`, `/cycles`, `/inbox`, `/reports`, `/commitments`, `/goals`, `/progression`), plus step-up endpoints for export, deletion, and device/consent management.
+- **Two Staleness Classes:**
+  1. **Observed Actual Commands** (`RECORD_EXPENSE`, `RECORD_INCOME`, `CC_CHARGE`, `SETTLEMENT`, etc.): carry advisory `baseScopeVersion`. Evaluated against live locked state -> returns `200/201 POSTED` or durable `202 NEEDS_RECONCILIATION` (`observationId` persisted in inbox; NEVER discarded on stale version).
+  2. **Planned / Protected-Consent / Structural Commands** (`REALLOCATE`, `BREAK_SHIELD`, `RECOVER_DEFICIT`, `CLOSE_CYCLE`, `ACTIVE_REVERSAL`): carry strict `expectedLedgerVersion` + `previewHash`. Stale version or changed consent material impact returns `409 STALE_PREVIEW`; client re-previews, obtains fresh confirmation, and **mints a new `commandId`**.
+- **Dual Sequences & Causal Outbox:**
+  - `ledgerVersion`: increments ONLY on canonical `POSTED` ledger/allocation commits.
+  - `feedSequence`: increments on ALL synchronized state changes (`POSTED`, `NEEDS_RECONCILIATION`, inbox status, goals, rewards).
+  - Local SQLCipher outbox enforces strict FIFO execution with `dependsOnCommandId`; same key + same payload hash returns persisted ack; same key + different payload hash fails `409 IDEMPOTENCY_PAYLOAD_MISMATCH`.
+  - Cursor expiration triggers atomic `GET /v1/snapshot` bootstrap while **preserving pending outbox entries** and querying `GET /v1/commands/{id}` before retrying.
+  - *(Historical note: D21 Option C local device-writer handoff was explicitly superseded by `D21 A` server authority; `FND-24` fixed.)*
 
-## Command transaction protocol
-1 Verify token, session/device, server owner scope, payload schema and size. Normalize canonical payload/hash version; compare same scoped key. Existing same hash returns persisted result even after stale expectedVersion; changed payload rejects. 
-2 Serialize per scope (SELECT FOR UPDATE candidate). Under lock recheck idempotency, authorization, referents, versions, current funds and consent. Stale plan re-preview and require new consent if materially changed. Actual observations recorded durably even if cannot post; classify duplicate observations separate from same request retry.
-3 Build typed postings/lifecycle and evidence; check all invariants and checked arithmetic. Commit all financial/pocket/related updates, result ack and feed in one DB transaction, or rollback; unresolved observation persists without canonical financial changes. External side effects not in critical path; durable outbox with unique keys for approved worker if needed.
-4 Return durable ack; network timeout client retries exact key/payload or lookup. No auto duplicate due to new ID. Crash/failure injection test around before/after commit and ack loss.
-Sync initial authenticated online setup, encrypted local store, last ack sequence/freshness, actual pending and hypothetical projection separate. Local outbox immutable pending request; user edits through replacement/new command only with explicit relationship, no silent discard. Server serializes; no LWW. Cursor opaque/scope-bound monotonic stable pages; snapshot has consistent high-watermark; client apply changes + cursor atomically, restart safe. Cursor expired/revoked triggers snapshot bootstrap preserving pending outbox. Never claim synced if unacknowledged local event remains. Account switch isolates cache; expired/revoked session blocks server sync until valid; returning revoked device drafts quarantined for authorized review/export. D21 mentions device writer handoff candidate; D56 permits multiple pending devices with canonical ordering, no client-side authoritative writer. Offline authorization duration and export policy B03. Lost device recovers last acknowledged server data only, independent surviving backup needed for unsynced drafts; no recovery guarantee for lost local key.
- 
-## Identity, data, threat model
-Provider-neutral OIDC verified issuer/audience/signature/state/nonce/expiry/PKCE as appropriate; Google/verified email, Apple/passkeys are candidates. Do not link accounts by email alone; proof of both identities/step-up. Stable internal user ID; token rotation/revocation, device list, rate limit/anti-enumeration, verified recovery and notices; protect last recovery method. Local biometric unlock not authentication or encryption substitute. No bespoke master password. No use of actual user data in development.
-Data classes: canonical minimal financial/identity/reward/consent/audit server-readable encrypted at rest & TLS; encrypted local cache/outbox; sensitive raw capture/receipt/personal notes/Life Knowledge private local by default; opt-in scoped sharing only; no raw AI chat retention; sanitized operational metadata only. Server-readable ledger not E2EE. Export machine-readable CSV/JSON consistent checkpoint and provenance; sensitive context preview; retention/deletion policy including backups and legal obligations before real data; no logs/CI secrets or raw amounts. Explicit app lock, hide amounts, discreet notifications, switcher protection, clipboard/share review, screenshot limitations platform-dependent.
-| Threat | Control | Evidence gate |
+## Identity, Privacy, Encryption & UU PDP Compliance (`FND-14`, `ADR-0010`)
+- **Provider-Neutral Identity (`D23 C`, `OD-08a`):** Standards-based OIDC (`iss`, `aud`, signature, `exp`, `nonce`, `state`, PKCE). Proposed P0: Google OIDC + Verified Email OTP/Magic Link (plus **mandatory Sign in with Apple** per Apple Guideline 4.8 whenever iOS is enabled). Account linking requires proof of control of **both** identities (never auto-link by email); cannot remove last verified recovery method.
+- **Token Security:** Short-lived access tokens + rotating refresh tokens with **token-family reuse detection** (replay immediately revokes entire session family). Anti-enumeration rate limits; step-up auth for device revocation, data export, and account deletion.
+- **Device Encryption & Key-Loss UX (`ADR-0007` amended):**
+  - Random CSPRNG per-DB key stored in Keystore/Keychain with **`ThisDeviceOnly` / cloud auto-backup excluded**.
+  - SQLCipher encrypted on every connection, fail closed (zero plaintext fallback).
+  - **Key-Loss / Reinstall UX:** Show explicit notice that local unreadable drafts/LKP cannot be recovered without user's prior encrypted export -> require user confirmation -> wipe corrupt local file -> re-bootstrap canonical state from server.
+  - **Revoked Device Quarantine:** Sync returns `401/403`; pending drafts remain encrypted locally, recoverable via step-up re-auth on device or explicit passphrase-encrypted local export (`W3-04`/`W3-05`).
+- **UU PDP Compliance (`UU No. 27/2022`, `OD-08c`):**
+  - Server data minimized (`D22 C`: NOT zero-knowledge E2EE; notes, raw images/notifications, LKP local by default).
+  - Verified erasure request hard-deletes/crypto-shreds active PostgreSQL owner data immediately and enforces/discloses bounded off-host backup expiration (proposed `<=30 days`).
+
+## MCP & Companion Security (`FND-09`, `ADR-0012`)
+- **Audience Isolation (RFC 8707):** MCP OAuth 2.1 + PKCE tokens carry `aud = mcp-gateway`. `/v1/commands` middleware rejects `aud = mcp-gateway` unconditionally (`401/403`).
+- **Scope Minimization & Indirect Prompt Injection Defense:**
+  - Default MCP scope is **read-only** (`read_summary`, `read_debt_summary`, `read_goals`, `read_approved_context`, `read_skill_inventory`, `simulate_scenario`). `simulate_scenario` reads only fields allowed by the token's read scopes.
+  - Opt-in `draft:write` scope (`draft_recovery_plan`, `draft_quest`, `draft_week_review`, `draft_schedule`) enforces strict plain-text sanitization (strips HTML/Markdown active links, rejects non-allowlisted URLs), enforces bounded draft queue limits & rate limits, and attaches non-removable UI provenance: *"Draft dari AI Eksternal [Client] — Belum Diverifikasi"*.
+  - Zero SQL access, zero financial posting, zero XP award, zero auto-external submission.
+
+## Threat Control Matrix
+
+| Threat | Technical Control | Mandatory Evidence Gate |
 |---|---|---|
-| ID manipulation / cross-owner leakage | Server-resolved scope + scoped FKs + deny by default | real PG/API negative queries and references |
-| Replay/race/duplicate/corruption | scoped idempotency, hash, lock, atomic feed, append-only | concurrent commands, rollback and ack loss |
-| Account takeover/recovery abuse | verified identity, token revocation, step-up, rate limit | malicious linking, expired/revoked and recovery tests |
-| Stolen device/cache/backup | random per-DB key, platform keystore/keychain, encrypted storage, wrong-key fail closed | actual device DB unreadable, restart, key invalidation, migration; no plaintext fallback |
-| Leaked server/backup or admin misuse | TLS, private PG, least privilege, encryption, separate key management, time-bound audited break-glass | role/restore/access/log tests |
-| Malicious capture or imported file | file limits/schema allowlist, local parsing, dedup, no OTP or active content, review | synthetic malicious/oversize/duplicate/denied input |
-| MCP injection/exfiltration | untrusted content, exact tool schema, scope/consent, no write/SQL, rate/revoke/audit | adversarial permission/injection tests |
-| Outage/data loss | durable pending, snapshot recovery, encrypted independent backup/restore | power/network interruption and actual restore drill |
-| Supply chain and logs | pinned compatible dependencies, lockfile, review and vulnerability gate; sanitized telemetry | evidence at exact SHA, no secret exposure |
-Local SQLCipher or equivalent candidate; prove every connection encrypted, actual file wrong-key fail, no sensitive logs, device migration/restore, cache/outbox partition; key recovery distinct from login. On-device notification/OCR permissions on demand, source allowlist, reject OTP/auth data and unrelated/failed/pending messages, no raw upload, no accessibility bypass. iOS global listener not assumed; physical-device tests and share/Shortcuts fallback. No provider or native library selected.
- 
-## MCP and Companion interface
-Local deterministic insights always available on cached reviewed state. Portable reviewed context + skills first; remote gateway candidate in Rust monolith and local compatible MCP optional. OAuth/PKCE where supported, short-lived scoped token, consent expiry and revoke, audited owner isolation; no raw DB, raw transactions/notes denied default; never financial posting/reward issuance/external application. Tools candidate: read_summary, read_debt_summary, read_goals, read_approved_context, read_skill_inventory, simulate_scenario, draft_recovery_plan, draft_quest, draft_week_review, draft_schedule. Exact input/output typed schema, provenance/freshness, approved fields, rate limits, deny-by-default, review before external share. Connection center shows preview, scopes, clients, audit/revoke; revocation cannot erase already disclosed info. No provider availability or paid first-party inference claim. External automation user consent and verified provider capability, separate approval to run. 
-## Operations and release
-Minimum practical initial cost D59; isolated local/staging synthetic DB, production separate credentials/network/DB after explicit approval. Self-hosted container API and private PostgreSQL; no host or S3 assumed. Compare lean single-host staging vs isolated production/backup options; cost = compute + storage/backup + bandwidth + auth delivery + monitoring + maintenance + distribution, gather real quotes only once owner budget/provider scope authorized. Example 1k DAU*15 commands=15k/day ~0.174/sec average; 20x hypothetical peak ~3.47/sec, excluding reads/sync/export. Not capacity. Stress scenarios 1/10/50/100 concurrent sessions (proposed) then ramp to measured limits, realistic command/read ratio, multi-scope and hot-scope contention, p50/p95/p99 latency/error/locks/RSS/disk/IO, backup load and restore; agree thresholds before release, scale when sustained headroom/latency thresholds breached. Candidate RPO15m/RTO4h not SLA; owner choose target, backup destination/key custody and recovery owner. Migration rehearsal, backward-compatible API, safe roll-forward or verified rollback (never restore over unpreserved newer financial events), incident severity, monitoring without sensitive data, kill switch for optional adapters, pause new onboarding if integrity risk. No actual provisioning, paid service, external data or deployment authorized.
+| ID manipulation / cross-owner leak | Server-derived `owner_scope_id` + PG `FORCE ROW LEVEL SECURITY` + scoped FKs | Negative PG/API cross-owner & no-context queries (`W1-03`, `W3-01`) |
+| Replay / race / double-post / corrupt mutation | Deterministic `owner_scopes FOR UPDATE` lock + permanent idempotency + `REVOKE UPDATE/DELETE` + checked `i128` | 50-session contention, ack-loss, 90d retry & DB permission fail tests (`W2-01`, `W3-02`) |
+| Account takeover / token replay | OIDC validation, proof-both-sides linking, refresh-token reuse family revocation, step-up | Replay attack, email-only takeover & anti-enum tests (`W3-01`, `W8-02`) |
+| Stolen device / backup / key loss | CSPRNG key in `ThisDeviceOnly`, SQLCipher fail-closed, key-loss re-bootstrap | Physical device wrong-key fail, restart & reinstall drills (`W1-02`, `W3-05`) |
+| MCP injection / confused-deputy | RFC 8707 `aud=mcp-gateway` block on `/v1/commands`, read-only default, plain-text `draft_*` sanitize | Adversarial token replay & phishing prompt-injection tests (`W7-02`, `W8-02`) |
+| Outage / data loss / UU PDP erasure | FIFO outbox, snapshot bootstrap preserving pending, off-host encrypted backup + erasure audit | Chaos interruption, restore drill & erasure verification (`W9-01`, `W9-00`) |
+
+## Operations & Hosting Governance (`D59 B` / `OD-09`)
+Minimum initial staging cost without waiving production safety. Isolated local synthetic PG -> lean self-hosted staging -> isolated production upon `B05`/`OD-09` sign-off (host, region, monthly spend ceiling, backup target/custody, `RPO/RTO` targets, incident owner). Load ramp `1/10/50/100` concurrent sessions measuring predeclared dimensions (`W8-03`, `W9-01`). Kill-switch required for optional capture/MCP adapters and new onboarding pause if integrity risk arises.
