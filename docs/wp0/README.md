@@ -1,21 +1,21 @@
-# WP0 master specification — review candidate
-Date: 2026-12-08 | Owner authorization: D60 C | Source decision checkpoint: 0d361b545e20878cd4a7d10627aad67adfec02eb
-Status: DOCUMENTATION CANDIDATE / ENGINEERING NO-GO until independent review and explicit owner approval.
+# WP0 Master Specification — Closure Candidate
+- **Date:** 2026-12-10 | **Base PR #6 Candidate SHA:** `db3eaf29b169fe85bf25b1827f9508c4157efdad` | **Source Decision Checkpoint:** `0d361b545e20878cd4a7d10627aad67adfec02eb`
+- **Status:** `WP0 OWNER SIGNED OFF / G0 IMPLEMENTATION GO` — Product Owner (`Muh-Adib`, `2026-12-10`) approved all Recommended Defaults in [OWNER-DECISION-PACKET](OWNER-DECISION-PACKET.md) (`OD-01`–`OD-10`) and authorized full end-to-end engineering implementation (`W1`–`W10`).
 
-This package consolidates accepted decisions, not implemented software. Start here. [Owner decisions](../discovery/PRODUCT-DISCOVERY.md) retain the complete history. [Initial handoff](../discovery/WP0-SPECIFICATION-HANDOFF.md) is a historical seed. [PRD v1](../prd_technical_blueprint_v1.md), [glossary](../GLOSSARY.md), ADR0001–0007, README, IMPLEMENTATION_PLAN and DEV_QUEUE are retained as historical source evidence. Do not follow their superseded instructions. Decisions override conflicting clauses only; unchanged baseline requirements remain. No document silently authorizes scope cuts or technology changes.
+This package resolves `FND-01`–`FND-24` and locks `OD-01`–`OD-10` without editing historical baseline evidence ([Owner decisions](../discovery/PRODUCT-DISCOVERY.md), [PRD v1](../prd_technical_blueprint_v1.md), [Glossary](../GLOSSARY.md), `ADR-0001..0007`).
 
 | File | Responsibility |
 |---|---|
-| [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md) | Product contract, scope, requirements and UX |
-| [DOMAIN-AND-POSTING](DOMAIN-AND-POSTING.md) | Financial invariants, command/posting matrix, lifecycles, examples and domain blockers |
-| [ARCHITECTURE-SECURITY](ARCHITECTURE-SECURITY.md) | Architecture, conceptual schema, API/sync, threat model, MCP and operational contracts |
-| [GAME-UX-COMPANION](GAME-UX-COMPANION.md) | GDD, design system, UX journeys, deterministic intelligence, skills and BYOA |
-| [ADR-AMENDMENTS](ADR-AMENDMENTS.md) | Explicit clause replacements and historical ADR status; draft consolidated amendments |
-| [DELIVERY-PLAN](DELIVERY-PLAN.md) | Master backlog, dependencies, acceptance criteria, release/validation gates |
-| [REVIEW-AND-BLOCKERS](REVIEW-AND-BLOCKERS.md) | Traceability, author-side review findings, open blockers and owner gates |
-| [OPEN-CONTRACT-PROPOSALS](OPEN-CONTRACT-PROPOSALS.md) | Concrete candidate resolutions for outstanding policy/engineering boundaries |
-| [LOCAL-AGENT-HANDOFF](LOCAL-AGENT-HANDOFF.md) | Copyable master prompt and evidence workflow |
+| [OWNER-DECISION-PACKET](OWNER-DECISION-PACKET.md) | Consolidated owner decisions `OD-01`–`OD-10` with recommendations and copy-paste sign-off |
+| [TRACEABILITY-MATRIX](TRACEABILITY-MATRIX.md) | End-to-end 75-decision mapping (`Decision -> Capability -> R/F/ADR -> Task -> Test -> Phase`) |
+| [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md) | Product contract, `D11 ↔ D19B/D21A` reconciliation, `R01–R18` acceptance and UX map |
+| [DOMAIN-AND-POSTING](DOMAIN-AND-POSTING.md) | Financial invariants, `F01–F40` + sub-cases matrix, lifecycles (`RecoveryEvent`, cycles, time) |
+| [ARCHITECTURE-SECURITY](ARCHITECTURE-SECURITY.md) | Rust/PG hardening (`FORCE RLS`), sync protocol, identity/UU PDP, MCP RFC 8707 isolation |
+| [GAME-UX-COMPANION](GAME-UX-COMPANION.md) | GDD, anti-farming, `Life Rhythm`, WCAG 2.1 AA, 2.5D semantics, l10n, Companion & OJK guard |
+| [ADR-AMENDMENTS](ADR-AMENDMENTS.md) | Formal clause replacements and links to proposed [ADR-0008](../adr/adr_0008_rust_postgresql_modular_monolith.md)–[ADR-0013](../adr/adr_0013_staged_release_and_cost_governance.md) |
+| [DELIVERY-PLAN](DELIVERY-PLAN.md) | Synchronized dependency graph, `47` work items (`40 P0/4 P1/3 P2`), `G0–G6c` gates & metrics |
+| [REVIEW-AND-BLOCKERS](REVIEW-AND-BLOCKERS.md) | `FND-01`–`FND-24` disposition register, `B01`–`B07` blockers and static audit summary |
+| [OPEN-CONTRACT-PROPOSALS](OPEN-CONTRACT-PROPOSALS.md) | Independently reviewed contract resolutions (`CP01`–`CP06`) |
+| [LOCAL-AGENT-HANDOFF](LOCAL-AGENT-HANDOFF.md) | Copyable lead engineering prompt and exact-SHA evidence workflow |
 
-Status terms: ACCEPTED = explicitly selected owner policy; SPEC = derived requirement consistent with decisions; PROPOSED = engineering choice/threshold needing review or evidence; BLOCKED = unresolved material policy/permission/feasibility, no affected implementation; VERIFIED = actual evidence at exact SHA. Document presence is not implementation evidence. No runtimes executed, no market-fit claim, no sizing promise.
-
-D57 B complete-product target remains; D58 C changes timing to gated early access of an agreed P0; D59 B minimum-cost-first initial host, no waiver of production gates. Conditional P1/P2 candidates are not unconditional release promises. D60 permits documentation and review only. No implementation, merge, deployments, infrastructure, paid services, automation, external participant recruitment or real financial data use. Independent specification review is a separate gate and cannot be certified by the document author.
+Status terms: `ACCEPTED` = owner policy (`D01–D60`); `SPEC_DRAFT` = WP0 closure specification consistent with `D01–D60`; `AWAITING_OD` = depends on `OD-01–OD-10`; `BLOCKED_ENV` = missing host/device/infra evidence; `VERIFIED` = executed evidence at exact SHA. Zero application implementation, deployment, provisioning, or real financial data permitted prior to explicit Owner GO.
