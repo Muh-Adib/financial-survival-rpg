@@ -1,0 +1,1516 @@
+{
+  "schema_version": "1.0.0",
+  "source_spec": "docs/wp0/DOMAIN-AND-POSTING.md",
+  "owner_decisions_locked": "2026-12-10 (OD-01..OD-10 Option A)",
+  "canonical_cases": [
+    {
+      "id": "F01",
+      "title": "Opening eligible cash 1m once",
+      "tx_type": "OPENING_CASH",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "1000000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Equity:Opening",
+          "amount_minor": "1000000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "UNALLOCATED",
+          "delta_minor": "1000000"
+        }
+      ],
+      "delta_liquid_minor": "1000000",
+      "delta_net_worth_minor": "1000000",
+      "expected_http_status": 201,
+      "notes": "One-time idempotent opening; duplicate distinct key rejected 409",
+      "extra": {}
+    },
+    {
+      "id": "F01b",
+      "title": "Opening existing asset holding cost 2m, valuation 2.5m",
+      "tx_type": "OPENING_ASSET",
+      "dr_legs": [
+        {
+          "account": "H:gold_1",
+          "amount_minor": "2000000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Equity:Opening",
+          "amount_minor": "2000000"
+        }
+      ],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "2500000",
+      "expected_http_status": 201,
+      "notes": "NW uses dated valuation 2.5m; UNKNOWN marks NW incomplete",
+      "extra": {}
+    },
+    {
+      "id": "F01c",
+      "title": "Opening existing CC principal 800k + accrued interest 50k",
+      "tx_type": "OPENING_LIABILITY",
+      "dr_legs": [
+        {
+          "account": "Equity:Opening",
+          "amount_minor": "850000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "C_c_principal",
+          "amount_minor": "800000"
+        },
+        {
+          "account": "C_c_accrued",
+          "amount_minor": "50000"
+        }
+      ],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "-850000",
+      "expected_http_status": 201,
+      "notes": "R_c=0 until explicit allocation transfer",
+      "extra": {}
+    },
+    {
+      "id": "F01d",
+      "title": "Opening existing confirmed receivable Q 600k",
+      "tx_type": "OPENING_RECEIVABLE",
+      "dr_legs": [
+        {
+          "account": "Q:friend_1",
+          "amount_minor": "600000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Equity:Opening",
+          "amount_minor": "600000"
+        }
+      ],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "600000",
+      "expected_http_status": 201,
+      "notes": "L and P unchanged",
+      "extra": {}
+    },
+    {
+      "id": "F02",
+      "title": "Actual salary/payday 5m with confirmed recovery prefill 0",
+      "tx_type": "INCOME",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "5000000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Income:Salary",
+          "amount_minor": "5000000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "UNALLOCATED",
+          "delta_minor": "5000000"
+        }
+      ],
+      "delta_liquid_minor": "5000000",
+      "delta_net_worth_minor": "5000000",
+      "expected_http_status": 201,
+      "notes": "OD-04c A: payday_deficit_recovery_opt_in only prefills UI",
+      "extra": {}
+    },
+    {
+      "id": "F03",
+      "title": "Cash expense food 50k within Operational HP",
+      "tx_type": "EXPENSE",
+      "dr_legs": [
+        {
+          "account": "Expense:Food",
+          "amount_minor": "50000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "50000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-50000"
+        }
+      ],
+      "delta_liquid_minor": "-50000",
+      "delta_net_worth_minor": "-50000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F04",
+      "title": "Cash overspend 250k with Op=100k, Vault=400k, A=1m",
+      "tx_type": "EXPENSE",
+      "dr_legs": [
+        {
+          "account": "Expense:Food",
+          "amount_minor": "250000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "250000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-100000"
+        },
+        {
+          "target": "@UNFUNDED_DEFICIT",
+          "delta_minor": "-150000"
+        }
+      ],
+      "delta_liquid_minor": "-250000",
+      "delta_net_worth_minor": "-250000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "recovery_events": [
+          "OPERATIONAL_HP_DEPLETED",
+          "LIQUIDITY_ALLOCATION_DEFICIT"
+        ]
+      }
+    },
+    {
+      "id": "F05",
+      "title": "Internal transfer 500k A->B, 2.5k fee from source A (Friction=50k)",
+      "tx_type": "TRANSFER",
+      "dr_legs": [
+        {
+          "account": "B",
+          "amount_minor": "500000"
+        },
+        {
+          "account": "Expense:BankFee",
+          "amount_minor": "2500"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "502500"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-2500"
+        }
+      ],
+      "delta_liquid_minor": "-2500",
+      "delta_net_worth_minor": "-2500",
+      "expected_http_status": 201,
+      "notes": "Principal neutral; fee hits non-protected FrictionPocket",
+      "extra": {}
+    },
+    {
+      "id": "F05b",
+      "title": "Internal transfer 500k A->B, 2.5k fee deducted at destination B",
+      "tx_type": "TRANSFER",
+      "dr_legs": [
+        {
+          "account": "B",
+          "amount_minor": "497500"
+        },
+        {
+          "account": "Expense:BankFee",
+          "amount_minor": "2500"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "500000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-2500"
+        }
+      ],
+      "delta_liquid_minor": "-2500",
+      "delta_net_worth_minor": "-2500",
+      "expected_http_status": 201,
+      "notes": "FND-21 destination fee top-up",
+      "extra": {}
+    },
+    {
+      "id": "F06",
+      "title": "Pure reallocation Op->Vault 300k (consent checked on protected source)",
+      "tx_type": "REALLOCATE",
+      "dr_legs": [],
+      "cr_legs": [],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-300000"
+        },
+        {
+          "target": "VAULT",
+          "delta_minor": "300000"
+        }
+      ],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "OD-04b surplus R_c release <= max(R_c - C_c_principal, 0)",
+      "extra": {}
+    },
+    {
+      "id": "F07",
+      "title": "Explicit deficit recovery 150k from Unallocated (D=-150k -> 0)",
+      "tx_type": "RECOVER_DEFICIT",
+      "dr_legs": [],
+      "cr_legs": [],
+      "pocket_deltas": [
+        {
+          "target": "UNALLOCATED",
+          "delta_minor": "-150000"
+        },
+        {
+          "target": "@UNFUNDED_DEFICIT",
+          "delta_minor": "150000"
+        }
+      ],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "resolved_event": "LIQUIDITY_ALLOCATION_DEFICIT"
+      }
+    },
+    {
+      "id": "F08",
+      "title": "Bank admin fee 15k (Friction 5k, D fallback 10k)",
+      "tx_type": "BANK_FEE",
+      "dr_legs": [
+        {
+          "account": "Expense:BankFee",
+          "amount_minor": "15000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "15000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-5000"
+        },
+        {
+          "target": "@UNFUNDED_DEFICIT",
+          "delta_minor": "-10000"
+        }
+      ],
+      "delta_liquid_minor": "-15000",
+      "delta_net_worth_minor": "-15000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F09",
+      "title": "CC purchase 200k with Op=50k -> R_c +50k, Unfunded_CC +150k",
+      "tx_type": "CC_CHARGE",
+      "dr_legs": [
+        {
+          "account": "Expense:Shopping",
+          "amount_minor": "200000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "C_c_principal",
+          "amount_minor": "200000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-50000"
+        },
+        {
+          "target": "CC_RESERVE:c1",
+          "delta_minor": "50000"
+        }
+      ],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "-200000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "unfunded_cc_delta": "150000"
+      }
+    },
+    {
+      "id": "F10",
+      "title": "CC settlement 200k (R_c=50k, shortfall 150k -> D)",
+      "tx_type": "CC_SETTLEMENT",
+      "dr_legs": [
+        {
+          "account": "C_c_principal",
+          "amount_minor": "200000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "200000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "CC_RESERVE:c1",
+          "delta_minor": "-50000"
+        },
+        {
+          "target": "@UNFUNDED_DEFICIT",
+          "delta_minor": "-150000"
+        }
+      ],
+      "delta_liquid_minor": "-200000",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "Zero double expense or double HP deduction",
+      "extra": {}
+    },
+    {
+      "id": "F11",
+      "title": "Multi-card isolation settle Card A 1m (R_A=800k, R_B=500k untouched)",
+      "tx_type": "CC_SETTLEMENT",
+      "dr_legs": [
+        {
+          "account": "C_A_principal",
+          "amount_minor": "1000000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "1000000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "CC_RESERVE:cA",
+          "delta_minor": "-800000"
+        },
+        {
+          "target": "@UNFUNDED_DEFICIT",
+          "delta_minor": "-200000"
+        }
+      ],
+      "delta_liquid_minor": "-1000000",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "R_B_unchanged": "500000"
+      }
+    },
+    {
+      "id": "F12",
+      "title": "PayLater confirmed purchase 1.2m (approval alone = no post)",
+      "tx_type": "PAYLATER_ACCRUAL",
+      "dr_legs": [
+        {
+          "account": "Expense:Electronics",
+          "amount_minor": "1200000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "C_paylater_principal",
+          "amount_minor": "1200000"
+        }
+      ],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "-1200000",
+      "expected_http_status": 201,
+      "notes": "Not locked into R_c; linked to commitment",
+      "extra": {}
+    },
+    {
+      "id": "F13",
+      "title": "Installment payment 400k principal + 20k interest from Bills",
+      "tx_type": "PAYLATER_PAYMENT",
+      "dr_legs": [
+        {
+          "account": "C_paylater_principal",
+          "amount_minor": "400000"
+        },
+        {
+          "account": "Expense:Interest",
+          "amount_minor": "20000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "420000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "BILLS",
+          "delta_minor": "-420000"
+        }
+      ],
+      "delta_liquid_minor": "-420000",
+      "delta_net_worth_minor": "-20000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F14",
+      "title": "Cash loan borrowing received 500k (zero income, zero XP)",
+      "tx_type": "LOAN_BORROW",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "500000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "C_loan_principal",
+          "amount_minor": "500000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "UNALLOCATED",
+          "delta_minor": "500000"
+        }
+      ],
+      "delta_liquid_minor": "500000",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "xp_eligible": false
+      }
+    },
+    {
+      "id": "F15",
+      "title": "Loan principal repayment 250k from Bills",
+      "tx_type": "LOAN_REPAYMENT",
+      "dr_legs": [
+        {
+          "account": "C_loan_principal",
+          "amount_minor": "250000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "250000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "BILLS",
+          "delta_minor": "-250000"
+        }
+      ],
+      "delta_liquid_minor": "-250000",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F16",
+      "title": "OD-01 A Overdraft 150k (A=100k cash + 50k overdraft, Op=200k)",
+      "tx_type": "OVERDRAFT_EXPENSE",
+      "dr_legs": [
+        {
+          "account": "Expense:Emergency",
+          "amount_minor": "150000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "100000"
+        },
+        {
+          "account": "C_overdraft:A",
+          "amount_minor": "50000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-150000"
+        },
+        {
+          "target": "OVERDRAFT_RESERVE:A",
+          "delta_minor": "50000"
+        }
+      ],
+      "delta_liquid_minor": "-100000",
+      "delta_net_worth_minor": "-150000",
+      "expected_http_status": 201,
+      "notes": "HP drops full 150k immediately; L -100k == -150k + 50k",
+      "extra": {}
+    },
+    {
+      "id": "F16b",
+      "title": "OD-01 A Subsequent deposit 200k sweeps 50k overdraft + OverdraftReserve",
+      "tx_type": "OVERDRAFT_DEPOSIT_SWEEP",
+      "dr_legs": [
+        {
+          "account": "C_overdraft:A",
+          "amount_minor": "50000"
+        },
+        {
+          "account": "A",
+          "amount_minor": "150000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Income:Freelance",
+          "amount_minor": "200000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OVERDRAFT_RESERVE:A",
+          "delta_minor": "-50000"
+        },
+        {
+          "target": "UNALLOCATED",
+          "delta_minor": "200000"
+        }
+      ],
+      "delta_liquid_minor": "150000",
+      "delta_net_worth_minor": "200000",
+      "expected_http_status": 201,
+      "notes": "dL=+150k == -50k + 200k; zero double HP hit",
+      "extra": {}
+    },
+    {
+      "id": "F17",
+      "title": "Unpostable observed outflow 150k > recorded A 100k -> 202 NEEDS_RECONCILIATION",
+      "tx_type": "OBSERVED_UNPOSTED",
+      "dr_legs": [],
+      "cr_legs": [],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 202,
+      "notes": "Observation durably persisted in inbox; zero silent negative physical cash",
+      "extra": {}
+    },
+    {
+      "id": "F18",
+      "title": "OD-04a A Asset purchase 1m + 10k expensed acq fee",
+      "tx_type": "ASSET_PURCHASE",
+      "dr_legs": [
+        {
+          "account": "H:gold_2",
+          "amount_minor": "1000000"
+        },
+        {
+          "account": "Expense:TransactionFee",
+          "amount_minor": "10000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "1010000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "INVESTMENT",
+          "delta_minor": "-1010000"
+        }
+      ],
+      "delta_liquid_minor": "-1010000",
+      "delta_net_worth_minor": "-10000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F18b",
+      "title": "Goal pocket asset purchase laptop 8m",
+      "tx_type": "GOAL_ASSET_PURCHASE",
+      "dr_legs": [
+        {
+          "account": "H:laptop_1",
+          "amount_minor": "8000000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "8000000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "GOAL:laptop",
+          "delta_minor": "-8000000"
+        }
+      ],
+      "delta_liquid_minor": "-8000000",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "goal_milestone_retained": true
+      }
+    },
+    {
+      "id": "F19",
+      "title": "Model A asset manual valuation update 1m -> 1.2m (subledger only)",
+      "tx_type": "ASSET_VALUATION",
+      "dr_legs": [],
+      "cr_legs": [],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "200000",
+      "expected_http_status": 201,
+      "notes": "Zero financial journal; NW projects +200k valuation",
+      "extra": {}
+    },
+    {
+      "id": "F20",
+      "title": "Model A net-proceeds full disposal (cost 8m, val 5m, gross 4.5m, fee 100k)",
+      "tx_type": "ASSET_DISPOSAL",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "4400000"
+        },
+        {
+          "account": "Expense:DispFee",
+          "amount_minor": "100000"
+        },
+        {
+          "account": "Expense:RealizedLoss",
+          "amount_minor": "3500000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "H:car_1",
+          "amount_minor": "8000000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "UNALLOCATED",
+          "delta_minor": "4400000"
+        }
+      ],
+      "delta_liquid_minor": "4400000",
+      "delta_net_worth_minor": "-600000",
+      "expected_http_status": 201,
+      "notes": "5m subledger valuation retired -> NW drops 600k vs latest val (3.6m lifetime)",
+      "extra": {}
+    },
+    {
+      "id": "F21",
+      "title": "Originate enforceable receivable 1m from Operational",
+      "tx_type": "RECEIVABLE_ORIGINATE",
+      "dr_legs": [
+        {
+          "account": "Q:buddy",
+          "amount_minor": "1000000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "1000000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-1000000"
+        }
+      ],
+      "delta_liquid_minor": "-1000000",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F22",
+      "title": "Collect receivable principal 400k back to source Operational pocket",
+      "tx_type": "RECEIVABLE_REPAY",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "400000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Q:buddy",
+          "amount_minor": "400000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "400000"
+        }
+      ],
+      "delta_liquid_minor": "400000",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F22b",
+      "title": "Collect confirmed receivable interest 40k",
+      "tx_type": "RECEIVABLE_INTEREST",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "40000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Income:ReceivableInterest",
+          "amount_minor": "40000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "UNALLOCATED",
+          "delta_minor": "40000"
+        }
+      ],
+      "delta_liquid_minor": "40000",
+      "delta_net_worth_minor": "40000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F23",
+      "title": "Confirmed partial receivable write-off 200k (zero second HP hit)",
+      "tx_type": "RECEIVABLE_WRITEOFF",
+      "dr_legs": [
+        {
+          "account": "Expense:BadDebt",
+          "amount_minor": "200000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Q:buddy",
+          "amount_minor": "200000"
+        }
+      ],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "-200000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F23b",
+      "title": "Subsequent recovery of previously written-off debt 100k",
+      "tx_type": "BAD_DEBT_RECOVERY",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "100000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Income:BadDebtRecovery",
+          "amount_minor": "100000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "UNALLOCATED",
+          "delta_minor": "100000"
+        }
+      ],
+      "delta_liquid_minor": "100000",
+      "delta_net_worth_minor": "100000",
+      "expected_http_status": 201,
+      "notes": "Q untouched",
+      "extra": {}
+    },
+    {
+      "id": "F24",
+      "title": "Linked cash refund 100k to original Operational pocket (never auto-heals D)",
+      "tx_type": "EXPENSE_REFUND",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "100000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Expense:Food",
+          "amount_minor": "100000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "100000"
+        }
+      ],
+      "delta_liquid_minor": "100000",
+      "delta_net_worth_minor": "100000",
+      "expected_http_status": 201,
+      "notes": "Enforces remaining_refundable; prompts F07 if D<0",
+      "extra": {}
+    },
+    {
+      "id": "F25",
+      "title": "Cashback 10k to liquid account A",
+      "tx_type": "CASHBACK",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "10000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Income:Cashback",
+          "amount_minor": "10000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "UNALLOCATED",
+          "delta_minor": "10000"
+        }
+      ],
+      "delta_liquid_minor": "10000",
+      "delta_net_worth_minor": "10000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F25b",
+      "title": "Statement cashback 10k credited directly to CC principal",
+      "tx_type": "CC_STATEMENT_CASHBACK",
+      "dr_legs": [
+        {
+          "account": "C_c_principal",
+          "amount_minor": "10000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Income:Cashback",
+          "amount_minor": "10000"
+        }
+      ],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "10000",
+      "expected_http_status": 201,
+      "notes": "Excess R_c above principal becomes releasable per OD-04b",
+      "extra": {}
+    },
+    {
+      "id": "F26",
+      "title": "CC refund 100k reducing card principal (R_c untouched unless explicitly released)",
+      "tx_type": "CC_REFUND",
+      "dr_legs": [
+        {
+          "account": "C_c_principal",
+          "amount_minor": "100000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Expense:Shopping",
+          "amount_minor": "100000"
+        }
+      ],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "100000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F27",
+      "title": "Card cash overpayment excess 50k (C_c=200k, pay=250k, R_c=200k)",
+      "tx_type": "CC_OVERPAYMENT",
+      "dr_legs": [
+        {
+          "account": "C_c_principal",
+          "amount_minor": "200000"
+        },
+        {
+          "account": "IssuerCredit:c1",
+          "amount_minor": "50000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "250000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "CC_RESERVE:c1",
+          "delta_minor": "-200000"
+        },
+        {
+          "target": "@UNFUNDED_DEFICIT",
+          "delta_minor": "-50000"
+        }
+      ],
+      "delta_liquid_minor": "-250000",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "IssuerCredit excluded from L, included in NW",
+      "extra": {}
+    },
+    {
+      "id": "F27c",
+      "title": "Subsequent CC purchase 120k offset by IssuerCredit 50k (only new 70k reserves)",
+      "tx_type": "CC_CHARGE_OFFSET",
+      "dr_legs": [
+        {
+          "account": "Expense:Groceries",
+          "amount_minor": "120000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "IssuerCredit:c1",
+          "amount_minor": "50000"
+        },
+        {
+          "account": "C_c_principal",
+          "amount_minor": "70000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-70000"
+        },
+        {
+          "target": "CC_RESERVE:c1",
+          "delta_minor": "70000"
+        }
+      ],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "-120000",
+      "expected_http_status": 201,
+      "notes": "Zero double HP deduction on already-paid IssuerCredit",
+      "extra": {}
+    },
+    {
+      "id": "F28",
+      "title": "Confirmed negative reconciliation -650k (tracks unreclassified_minor=650k)",
+      "tx_type": "RECON_LOSS",
+      "dr_legs": [
+        {
+          "account": "Expense:ReconciliationLoss",
+          "amount_minor": "650000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "650000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "@UNFUNDED_DEFICIT",
+          "delta_minor": "-650000"
+        }
+      ],
+      "delta_liquid_minor": "-650000",
+      "delta_net_worth_minor": "-650000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "unreclassified_minor": "650000"
+      }
+    },
+    {
+      "id": "F29",
+      "title": "OD-03 A Confirmed positive reconciliation +500k -> non-spendable UNCLASSIFIED_REVIEW",
+      "tx_type": "RECON_GAIN",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "500000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Income:ReconciliationGain",
+          "amount_minor": "500000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "UNCLASSIFIED_REVIEW",
+          "delta_minor": "500000"
+        }
+      ],
+      "delta_liquid_minor": "500000",
+      "delta_net_worth_minor": "500000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "unreclassified_minor": "500000",
+        "spendable": false
+      }
+    },
+    {
+      "id": "F30",
+      "title": "Active-cycle atomic reversal + replacement (500k->50k; Vault-blocked parks PENDING_CORRECTION per OD-02 A)",
+      "tx_type": "ACTIVE_CORRECTION",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "450000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Expense:Dining",
+          "amount_minor": "450000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "450000"
+        }
+      ],
+      "delta_liquid_minor": "450000",
+      "delta_net_worth_minor": "450000",
+      "expected_http_status": 201,
+      "notes": "When reversing income moved to Vault/Bills with insufficient U, rejects into PENDING_CORRECTION per OD-02 A",
+      "extra": {}
+    },
+    {
+      "id": "F31",
+      "title": "OD-05a A Closed-cycle late unseen actual -100k via PriorCycleAdjustment in active cycle",
+      "tx_type": "CLOSED_CYCLE_ADJUSTMENT",
+      "dr_legs": [
+        {
+          "account": "Equity:PriorCycleAdjustment",
+          "amount_minor": "100000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "100000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "UNALLOCATED",
+          "delta_minor": "-100000"
+        }
+      ],
+      "delta_liquid_minor": "-100000",
+      "delta_net_worth_minor": "-100000",
+      "expected_http_status": 201,
+      "notes": "Active Operational HP & closed snapshot remain uncorrupted",
+      "extra": {}
+    },
+    {
+      "id": "F32",
+      "title": "Restricted / off-budget principal 5m released to eligible cash A",
+      "tx_type": "RESTRICTED_TO_ELIGIBLE",
+      "dr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "5000000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "Account:Restricted_1",
+          "amount_minor": "5000000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "UNALLOCATED",
+          "delta_minor": "5000000"
+        }
+      ],
+      "delta_liquid_minor": "5000000",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F32b",
+      "title": "Eligible cash 1m frozen into restricted account (Vault untouched)",
+      "tx_type": "ELIGIBLE_TO_RESTRICTED",
+      "dr_legs": [
+        {
+          "account": "Account:Restricted_1",
+          "amount_minor": "1000000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "1000000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-1000000"
+        }
+      ],
+      "delta_liquid_minor": "-1000000",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "D fallback if Op insufficient preserving Vault/Bills",
+      "extra": {}
+    },
+    {
+      "id": "F33",
+      "title": "Foreign cash purchase IDR 160k + FX fee 5k (USD metadata only)",
+      "tx_type": "FX_CASH_EXPENSE",
+      "dr_legs": [
+        {
+          "account": "Expense:Software",
+          "amount_minor": "160000"
+        },
+        {
+          "account": "Expense:FXFee",
+          "amount_minor": "5000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "165000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-165000"
+        }
+      ],
+      "delta_liquid_minor": "-165000",
+      "delta_net_worth_minor": "-165000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "original_currency": "USD",
+        "original_minor": "1000"
+      }
+    },
+    {
+      "id": "F33b",
+      "title": "Foreign CC purchase IDR 160k + FX fee 5k (USD metadata only)",
+      "tx_type": "FX_CC_CHARGE",
+      "dr_legs": [
+        {
+          "account": "Expense:Software",
+          "amount_minor": "160000"
+        },
+        {
+          "account": "Expense:FXFee",
+          "amount_minor": "5000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "C_c_principal",
+          "amount_minor": "165000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-165000"
+        },
+        {
+          "target": "CC_RESERVE:c1",
+          "delta_minor": "165000"
+        }
+      ],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "-165000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "original_currency": "USD",
+        "original_minor": "1000"
+      }
+    },
+    {
+      "id": "F34",
+      "title": "Deterministic split cash 100k + CC 200k from Op 150k (cash FIRST, CC SECOND -> UnfundedCC=150k, D=0)",
+      "tx_type": "SPLIT_CASH_CC",
+      "dr_legs": [
+        {
+          "account": "Expense:Travel",
+          "amount_minor": "300000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "100000"
+        },
+        {
+          "account": "C_c_principal",
+          "amount_minor": "200000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "OPERATIONAL",
+          "delta_minor": "-150000"
+        },
+        {
+          "target": "CC_RESERVE:c1",
+          "delta_minor": "50000"
+        }
+      ],
+      "delta_liquid_minor": "-100000",
+      "delta_net_worth_minor": "-300000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "unfunded_cc_delta": "150000",
+        "cash_leg_first": true
+      }
+    },
+    {
+      "id": "F35",
+      "title": "Goal funding consent transfer & cancel without auto-sweep",
+      "tx_type": "GOAL_NOOP_CANCEL",
+      "dr_legs": [],
+      "cr_legs": [],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "Pause/cancel executes zero automatic pocket sweeps",
+      "extra": {}
+    },
+    {
+      "id": "F36",
+      "title": "Partial commitment settlement 300k of 500k from Bills via 1-to-many link",
+      "tx_type": "COMMITMENT_SETTLE",
+      "dr_legs": [
+        {
+          "account": "Expense:Utilities",
+          "amount_minor": "300000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "300000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "BILLS",
+          "delta_minor": "-300000"
+        }
+      ],
+      "delta_liquid_minor": "-300000",
+      "delta_net_worth_minor": "-300000",
+      "expected_http_status": 201,
+      "notes": "",
+      "extra": {
+        "commitment_status": "PARTIAL"
+      }
+    },
+    {
+      "id": "F37",
+      "title": "Planned/simulation/inbox draft produces zero ledger/HP/XP side effects",
+      "tx_type": "SIMULATION_ONLY",
+      "dr_legs": [],
+      "cr_legs": [],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 200,
+      "notes": "",
+      "extra": {}
+    },
+    {
+      "id": "F38",
+      "title": "Cycle close/open locks immutable closed_snapshot_json & resets Disciplined quota carry-forward",
+      "tx_type": "CYCLE_CLOSE",
+      "dr_legs": [],
+      "cr_legs": [],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 200,
+      "notes": "OD-05c A resets quota carry-forward only; pocket cash stays untouched",
+      "extra": {}
+    },
+    {
+      "id": "F39",
+      "title": "Idempotent duplicate retry returns stored ack; mismatched payload rejects 409",
+      "tx_type": "IDEMPOTENCY_RETRY",
+      "dr_legs": [],
+      "cr_legs": [],
+      "pocket_deltas": [],
+      "delta_liquid_minor": "0",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 200,
+      "notes": "Mismatched hash -> 409 IDEMPOTENCY_PAYLOAD_MISMATCH",
+      "extra": {}
+    },
+    {
+      "id": "F40",
+      "title": "Accrued CC interest 40k then paid cash 40k from Bills without double expense",
+      "tx_type": "CC_INTEREST_PAYMENT",
+      "dr_legs": [
+        {
+          "account": "C_c_accrued",
+          "amount_minor": "40000"
+        }
+      ],
+      "cr_legs": [
+        {
+          "account": "A",
+          "amount_minor": "40000"
+        }
+      ],
+      "pocket_deltas": [
+        {
+          "target": "BILLS",
+          "delta_minor": "-40000"
+        }
+      ],
+      "delta_liquid_minor": "-40000",
+      "delta_net_worth_minor": "0",
+      "expected_http_status": 201,
+      "notes": "Expense:Interest was recorded at accrual time",
+      "extra": {}
+    }
+  ],
+  "edge_vectors": {
+    "CP02_MULTI_POOL_CAPACITY": {
+      "pools": [
+        {
+          "id": "OpA",
+          "nominal_minor": "200000",
+          "holds_minor": "50000"
+        },
+        {
+          "id": "OpB",
+          "nominal_minor": "300000",
+          "holds_minor": "0"
+        }
+      ],
+      "unfunded_deficit_minor": "-100000",
+      "expected_effective_caps": {
+        "OpA": "50000",
+        "OpB": "200000"
+      },
+      "expected_conservative_sum_le_L": "250000",
+      "L_minor": "400000"
+    },
+    "PARTIAL_LOT_DISPOSAL": {
+      "initial_cost_minor": "10000000",
+      "initial_qty": "3.00000000",
+      "sell_1_qty": "1.00000000",
+      "expected_cost_1_minor": "3333333",
+      "sell_2_qty": "2.00000000",
+      "expected_cost_2_minor": "6666667",
+      "exact_sum_minor": "10000000"
+    },
+    "DST_BOUNDARY_23H_25H": {
+      "tz": "America/New_York",
+      "start_date": "2026-03-07",
+      "end_date": "2026-03-09",
+      "expected_calendar_days": 2
+    },
+    "OVERFLOW_CHECKED_I128": {
+      "a_minor": "9223372036854775707",
+      "b_minor": "200",
+      "expected_result": "ERR_OVERFLOW_I64"
+    },
+    "ANCHOR_DUE_TODAY_VS_OVERTIME": {
+      "target_end_date": "2026-12-25",
+      "on_end_date_state": "DUE_TODAY",
+      "on_end_date_overtime_days": 0,
+      "next_day": "2026-12-26",
+      "next_day_state": "OVERTIME",
+      "next_day_overtime_days": 1
+    },
+    "FIXED_HORIZON_INCLUSIVE": {
+      "start_date": "2026-12-01",
+      "target_end_date": "2026-12-10",
+      "as_of_same_day": "2026-12-10",
+      "expected_remaining_days_same_day": 1,
+      "as_of_3_days": "2026-12-08",
+      "expected_remaining_days_3": 3
+    }
+  }
+}

@@ -1,0 +1,37 @@
+-- Rollback migration for 0001_initial_schema.up.sql (W1-05)
+DROP TABLE IF EXISTS security_audit_log CASCADE;
+DROP TABLE IF EXISTS mcp_drafts CASCADE;
+DROP TABLE IF EXISTS life_rhythm_snapshots CASCADE;
+DROP TABLE IF EXISTS skill_progress CASCADE;
+DROP TABLE IF EXISTS quests CASCADE;
+DROP TABLE IF EXISTS reward_events CASCADE;
+DROP TABLE IF EXISTS sync_feed CASCADE;
+DROP TABLE IF EXISTS command_requests CASCADE;
+DROP TABLE IF EXISTS inbox_items CASCADE;
+DROP TABLE IF EXISTS reconciliation_reclassifications CASCADE;
+DROP TABLE IF EXISTS recovery_events CASCADE;
+DROP TABLE IF EXISTS pending_holds CASCADE;
+DROP TABLE IF EXISTS goals CASCADE;
+DROP TABLE IF EXISTS commitment_settlement_links CASCADE;
+DROP TABLE IF EXISTS commitments CASCADE;
+DROP TABLE IF EXISTS receivables CASCADE;
+DROP TABLE IF EXISTS fx_lots CASCADE;
+DROP TABLE IF EXISTS asset_valuations CASCADE;
+DROP TABLE IF EXISTS asset_holdings CASCADE;
+DROP TABLE IF EXISTS pocket_postings CASCADE;
+DROP TABLE IF EXISTS ledger_postings CASCADE;
+DROP TABLE IF EXISTS transactions CASCADE;
+DROP TABLE IF EXISTS financial_cycles CASCADE;
+DROP TABLE IF EXISTS virtual_pockets CASCADE;
+DROP TABLE IF EXISTS financial_accounts CASCADE;
+DROP TABLE IF EXISTS party_memberships CASCADE;
+DROP TABLE IF EXISTS devices CASCADE;
+DROP TABLE IF EXISTS refresh_token_families CASCADE;
+DROP TABLE IF EXISTS auth_identities CASCADE;
+DROP TABLE IF EXISTS owner_scopes CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+
+DROP FUNCTION IF EXISTS fsr_guard_closed_cycle_tx();
+DROP FUNCTION IF EXISTS fsr_guard_closed_cycle_mutation();
+DROP FUNCTION IF EXISTS fsr_abort_append_only();
+DROP FUNCTION IF EXISTS fsr_current_scope();
