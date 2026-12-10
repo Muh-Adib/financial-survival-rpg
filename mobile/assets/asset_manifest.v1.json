@@ -1,0 +1,946 @@
+{
+  "schemaVersion": "1.0.0",
+  "atlasPath": "assets/atlases/p0_living_world_atlas.png",
+  "assetCount": 29,
+  "assets": [
+    {
+      "assetId": "AVT-AURA-01",
+      "version": "1.0.0",
+      "category": "avatar_layer",
+      "zone": "avatar",
+      "slot": "00_backdrop_aura",
+      "sourceFile": "assets/source/svg/avt-aura-01.svg",
+      "outputFiles": [
+        "assets/avatar/avatar_00_aura_emerald.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Layered Cozy SVG + raster export (A02)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 256
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 128
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/avatar/avatar_00_aura_emerald.png",
+      "sha256": "1ca2cbf5dbda41b076fa79f65607b04e910ef5f771346b082b85e692b4314511",
+      "accessibilityLabelId": "Aura Kesiapan Perisai \u2014 Menunjukkan kesiapan dana aman",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "AVT-BODY-01",
+      "version": "1.0.0",
+      "category": "avatar_layer",
+      "zone": "avatar",
+      "slot": "10_body_base",
+      "sourceFile": "assets/source/svg/avt-body-01.svg",
+      "outputFiles": [
+        "assets/avatar/avatar_10_body_neutral.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Layered Cozy SVG + raster export (A02)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 256
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 128
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/avatar/avatar_10_body_neutral.png",
+      "sha256": "817538b58ddf3f3aa7b1e5a13771df7af6e4719e57ab90ded6e39c74327125f7",
+      "accessibilityLabelId": "Karakter Dasar \u2014 Netral dan setara",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "AVT-OUTFIT-01",
+      "version": "1.0.0",
+      "category": "avatar_layer",
+      "zone": "avatar",
+      "slot": "20_outfit",
+      "sourceFile": "assets/source/svg/avt-outfit-01.svg",
+      "outputFiles": [
+        "assets/avatar/avatar_20_outfit_cozy_apron.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Layered Cozy SVG + raster export (A02)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 256
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 128
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/avatar/avatar_20_outfit_cozy_apron.png",
+      "sha256": "169a89b57a31756e3d6fc224ebeebe45e7f847d6502692076c830cd64ea14ca0",
+      "accessibilityLabelId": "Pakaian Kerja Hangat \u2014 Pakaian awal sehari-hari",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "AVT-EXPR-01",
+      "version": "1.0.0",
+      "category": "avatar_layer",
+      "zone": "avatar",
+      "slot": "30_face_expression",
+      "sourceFile": "assets/source/svg/avt-expr-01.svg",
+      "outputFiles": [
+        "assets/avatar/avatar_30_expr_steady.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Layered Cozy SVG + raster export (A02)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 256
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 128
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/avatar/avatar_30_expr_steady.png",
+      "sha256": "83789bb56be5812d1f0a79b478f0c11c1662207610cdb9d2f63cf016823d51e7",
+      "accessibilityLabelId": "Ekspresi Tenang \u2014 Fokus menjalani hari",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "AVT-EXPR-02",
+      "version": "1.0.0",
+      "category": "avatar_layer",
+      "zone": "avatar",
+      "slot": "30_face_expression",
+      "sourceFile": "assets/source/svg/avt-expr-02.svg",
+      "outputFiles": [
+        "assets/avatar/avatar_30_expr_recover.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Layered Cozy SVG + raster export (A02)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 256
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 128
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/avatar/avatar_30_expr_recover.png",
+      "sha256": "53b1b1383785c9e42178f429e492eb009ab5f0f1696002a50112e0c59c3d64f0",
+      "accessibilityLabelId": "Ekspresi Pemulihan \u2014 Tenang mengevaluasi langkah",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "AVT-HAIR-01",
+      "version": "1.0.0",
+      "category": "avatar_layer",
+      "zone": "avatar",
+      "slot": "40_hair",
+      "sourceFile": "assets/source/svg/avt-hair-01.svg",
+      "outputFiles": [
+        "assets/avatar/avatar_40_hair_classic.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Layered Cozy SVG + raster export (A02)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 256
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 128
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/avatar/avatar_40_hair_classic.png",
+      "sha256": "484adfd0362656bba953c3c046e68c895abfa3b8a8f5c53ac836bbbadc281ad3",
+      "accessibilityLabelId": "Gaya Rambut Klasik",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "AVT-PROP-01",
+      "version": "1.0.0",
+      "category": "avatar_layer",
+      "zone": "avatar",
+      "slot": "50_accessory_prop",
+      "sourceFile": "assets/source/svg/avt-prop-01.svg",
+      "outputFiles": [
+        "assets/avatar/avatar_50_prop_notebook.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Layered Cozy SVG + raster export (A02)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 256
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 128
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/avatar/avatar_50_prop_notebook.png",
+      "sha256": "b50383c6cd8dfa29848fb362f63fa2dbb2343f093b844de0da9b64dc54eb3321",
+      "accessibilityLabelId": "Buku Catatan Saku \u2014 Pendamping catat cepat",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "AVT-FALLBACK-00",
+      "version": "1.0.0",
+      "category": "avatar_layer",
+      "zone": "avatar",
+      "slot": "fallback",
+      "sourceFile": "assets/source/svg/avt-fallback-00.svg",
+      "outputFiles": [
+        "assets/avatar/avatar_default_steady.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Layered Cozy SVG + raster export (A02)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 256
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 128
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/avatar/avatar_default_steady.png",
+      "sha256": "91f0946e685f366e78e62ed3a5358e5081e5224ce176acccae3442ca8b461426",
+      "accessibilityLabelId": "Potret Avatar Default \u2014 Selalu tersedia offline",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ICO-FIN-WALLET",
+      "version": "1.0.0",
+      "category": "financial_icon",
+      "zone": "ui",
+      "slot": "icon_96",
+      "sourceFile": "assets/source/svg/ico-fin-wallet.svg",
+      "outputFiles": [
+        "assets/icons/ico_fin_wallet.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Cozy SVG icon pack (A05)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 96,
+        "height": 96
+      },
+      "pivotPx": {
+        "x": 48,
+        "y": 48
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/icons/ico_fin_wallet.png",
+      "sha256": "ea89f295aeedad4fa41cd7c4437aee84be3e89ba52398d6a4bc5354e5054d598",
+      "accessibilityLabelId": "Ikon Dompet Tunai Likuid",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ICO-FIN-SHIELD",
+      "version": "1.0.0",
+      "category": "financial_icon",
+      "zone": "ui",
+      "slot": "icon_96",
+      "sourceFile": "assets/source/svg/ico-fin-shield.svg",
+      "outputFiles": [
+        "assets/icons/ico_fin_shield.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Cozy SVG icon pack (A05)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 96,
+        "height": 96
+      },
+      "pivotPx": {
+        "x": 48,
+        "y": 48
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/icons/ico_fin_shield.png",
+      "sha256": "ea89f295aeedad4fa41cd7c4437aee84be3e89ba52398d6a4bc5354e5054d598",
+      "accessibilityLabelId": "Ikon Perisai Dana Darurat Likuid",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ICO-FIN-VAULT",
+      "version": "1.0.0",
+      "category": "financial_icon",
+      "zone": "ui",
+      "slot": "icon_96",
+      "sourceFile": "assets/source/svg/ico-fin-vault.svg",
+      "outputFiles": [
+        "assets/icons/ico_fin_vault.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Cozy SVG icon pack (A05)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 96,
+        "height": 96
+      },
+      "pivotPx": {
+        "x": 48,
+        "y": 48
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/icons/ico_fin_vault.png",
+      "sha256": "8d0e281f0d9b5987d5aacd3c04158f68af1f9a43f2009b497947e5c146ea5171",
+      "accessibilityLabelId": "Ikon Brankas Terproteksi",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ICO-FIN-BILLS",
+      "version": "1.0.0",
+      "category": "financial_icon",
+      "zone": "ui",
+      "slot": "icon_96",
+      "sourceFile": "assets/source/svg/ico-fin-bills.svg",
+      "outputFiles": [
+        "assets/icons/ico_fin_bills.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Cozy SVG icon pack (A05)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 96,
+        "height": 96
+      },
+      "pivotPx": {
+        "x": 48,
+        "y": 48
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/icons/ico_fin_bills.png",
+      "sha256": "e04fcf758567d94bc2dc8eb580f2468c291937b8ab7b47677c532da54e6c7619",
+      "accessibilityLabelId": "Ikon Tagihan dan Cicilan",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ICO-SKILL-CORE",
+      "version": "1.0.0",
+      "category": "skill_badge",
+      "zone": "ui",
+      "slot": "icon_96",
+      "sourceFile": "assets/source/svg/ico-skill-core.svg",
+      "outputFiles": [
+        "assets/icons/ico_skill_badge.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Cozy SVG icon pack (A05)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 96,
+        "height": 96
+      },
+      "pivotPx": {
+        "x": 48,
+        "y": 48
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/icons/ico_skill_badge.png",
+      "sha256": "3f8ffffe9d7714162600a8d13c5ee55e6555822ea335a32c3f442a2eb98b46a3",
+      "accessibilityLabelId": "Lencana Keahlian Pengelolaan Keuangan",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ICO-QUEST-DONE",
+      "version": "1.0.0",
+      "category": "quest_graphic",
+      "zone": "ui",
+      "slot": "icon_96",
+      "sourceFile": "assets/source/svg/ico-quest-done.svg",
+      "outputFiles": [
+        "assets/icons/ico_quest_complete.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Cozy SVG icon pack (A05)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 96,
+        "height": 96
+      },
+      "pivotPx": {
+        "x": 48,
+        "y": 48
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/icons/ico_quest_complete.png",
+      "sha256": "ea89f295aeedad4fa41cd7c4437aee84be3e89ba52398d6a4bc5354e5054d598",
+      "accessibilityLabelId": "Lencana Misi Selesai",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ILL-LOADING-01",
+      "version": "1.0.0",
+      "category": "state_illustration",
+      "zone": "states",
+      "slot": "state_banner",
+      "sourceFile": "assets/source/svg/ill-loading-01.svg",
+      "outputFiles": [
+        "assets/illustrations/ill_loading_cozy.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Cozy non-shaming state illustration (A07)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 320,
+        "height": 200
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 100
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/illustrations/ill_loading_cozy.png",
+      "sha256": "24f3a5869df401445b6c59212583987582051b1e479d9b6d30015c1b51c8bdf7",
+      "accessibilityLabelId": "Ilustrasi Memuat Data dengan Aman",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ILL-EMPTY-01",
+      "version": "1.0.0",
+      "category": "state_illustration",
+      "zone": "states",
+      "slot": "state_banner",
+      "sourceFile": "assets/source/svg/ill-empty-01.svg",
+      "outputFiles": [
+        "assets/illustrations/ill_empty_calm.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Cozy non-shaming state illustration (A07)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 320,
+        "height": 200
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 100
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/illustrations/ill_empty_calm.png",
+      "sha256": "c424473583bcded892f8c12b1eb9b373051ba41f67dfe5e5cf33c5eae5c1858c",
+      "accessibilityLabelId": "Ilustrasi Belum Ada Catatan Hari Ini",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ILL-RECOVERY-01",
+      "version": "1.0.0",
+      "category": "state_illustration",
+      "zone": "states",
+      "slot": "state_banner",
+      "sourceFile": "assets/source/svg/ill-recovery-01.svg",
+      "outputFiles": [
+        "assets/illustrations/ill_recovery_gentle.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Cozy non-shaming state illustration (A07)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 320,
+        "height": 200
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 100
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/illustrations/ill_recovery_gentle.png",
+      "sha256": "a594a3738e926a5c4cd56107f2baacc5d660fc62067159deb9b1d7a45c534d7c",
+      "accessibilityLabelId": "Ilustrasi Pemulihan Tenang Tanpa Menghakimi",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ILL-ERROR-01",
+      "version": "1.0.0",
+      "category": "state_illustration",
+      "zone": "states",
+      "slot": "state_banner",
+      "sourceFile": "assets/source/svg/ill-error-01.svg",
+      "outputFiles": [
+        "assets/illustrations/ill_error_offline.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Cozy non-shaming state illustration (A07)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 320,
+        "height": 200
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 100
+      },
+      "animated": false,
+      "reducedMotionVariant": "assets/illustrations/ill_error_offline.png",
+      "sha256": "f1389b2a249ee50bd42a5fab437890191c012c9b44021f469da1ca7592f37a92",
+      "accessibilityLabelId": "Ilustrasi Mode Offline Aman \u2014 Draf Tersimpan",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "TILE-GRASS-01",
+      "version": "1.0.0",
+      "category": "terrain_tile",
+      "zone": "terrain",
+      "slot": "world_25d",
+      "sourceFile": "assets/source/blender/isometric_props.blend",
+      "outputFiles": [
+        "assets/world/tile_grass_01.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Blender 4.0.2 headless orthographic 2:1 dimetric (X=60, Z=45)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 128
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 108
+      },
+      "atlasGroup": "p0_living_world_atlas",
+      "animated": false,
+      "reducedMotionVariant": "assets/world/tile_grass_01.png",
+      "sha256": "b59fe02097ab23ca837560aefc5167c7a9d8d68e517beabd68f9a00ed14ab2ba",
+      "accessibilityLabelId": "Petak Rumput Hijau Hidup",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "TILE-PATH-01",
+      "version": "1.0.0",
+      "category": "terrain_tile",
+      "zone": "terrain",
+      "slot": "world_25d",
+      "sourceFile": "assets/source/blender/isometric_props.blend",
+      "outputFiles": [
+        "assets/world/tile_path_01.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Blender 4.0.2 headless orthographic 2:1 dimetric (X=60, Z=45)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 128
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 108
+      },
+      "atlasGroup": "p0_living_world_atlas",
+      "animated": false,
+      "reducedMotionVariant": "assets/world/tile_path_01.png",
+      "sha256": "d58e76c0d5e52aa401b62875ea17bbd9cfa77e9cb24464110119eeeebc30e3da",
+      "accessibilityLabelId": "Jalur Batu Setapak",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "PROP-TREE-01",
+      "version": "1.0.0",
+      "category": "prop",
+      "zone": "foliage",
+      "slot": "world_25d",
+      "sourceFile": "assets/source/blender/isometric_props.blend",
+      "outputFiles": [
+        "assets/world/prop_tree_01.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Blender 4.0.2 headless orthographic 2:1 dimetric (X=60, Z=45)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 256
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 217
+      },
+      "atlasGroup": "p0_living_world_atlas",
+      "animated": false,
+      "reducedMotionVariant": "assets/world/prop_tree_01.png",
+      "sha256": "720bdd4f3f724e2c004bb72bfdbb842bbce27511808e9d5d0993b11cea4072fa",
+      "accessibilityLabelId": "Pohon Hutan Cozy",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "PROP-ROCK-01",
+      "version": "1.0.0",
+      "category": "prop",
+      "zone": "geology",
+      "slot": "world_25d",
+      "sourceFile": "assets/source/blender/isometric_props.blend",
+      "outputFiles": [
+        "assets/world/prop_rock_01.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Blender 4.0.2 headless orthographic 2:1 dimetric (X=60, Z=45)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 256,
+        "height": 256
+      },
+      "pivotPx": {
+        "x": 128,
+        "y": 217
+      },
+      "atlasGroup": "p0_living_world_atlas",
+      "animated": false,
+      "reducedMotionVariant": "assets/world/prop_rock_01.png",
+      "sha256": "986db4bb98d54606fe52fca1160c795981133d80f1690e05b92420ededb854b5",
+      "accessibilityLabelId": "Batu Taman Alami",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ZONE-HOME-01",
+      "version": "1.0.0",
+      "category": "zone_building",
+      "zone": "home_base",
+      "slot": "world_25d",
+      "sourceFile": "assets/source/blender/living_world_zones.blend",
+      "outputFiles": [
+        "assets/world/zone_home_01.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Blender 4.0.2 headless orthographic 2:1 dimetric (X=60, Z=45)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 384,
+        "height": 384
+      },
+      "pivotPx": {
+        "x": 192,
+        "y": 326
+      },
+      "atlasGroup": "p0_living_world_atlas",
+      "animated": false,
+      "reducedMotionVariant": "assets/world/zone_home_01.png",
+      "sha256": "4209f0e0879b5f3f39576304e30294e35d8214f4e266d0fd8f85d74dbc4586b5",
+      "accessibilityLabelId": "Zona 1 Home Base \u2014 Tempat tinggal tenang",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ZONE-WORK-01",
+      "version": "1.0.0",
+      "category": "zone_building",
+      "zone": "productive_workshop",
+      "slot": "world_25d",
+      "sourceFile": "assets/source/blender/living_world_zones.blend",
+      "outputFiles": [
+        "assets/world/zone_work_01.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Blender 4.0.2 headless orthographic 2:1 dimetric (X=60, Z=45)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 384,
+        "height": 384
+      },
+      "pivotPx": {
+        "x": 192,
+        "y": 326
+      },
+      "atlasGroup": "p0_living_world_atlas",
+      "animated": false,
+      "reducedMotionVariant": "assets/world/zone_work_01.png",
+      "sha256": "3a6baa0e307ee88498ba889e8f8a49352ecb6918c7ebd391247c8ae7dd281366",
+      "accessibilityLabelId": "Zona 2 Bengkel Produktif",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ZONE-LEARN-01",
+      "version": "1.0.0",
+      "category": "zone_building",
+      "zone": "learning_zone",
+      "slot": "world_25d",
+      "sourceFile": "assets/source/blender/living_world_zones.blend",
+      "outputFiles": [
+        "assets/world/zone_learn_01.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Blender 4.0.2 headless orthographic 2:1 dimetric (X=60, Z=45)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 384,
+        "height": 384
+      },
+      "pivotPx": {
+        "x": 192,
+        "y": 326
+      },
+      "atlasGroup": "p0_living_world_atlas",
+      "animated": false,
+      "reducedMotionVariant": "assets/world/zone_learn_01.png",
+      "sha256": "b82343d38f14e2248fed920370ecbf948a6f28c00732cb1a7d39e352e4209d34",
+      "accessibilityLabelId": "Zona 3 Zona Belajar",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ZONE-SHIELD-01",
+      "version": "1.0.0",
+      "category": "zone_building",
+      "zone": "emergency_shield",
+      "slot": "world_25d",
+      "sourceFile": "assets/source/blender/living_world_zones.blend",
+      "outputFiles": [
+        "assets/world/zone_shield_01.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Blender 4.0.2 headless orthographic 2:1 dimetric (X=60, Z=45)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 384,
+        "height": 384
+      },
+      "pivotPx": {
+        "x": 192,
+        "y": 326
+      },
+      "atlasGroup": "p0_living_world_atlas",
+      "animated": false,
+      "reducedMotionVariant": "assets/world/zone_shield_01.png",
+      "sha256": "870f6049db9e3acf4e66305f03774f2f9ce6c8e25efd1f9d27273119d8186bb4",
+      "accessibilityLabelId": "Zona 4 Pos Perisai Darurat",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ZONE-ACHIEVE-01",
+      "version": "1.0.0",
+      "category": "zone_building",
+      "zone": "achievement_zone",
+      "slot": "world_25d",
+      "sourceFile": "assets/source/blender/living_world_zones.blend",
+      "outputFiles": [
+        "assets/world/zone_achieve_01.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Blender 4.0.2 headless orthographic 2:1 dimetric (X=60, Z=45)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 384,
+        "height": 384
+      },
+      "pivotPx": {
+        "x": 192,
+        "y": 326
+      },
+      "atlasGroup": "p0_living_world_atlas",
+      "animated": false,
+      "reducedMotionVariant": "assets/world/zone_achieve_01.png",
+      "sha256": "567a9ae1e742c1b730bfeb84e6ef144f6ccddcd1017d67a629ffb49b17e86f2f",
+      "accessibilityLabelId": "Zona 5 Tugu Pencapaian",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ZONE-MOBILITY-01",
+      "version": "1.0.0",
+      "category": "zone_building",
+      "zone": "journey_mobility",
+      "slot": "world_25d",
+      "sourceFile": "assets/source/blender/living_world_zones.blend",
+      "outputFiles": [
+        "assets/world/zone_mobility_01.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Blender 4.0.2 headless orthographic 2:1 dimetric (X=60, Z=45)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 384,
+        "height": 384
+      },
+      "pivotPx": {
+        "x": 192,
+        "y": 326
+      },
+      "atlasGroup": "p0_living_world_atlas",
+      "animated": false,
+      "reducedMotionVariant": "assets/world/zone_mobility_01.png",
+      "sha256": "1e710b74b57814b5bb6fb04b842ffbac44532ebfeb434d1b9fa8a852d66c8938",
+      "accessibilityLabelId": "Zona 6 Pos Mobilitas",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    },
+    {
+      "assetId": "ZONE-GROWTH-01",
+      "version": "1.0.0",
+      "category": "zone_building",
+      "zone": "growth_zone",
+      "slot": "world_25d",
+      "sourceFile": "assets/source/blender/living_world_zones.blend",
+      "outputFiles": [
+        "assets/world/zone_growth_01.png"
+      ],
+      "license": "ORIGINAL-PROPRIETARY",
+      "provenance": "Blender 4.0.2 headless orthographic 2:1 dimetric (X=60, Z=45)",
+      "authorRights": "Muh-Adib / Financial Survival RPG",
+      "dimensionsPx": {
+        "width": 384,
+        "height": 384
+      },
+      "pivotPx": {
+        "x": 192,
+        "y": 326
+      },
+      "atlasGroup": "p0_living_world_atlas",
+      "animated": false,
+      "reducedMotionVariant": "assets/world/zone_growth_01.png",
+      "sha256": "e46fbb21562db52c66c052234b541094fcef260c20a7e8e64aca58c69018f9c1",
+      "accessibilityLabelId": "Zona 7 Kebun Pertumbuhan",
+      "unlockPolicy": {
+        "type": "FREE_STARTER",
+        "paid": false,
+        "financialPowerBonus": "NONE"
+      },
+      "status": "DELIVERED_VERIFIED"
+    }
+  ]
+}

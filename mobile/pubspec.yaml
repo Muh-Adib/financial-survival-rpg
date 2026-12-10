@@ -1,0 +1,25 @@
+name: financial_survival_rpg_mobile
+description: Accessible Flutter mobile & responsive client for Financial Survival RPG (Modern Cozy RPG, semantic sync, 2.5D Living World, offline Companion).
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/asset_manifest.v1.json
+    - assets/world/
+    - assets/avatar/
+    - assets/icons/
+    - assets/illustrations/
+    - assets/atlases/

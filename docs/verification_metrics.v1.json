@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "postgresql_version": "16.16",
+  "load_ramp": {
+    "concurrency_1": {
+      "requests": 1,
+      "success_count": 1,
+      "error_count": 0,
+      "wall_ms": 82.25,
+      "p50_ms": 76.78,
+      "p95_ms": 76.78,
+      "p99_ms": 76.78
+    },
+    "concurrency_10": {
+      "requests": 10,
+      "success_count": 10,
+      "error_count": 0,
+      "wall_ms": 613.0,
+      "p50_ms": 477.95,
+      "p95_ms": 602.83,
+      "p99_ms": 602.83
+    },
+    "concurrency_50": {
+      "requests": 50,
+      "success_count": 50,
+      "error_count": 0,
+      "wall_ms": 2492.94,
+      "p50_ms": 1488.47,
+      "p95_ms": 2048.83,
+      "p99_ms": 2077.04
+    },
+    "concurrency_100": {
+      "requests": 100,
+      "success_count": 100,
+      "error_count": 0,
+      "wall_ms": 4339.7,
+      "p50_ms": 1291.24,
+      "p95_ms": 1894.72,
+      "p99_ms": 1970.48
+    }
+  },
+  "synthetic_35_day_soak": {
+    "simulated_days": 35,
+    "cycles_traversed": 2,
+    "closed_snapshot_immutable_enforced": true,
+    "rpo_lost_transactions": 0
+  },
+  "encrypted_restore_drill": {
+    "pre_restore_digest": "56edc657159b59e3a031acf598f9e97ec2d5083bfd03a690d1a1a2c8bc57c37e",
+    "post_restore_digest": "56edc657159b59e3a031acf598f9e97ec2d5083bfd03a690d1a1a2c8bc57c37e",
+    "verified_debit_count_and_sum": "162|7415000",
+    "measured_rto_seconds": 1.89,
+    "measured_rpo_lost_transactions": 0,
+    "encryption_cipher": "AES-256-CBC-PBKDF2"
+  },
+  "target_baseline_profile": "2 vCPU / 7.8GiB RAM DevBox (PostgreSQL 16 + OpenSSL AES-256)"
+}
