@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Financial Survival RPG — Prolog Interaktif (Tanpa Akun)</title>
+  <style>
+    :root { --bg: #F7F3E9; --ink: #161E1B; --emerald: #165B44; --amber: #9A5B00; --card: #FFFFFF; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--ink); max-width: 680px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    .card { background: var(--card); border: 2px solid var(--emerald); border-radius: 16px; padding: 1.25rem; margin-bottom: 1rem; }
+    button { background: var(--emerald); color: #fff; border: 0; border-radius: 10px; padding: 0.75rem 1rem; min-height: 48px; cursor: pointer; font-weight: 600; margin: 0.25rem 0.5rem 0.25rem 0; }
+    .kpi { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .notice { background: #E9F3EE; padding: 0.75rem; border-radius: 8px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Prolog Bertahan Finansial (Tanpa Daftar)</h1>
+    <p class="notice">100% lokal di browser dengan aritmatika presisi <code>BigInt</code>. Zero data pribadi diunggah ke server.</p>
+    <div id="metrics" aria-live="polite"></div>
+    <hr />
+    <h2>Pilih Langkah Hari Ini</h2>
+    <button onclick="act('COOK_AT_HOME')">Masak Hemat (Rp35.000)</button>
+    <button onclick="act('PROTECT_SHIELD')">Amankan ke Perisai Darurat (Rp100.000)</button>
+    <button onclick="act('SPLIT_CASH_CC')">Bayar Campuran Tunai + Kartu Kredit</button>
+    <button onclick="act('IMPULSE_OVERSPEND')">Simulasi Pengeluaran Berlebih (Cek Proteksi Vault)</button>
+    <hr />
+    <div id="insight" class="card" hidden>
+      <h3>Insight Nyata Sebelum Instal</h3>
+      <p id="insight-text"></p>
+      <button onclick="exportHandoff()">Siapkan Bawaan Awal ke Aplikasi (Satu Arah Lokal)</button>
+      <pre id="handoff-out"></pre>
+    </div>
+  </main>
+  <script type="module">
+    import { PrologueSession } from './src/prologue_engine.mjs';
+    const session = new PrologueSession('2500000', 15);
+    const fmt = (n) => 'Rp' + BigInt(n).toLocaleString('id-ID');
+    function render(ins) {
+      const m = ins || session.insightBeforeCta();
+      document.getElementById('metrics').innerHTML = `
+        <p class="kpi">HP Operasional Efektif: ${fmt(m.effectiveHp)} | Batas Harian: ${fmt(m.dailyLimit)}</p>
+        <p class="kpi">Perisai Likuid (Vault): ${fmt(m.vaultProtected)} | Selisih Alokasi: ${fmt(m.deficit)}</p>
+      `;
+    }
+    window.act = (id) => {
+      const ins = session.applyChoice(id);
+      render(ins);
+      document.getElementById('insight').hidden = false;
+      document.getElementById('insight-text').textContent = ins.summaryId;
+    };
+    window.exportHandoff = () => {
+      document.getElementById('handoff-out').textContent = JSON.stringify(session.buildOneWayLocalHandoff(), null, 2);
+    };
+    render();
+  </script>
+</body>
+</html>

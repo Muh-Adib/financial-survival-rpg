@@ -3,3 +3,8 @@ __pycache__/
 *.sqlite*
 .venv/
 .env
+.pytest_cache/
+backend/target/
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
