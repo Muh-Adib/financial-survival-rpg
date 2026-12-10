@@ -1,5 +1,5 @@
-# Open Contract Proposals — Consolidated & Independently Reviewed
-Status: Independent review applied to `CP01`–`CP06`. Engineer-resolvable revisions from `FND-01`–`FND-08`, `FND-12`–`FND-16` are incorporated below and cross-linked to [DOMAIN-AND-POSTING](DOMAIN-AND-POSTING.md), [ARCHITECTURE-SECURITY](ARCHITECTURE-SECURITY.md), and [OWNER-DECISION-PACKET](OWNER-DECISION-PACKET.md) (`OD-01`–`OD-05`). No executable code or runtime test claims.
+# Open Contract Proposals — Consolidated & Owner-Accepted
+Status: Independent review applied to `CP01`–`CP06` and Owner sign-off (`2026-12-10`) locked Option A Recommended Defaults for `OD-01`–`OD-05` ([OWNER-DECISION-PACKET](OWNER-DECISION-PACKET.md)), [DOMAIN-AND-POSTING](DOMAIN-AND-POSTING.md), and [ARCHITECTURE-SECURITY](ARCHITECTURE-SECURITY.md).
 
 ## `CP01` — Unidentified Reconciliation & Later Classification (`D44, D45`)
 - **Review Disposition:** **`REVISE + OWNER DECISION (OD-03)`**

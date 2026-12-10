@@ -1,7 +1,7 @@
 # ADR-0010: Identity, Privacy-Minimized Server, Encryption, Recovery & UU PDP Compliance
 
-- **Status:** Proposed — Pending Independent Re-Review & Owner Sign-Off (`G0`)
-- **Date:** 2026-12-09
+- **Status:** Accepted (Owner `OD-01`–`OD-10` Sign-Off 2026-12-10)
+- **Date:** 2026-12-10
 - **Supersedes / Extends:** `ADR-0007` (retains native SQLCipher/fail-closed guarantees while replacing local authority with server authority + mandatory account)
 - **Authority Decisions:** `D19`, `D22`, `D23`, `D28`
 

@@ -1,7 +1,7 @@
 # ADR-0012: Consent-Scoped Personal Financial Companion & Secure Hybrid MCP
 
-- **Status:** Proposed — Pending Independent Re-Review & Owner Sign-Off (`G0`)
-- **Date:** 2026-12-09
+- **Status:** Accepted (Owner `OD-01`–`OD-10` Sign-Off 2026-12-10)
+- **Date:** 2026-12-10
 - **Authority Decisions:** `D01 Addendum`, `D09`, `D09.1`, `D17`, `D27`, `D27.1`, `D27.2`
 
 ## Context

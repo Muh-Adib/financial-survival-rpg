@@ -1,7 +1,7 @@
 # ADR-0008: Rust/Axum/PostgreSQL Authoritative Modular Monolith & Scope Transaction Authority
 
-- **Status:** Proposed — Pending Independent Re-Review & Owner Sign-Off (`G0`)
-- **Date:** 2026-12-09
+- **Status:** Accepted (Owner `OD-01`–`OD-10` Sign-Off 2026-12-10)
+- **Date:** 2026-12-10
 - **Supersedes / Extends:** PRD §8, §10; supersedes local-authoritative SQLite execution assumption for production (`ADR-0007`)
 - **Authority Decisions:** `D21`, `D24`, `D24.1`, `D24.2`, `D25`, `D55`
 

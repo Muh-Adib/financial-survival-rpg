@@ -1,5 +1,5 @@
 # Financial Domain and Canonical Posting Matrix — WP0 Closure Update
-Sources: `D13–D16, D21, D25–D26.4, D33–D39, D44–D56`, `ADR-0001–0004`, `ADR-0008–0011`, and PRD §§3–9. Resolves engineer-side findings `FND-01`–`FND-07`, `FND-12`, `FND-13`, `FND-15`, `FND-21`. Remaining owner policy choices are isolated cleanly to [OWNER-DECISION-PACKET](OWNER-DECISION-PACKET.md) (`OD-01`–`OD-05`). All examples synthetic IDR; not financial advice.
+Sources: `D13–D16, D21, D25–D26.4, D33–D39, D44–D56`, `ADR-0001–0004`, `ADR-0008–0011`, and PRD §§3–9. Resolves `FND-01`–`FND-07`, `FND-12`, `FND-13`, `FND-15`, `FND-21`, and locks Owner-approved Option A defaults for `OD-01`–`OD-05` (`2026-12-10` in [OWNER-DECISION-PACKET](OWNER-DECISION-PACKET.md)). All examples synthetic IDR; not financial advice.
 
 ## Vocabulary and Invariants
 - **Owner Scope:** Stable authenticated boundary (`USER` active P0; `PARTY` schema-ready disabled).

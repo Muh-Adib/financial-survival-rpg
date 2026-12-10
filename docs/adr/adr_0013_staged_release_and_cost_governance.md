@@ -1,7 +1,7 @@
 # ADR-0013: Staged Early Access, Complete-Product Closure, Minimum Cost & Risk Gates
 
-- **Status:** Proposed — Pending Independent Re-Review & Owner Sign-Off (`G0`)
-- **Date:** 2026-12-09
+- **Status:** Accepted (Owner `OD-01`–`OD-10` Sign-Off 2026-12-10)
+- **Date:** 2026-12-10
 - **Supersedes / Extends:** PRD §1.3 release staging; reconciles `D11`, `D12`, `D20`, `D24.3`, `D32`, `D57`, `D58`, `D59`, `D60`
 - **Authority Decisions:** `D11`, `D12`, `D20`, `D24.3`, `D32`, `D57`, `D58`, `D59`, `D60`
 

@@ -1,7 +1,7 @@
 # ADR-0009: Semantic Command Synchronization & Encrypted Offline Replica
 
-- **Status:** Proposed — Pending Independent Re-Review & Owner Sign-Off (`G0`)
-- **Date:** 2026-12-09
+- **Status:** Accepted (Owner `OD-01`–`OD-10` Sign-Off 2026-12-10)
+- **Date:** 2026-12-10
 - **Supersedes / Extends:** Local-authoritative sync drafts in `ADR-0005`/`ADR-0007`; formalizes `D21 A`, `D25`, `D56`
 - **Authority Decisions:** `D19.1`, `D21`, `D25`, `D53`, `D56`
 

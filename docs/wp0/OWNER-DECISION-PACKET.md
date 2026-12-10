@@ -1,8 +1,8 @@
 # Consolidated Owner Decision Packet (`OD-01`–`OD-10`)
 
 - **Purpose:** Resolve the remaining material policy, scope, platform, and operational decisions identified by the independent WP0 review of SHA `db3eaf29b169fe85bf25b1827f9508c4157efdad` (PR #6) **without reopening D01–D60** or duplicating technical specs.
-- **Status:** `AWAITING_OWNER_APPROVAL` — Engineer-resolvable items (`FND-*`) are drafted in parallel in this WP0 closure branch; material choices below require explicit Product Owner sign-off before `G0` can pass.
-- **How to approve:** Reply on Control Issue `#7` or this PR using the copy-paste sign-off block at the bottom (accept recommended defaults or override per `OD-XX`).
+- **Status:** `APPROVED_BY_OWNER (2026-12-10)` — Product Owner (`Muh-Adib`) explicitly approved all Recommended Defaults (`OD-01`–`OD-08`: Option A / Recommended; `OD-09`: local synthetic PG/SQLCipher & restore drill approved, live cloud VPS provisioning deferred prior to `G6b`/`G6c`; `OD-10`: Full Engineering GO granted for implementation across `W1`–`W10`).
+- **Owner Decision Record:** Locked 2026-12-10 in full-delivery authorization (`G0` Closure).
 
 ---
 
@@ -116,19 +116,19 @@
 
 ---
 
-## Owner Copy-Paste Sign-Off Block
+## Owner Sign-Off Record (`2026-12-10`)
 
 ```text
-[OWNER WP0 DECISION SIGN-OFF]
-Reviewed WP0 Closure PR: #<PR_NUMBER> | Exact SHA: <COMMIT_SHA>
-- OD-01 (Overdraft F16): [A - Recommended | B]
-- OD-02 (Vault Reversal F30): [A - Recommended | B]
-- OD-03 (Positive Recon F29): [A - Recommended | B]
-- OD-04 (Acq Fee / R_c Cap / Payday Flag): [04a: A | B] / [04b: A | B] / [04c: A | B | C]
-- OD-05 (Late Actual / Life Rhythm / Carry-Forward / D16 XP): [05a: A | B] / [05b: A | B] / [05c: A | B] / [05d: A | B]
-- OD-06 (D11 vs D19B/D21A Free Sync): [A - Recommended | B]
-- OD-07 (Platform / P0 Staging / Prologue Gate / Asset Budget): [07a: A | B] / [07b: A | B] / [07c: A | B] / [07d: A]
-- OD-08 (Identity / 30d Offline / 30d Backup Erasure / W1-02 Scope): [Approve Recommended | Custom: ...]
-- OD-09 (Hosting/Cost/Backup/RPO-RTO for W9): [Defer until W9 | Values: ...]
-- OD-10 (Wave 1 Engineering GO after Independent Re-Review of G0): [Pending Independent Re-Review | Pre-Authorize Wave 1 upon G0 Pass]
+[OWNER WP0 DECISION SIGN-OFF — RECORDED 2026-12-10 BY MUH-ADIB]
+Reviewed WP0 Closure PR: #10 | Baseline PR #6 SHA: db3eaf29b169fe85bf25b1827f9508c4157efdad
+- OD-01 (Overdraft F16): A - Recommended (OVERDRAFT_RESERVE + F16b auto-sweep)
+- OD-02 (Vault Reversal F30): A - Recommended (PENDING_CORRECTION until explicit release)
+- OD-03 (Positive Recon F29): A - Recommended (UNCLASSIFIED_REVIEW non-spendable hold)
+- OD-04 (Acq Fee / R_c Cap / Payday Flag): 04a: A / 04b: A / 04c: A
+- OD-05 (Late Actual / Life Rhythm / Carry-Forward / D16 XP): 05a: A / 05b: A / 05c: A / 05d: A
+- OD-06 (D11 vs D19B/D21A Free Sync): A - Recommended (Mandatory free core sync w/ EA cohort/device cap)
+- OD-07 (Platform / P0 Staging / Prologue Gate / Asset Budget): 07a: A / 07b: A / 07c: A / 07d: A
+- OD-08 (Identity / 30d Offline / 30d Backup Erasure / W1-02 Scope): Approve Recommended
+- OD-09 (Hosting/Cost/Backup/RPO-RTO for W9): Local PG16/SQLCipher & restore drill approved now; external cloud VPS gated prior to G6b/G6c
+- OD-10 (Engineering GO): APPROVED — Full W1-W10 product implementation authorized
 ```
