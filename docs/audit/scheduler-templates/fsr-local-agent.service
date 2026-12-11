@@ -1,0 +1,15 @@
+# Persistent Linux systemd --user service template (NOT ACTIVATED — requires linger + agy CLI + Owner approval)
+# Install path (when authorized): ~/.config/systemd/user/fsr-local-agent.service
+[Unit]
+Description=Financial Survival RPG Local Engineering Agent (Bounded One-Shot)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=TZ=Asia/Jakarta
+ExecStart=/usr/bin/python3 %h/.local/state/fsr-automation/fsr_automation.py run-once --mode REVIEW_ONLY --invoke-agent --model gemini-3.1-pro-high --print-timeout 15m --timeout-sec 960
+TimeoutStartSec=990
+Restart=no
+StandardOutput=append:%h/.local/state/fsr-automation/logs/systemd.stdout.log
+StandardError=append:%h/.local/state/fsr-automation/logs/systemd.stderr.log

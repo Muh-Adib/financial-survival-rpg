@@ -1,0 +1,14 @@
+# Persistent Linux systemd --user timer template (NOT ACTIVATED — requires Owner approval + `loginctl enable-linger`)
+# Install path (when authorized): ~/.config/systemd/user/fsr-local-agent.timer
+# Minute :20 Asia/Jakarta (staggered +10m after ChatGPT :10 WIB)
+[Unit]
+Description=Financial Survival RPG Local Agent Hourly Schedule (:20 WIB)
+
+[Timer]
+OnCalendar=*-*-* *:20:00 Asia/Jakarta
+RandomizedDelaySec=0
+Persistent=false
+Unit=fsr-local-agent.service
+
+[Install]
+WantedBy=timers.target
