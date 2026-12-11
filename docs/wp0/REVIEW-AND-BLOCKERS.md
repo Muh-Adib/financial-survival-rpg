@@ -1,70 +1,57 @@
-# Specification review and human blocker register
-Review type: author-side senior specification consistency review; not independent sign-off. Source 0d361b545e20878cd4a7d10627aad67adfec02eb; candidate documents in this WP0 package. ADR0001–7, PRD, glossary, README, legacy plans, AGENTS, discovery and supporting documents inspected; no runtime or native tests, no cost quote, no provider verification. Independent reviewer must inspect candidate exact SHA and source; no implementation GO until owner approves.
+# Specification Review, Findings Disposition & Blocker Register
 
-## Findings and disposition
-| ID | Severity | Finding | Disposition |
-|---|---|---|---|
-| S01 | Critical | Old local-authoritative Expo ADR5/7 conflicts D18/D21/D24.2 | Amendment draft replaces direction; preserve historical evidence; native/security proof B03 |
-| S02 | Critical | PRD 3.2 limited deficit and prototype rejects actual underallocated expense / may allow negative cash | D13/D53 explicit F04/F16/F17; formal mixed sources B01 |
-| S03 | Critical | Pooled CC reserve offsets one card shortage | D26.1/D47 per-card formula and F09–F11; surplus/issuer B01 |
-| S04 | Critical | Closed snapshot vs invalid historical XP correction or reversal spent allocations | Snapshot remains immutable, linked current correction/reward adjustment; dependency rules B01/B02 |
-| S05 | Critical | Mixed restrictions/underbacking and multi-pool independent maxima could overstate spendable | Effective capacity conservative, forbid summed maxima, exact formula B01 |
-| S06 | High | Overtime denominator1 and streak/sweep create misleading spend allowance or coercion | D14/D34/D35/D46 and game rules; exact time/calibration B02 |
-| S07 | Critical | Asset sale baseline cost-only example vs D49 latest valuation/lifetime result; same assets duplicated in accounts | F19/F20 and distinct identity; formal partial/valuation basis B01 |
-| S08 | High | Unresolved actual source and reconciliation difference may be confused with fabricated income or rejected plan | Durable observation; separate actual/plan; F17/F28; formal counterpart B01 |
-| S09 | Critical | Sync ack loss, stale commands, offline device revocation risk duplicate or loss | Proposed typed protocol, durable results and cursor, no LWW; security exact protocol B03 |
-| S10 | High | D19 earlier C then B, D19.1 local commit superseded D21 | Mandatory account and server authority, offline pending only; no E2EE claim |
-| S11 | High | D57 B all features before public vs D58 C Early Access, D59 B vs production controls | Release timing revised only, P0/P1/P2 distinction; scope B04, operations B05 |
-| S12 | High | Historical README/DEV_QUEUE/AGENTS can trigger wrong stack or coding prematurely | New WP0 index and checkpoint, historical queue paused, no implementation |
-| S13 | High | D09.1/D27.2 provider availability, native capture, cost and rights unproven | Capability gated, fallback; B03/B04/B05 |
-| S14 | High | Opening distinct keys, repeated capture and reward replay previously incomplete | F01/F39, scope idempotency + observation dedup and reward evidence; tests required |
-| S15 | Medium | No measured UX/perf/market validation or price/host assumption | Hypotheses explicitly marked; test and owner gates |
-| S16 | Critical | Interest previously accrued or financed purchase approval could be counted twice | F12/F13/F40 actual incurred vs forecast and accrued liability, final schedule rules B01 |
-| S17 | High | Initial PR #6 unexpectedly not draft at inspection | Converted to draft, no merge; verify final PR state |
- 
-## Blockers (no invented approvals)
-Engineering resolver means can propose/review detail in WP0, not authorization to code or run external feasibility. Material policy changes escalate to owner. Human-only decisions grouped to avoid more routine Grill rounds.
-| ID | Nature / owner | Unresolved decision or evidence | Blocks | Resume condition |
+- **Independent Review Baseline (PR #6):** SHA `db3eaf29b169fe85bf25b1827f9508c4157efdad` ([Part 1](https://github.com/Muh-Adib/financial-survival-rpg/pull/6#issuecomment-7543290531), [Part 2](https://github.com/Muh-Adib/financial-survival-rpg/pull/6#issuecomment-7543293001)) — Verdict: **`WITHHOLD ENGINEERING GO`** (`24` findings: `11 Critical`, `8 High`, `4 Medium`, `1 Low`; `10` owner decisions `OD-01`–`OD-10`).
+- **PR `#10` (`ee5267b7`) Independent Review (`#7#issuecomment-7606942091`):** Flagged **`5` unresolved specification threads (`B06` BLOCKED)** plus `Q05`/`Q06` evidence gaps. Existing GitHub records are: [`#7#issuecomment-7605515228`](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7605515228) (**Owner general GO** `"go dan jalankan"`) and [`#7#issuecomment-7607571582`](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7607571582) (**Supervisor relay** of Owner direction for `v0.0.1` adaptive roadmap, full `D01`–`D60` + 15 scope, and `:20 WIB` automation in principle) — no separate per-OD GitHub `OWNER DECISION` comment exists, and `B06` independent exact-SHA review is NOT waived.
+- **Current `W0-01` Closure Candidate State:** All `5` PR `#10` threads (`4881212166`, `4881212175`, `4881212181`, `4881212193`, `4881212202`), follow-up review [`#7#issuecomment-7608051335`](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7608051335) items 1–6, PR `#15` exact-SHA review findings (`4884501237`, `4884501260`, `4884501280`, `4884501290`), `Unfunded CC` total-liability parity (`4884487626`), delta review [`#7#issuecomment-7615161624`](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7615161624) (`F26` post-state prose + `F32c` aggregate scope `nw_incomplete`), PR `#12` (`3` art-spec threads), and PR `#11` (`3` skill threads) are addressed across `README.md`, `DOMAIN-AND-POSTING.md`, `GAME-UX-COMPANION.md`, [`W0-01-B06-REVIEWED-VECTORS.md`](W0-01-B06-REVIEWED-VECTORS.md) (`33` vectors / `33` JSON fixtures), [`fsr-automation-sidecar.json`](../audit/scheduler-templates/fsr-automation-sidecar.json), and [`milestone_traceability.v1.json`](../roadmap/milestone_traceability.v1.json) (`258` split atomic capabilities, `0/75` runtime-verified). **No application implementation begins until `B06` passes independent exact-SHA review.**
+
+## 1. Independent Review Findings (`FND-01`–`FND-24`) Disposition
+
+| ID | Sev | Finding Summary | Resolution Applied in WP0 Closure Branch | Remaining Owner Gate |
 |---|---|---|---|---|
-| B01 | Domain lead + independent financial reviewer; owner if material policy conflict | Exact journals for unknown adjustment counterpart/positive delta/reclassification, eligible mixed/restricted liquidity, multi-pool capacity/holds, partial refund/reversal spent allocations, per-card surplus/issuer credit, partial asset disposal/valuation/writeoff, interest accrual, receivable allocation, overdraft/payment source and allocation | W2 affected tasks; G0 affected scope | Reviewed formal rules, exact balanced golden vectors and owner-approved material changes/deferrals |
-| B02 | Domain/game/UX reviewer; owner for material reward or day policy | Date target inclusivity, anchor day, DST, prospective timezone, fixed quota/carry, holds, cutoff and late events; XP caps/thresholds, evidence, invalid entitlement fallback | W2-06 W5-01 | Deterministic versioned rules, golden timeline and reward tests; prototype thresholds labelled |
-| B03 | Security/mobile lead, human provider/device owner | Identity provider and account recovery, device access, offline authorization duration, key/storage and backup recovery, native Flutter and capture feasibility, MCP client scope and support, data retention/deletion | W1-02 W3 W7 | Separate authorized synthetic native/identity/security feasibility; approved provider/config and retention; no secrets in issue |
-| B04 | Product owner + design/engineering | Final P0 acceptance list, complete product boundaries vs conditional P1/P2, asset rights/budget and exact platform targets; no silent cut of mandatory v1 | W5-03 W10; G0 and release | Approve scoped traceability/deferrals and rights; no speculative capability promised |
-| B05 | HUMAN owner/infra/security | Actual host/domain/region/provider, spend ceiling, independent backup target/key custody, distribution account, retention/legal requirements, RPO/RTO, operational responsibility, pilot/deployment/automation permission | W9 and any provisioning/real data/paid action | Explicit separate approvals plus actual capacity/restore/incident evidence; no assumption UDP/S3 |
-| B06 | Independent reviewer / QA | Source and candidate exact-SHA review, reference/runtime evidence not executed; no market evidence | G0 and later release | Separate reviewer signed findings; executable tests after authorized implementation, empirical validation after consent |
-| B07 | HUMAN owner | Implementation GO (task/wave/permissions), merge and release approvals distinct | all W1+ | Explicit approval after reviewed WP0; no auto merge/deploy |
+| `FND-01` | Critical | Asset accounting basis (`F19/F20` MTM vs `CP04` historical cost), `Cr H 5m` bug & net-proceeds fee | Locked **Model A** (`CP04` + `DOMAIN-AND-POSTING` `F19/F20`), compound net-proceeds fee journal, partial lot formula | Reconciled (`OD-04a` = A baseline) |
+| `FND-02` | Critical | Non-deterministic cash vs CC order in `F34` split payment | Locked deterministic cash-first, CC-reserve-second execution order in `F34` | None (resolved) |
+| `FND-03` | Critical | `F16` overdraft leaves phantom HP & lacks deposit auto-sweep (`F16b` / `F16c`) | Adopted `OD-01 A` (`OVERDRAFT_RESERVE` capped `reserve_add = min(od, rem_avail)`), `F16b` deposit auto-sweep & `F16c` planned reject / actual involuntary pocket-first split | `B06` review (`V-B06-01a..01m`) |
+| `FND-04` | Critical | Missing `F01` opening contracts for off-budget/assets/liabilities/receivables | Added `F01b`, `F01c`, `F01d` paired with `Equity:Opening` & one-time idempotency | None (resolved) |
+| `FND-05` | Critical | Unbounded `R_c` release, missing `principal/accrued` split, `IssuerCredit` offset | Added `C_c_principal` vs `C_c_accrued_interest_fee`, `F27c` offset, excess fallback | `B06` review (`V-B06-02a..02d`) |
+| `FND-06` | Critical | Unbounded `F28/F29` reclass, closed-cycle P&L leak, `F29` spendability | Added `unreclassified_minor` invariant, `PriorCycleReclassification`, `UNCLASSIFIED_REVIEW` hold | Reconciled (`OD-03` = A baseline) |
+| `FND-07` | Critical | Active reversal spent-`Vault` funds (`F30`), `F31` counterpart, `F24` w/ `D`, `Q` recovery | Added `PriorCycleAdjustment` (`F31`), `F24` anti-double-recovery, `F22b`, `F23b`, `PENDING_CORRECTION` | Reconciled (`OD-02` = A baseline) |
+| `FND-08` | Critical | Strict `expectedVersion` breaks 2nd offline actual; idempotency TTL pruning risk | Split `baseScopeVersion` actuals vs `409 STALE_PREVIEW` + new `commandId`; `ledgerVersion` vs `feedSequence`; FIFO `dependsOnCommandId`; zero idempotency pruning | None (resolved) |
+| `FND-09` | Critical | MCP token confusion on `/v1/commands`, indirect prompt injection in `draft_*`, `simulate` oracle | RFC 8707 `aud=mcp-gateway` rejected on `/v1/commands`; read-only default; plain-text `draft:write` + provenance; scoped `simulate` | None (resolved) |
+| `FND-10` | Critical | PG `FORCE RLS`, `REVOKE UPDATE/DELETE`, lock order deadlock, Web 53-bit precision | Added PG hardening + deterministic `owner_scopes FOR UPDATE` lock order + `lock_timeout` + `i128` + Web `BigInt` (`ADR-0008`, `ARCHITECTURE-SECURITY`) | None (resolved) |
+| `FND-11` | Critical | Economic contradiction `D11` (paid sync) ↔ `D19 B`/`D21 A` (mandatory free sync) | Documented free-core basic sync reconciliation in `PRODUCT-REQUIREMENTS`, `ADR-0013` | Reconciled (`OD-06` = A baseline) |
+| `FND-12` | High | Missing `eligible -> restricted` (`F32b`), mixed statement check, `F32` vs `F32c` off-budget NW, `PendingHold` | Split `F32` (`Restricted_Cash`) vs `F32c` (`OffBudget_Assets_Valuation_Known` + aggregate `scope.nw_incomplete`), `F32b`, `eligible + restricted` statement check, formal `PendingHold` | `B06` review (`V-B06-05a..05g`) |
+| `FND-13` | High | `RecoveryEvent` pool/scope aggregation & `payday_deficit_recovery_opt_in` ambiguity | Defined pool-level `OPERATIONAL_HP_DEPLETED` & single aggregate `LIQUIDITY_ALLOCATION_DEFICIT` | Reconciled (`OD-04c` = A baseline) |
+| `FND-14` | High | UU PDP erasure vs append-only, Apple Guideline 4.8, token reuse & key-loss UX | Added crypto-shred/hard-delete + 30d backup window, Guideline 4.8 condition, token-family revoke, `ThisDeviceOnly`, key-loss & quarantine UX (`ADR-0010`) | Reconciled (`OD-08` Rec baseline) |
+| `FND-15` | High | Anchor `00:00` `OVERTIME`, closed late actuals, Disciplined carry/essential, Fixed `+1` delta | Added derived `DUE_TODAY` vs persisted `ACTIVE/OVERTIME`, Fixed `+1` parity delta vs `engine.py:148`, `Essential` money rule | `B06` review (`V-B06-03a..03c`) |
+| `FND-16` | High | Reward anti-farming (`Shield`/`Recovery`), per-trigger residual, cross-cycle clawback, refinancing churn | Added `Shield` `net_debt<=0`, per-trigger `Recovery XP` residual, reversal idempotency, cross-cycle clawback, debt-reduction anti-refinancing, `SELF_REPORT` cap (`ADR-0011`) | `B06` review (`V-B06-04a..04f`) |
+| `FND-17` | High | Obsolete Expo/SQLite skills & 1-line candidate ADRs `A08–A13` | Adopted `ADR-0008..0013` WP0 baseline & reconciled 32 skills (`#9`, `FSR-Q05 LIVE_VERIFIED`) | Reconciled (`OD-10` / `B06`) |
+| `FND-18` | High | `W4-06` Browser Prologue missing stack, hosting, handoff & dependencies | Locked static TS/`BigInt` SPA + shared `W1-04` goldens + one-way local handoff; fixed `W4-06` deps | Reconciled (`OD-07c` = A baseline) |
+| `FND-19` | High | 5 Mermaid/table mismatches, 6 missing `Coverage` tasks, `W1-05`/`W9-00`, `G6a/b/c` | Synchronized Mermaid 100%, added `W0-01`, `W1-05`, `W9-00`, split `W9-02a/b/c`, mapped 47 tasks | None (resolved) |
+| `FND-20` | Medium | P0 scope size (`35/42` tasks) under `D59 B` & 3-runtime drift risk | Single shared JSON golden corpus (`W1-04`); deferred FFI; locked `P0-M1`/`P0-M2` staging | Reconciled (`OD-07b` = A baseline) |
+| `FND-21` | Medium | 8 Indonesian edge cases (`F05b`, `F18b`, `F25b`, `F33b`, `F36`, `Shield` split) + `F32` typo | Fixed `F32` typo; split `F32`/`F32c`; added all edge cases to `DOMAIN-AND-POSTING` & `PRODUCT-REQUIREMENTS` | None (resolved) |
+| `FND-22` | Medium | WCAG 2.1 AA, 2.5D semantics, Bahasa ID l10n, OJK/medical guardrails, LKP loss warning | Added `4.5:1`/`200%`/semantic list mode, ID plain glossary, OJK/medical abstention, LKP export/loss notice | None (resolved) |
+| `FND-23` | Medium | Unspecified performance & target-device metric dimensions in `W8-03`/`G4`/`G5` | Added mandatory dimension catalog in `DELIVERY-PLAN` (`3GB RAM` Android target baseline) | Reconciled (`OD-07a` = A; `OD-09` local) |
+| `FND-24` | Low | Provenance SHA / doc count drift (`9` vs `10`) & stale `D21 C` "candidate" phrasing | Fixed SHA/doc count headers across `README`, `REVIEW-AND-BLOCKERS`, `ARCHITECTURE-SECURITY` | None (resolved) |
 
-## Decision traceability
-Every numbered decision and subdecision maps to at least one specification section and requirement/work item. Group mapping intentionally keeps historical alternatives in source; D01 addendum included.
-| Decisions | Requirement(s) | Specification / work |
-|---|---|---|
-| D01 D02 D03 D04 D04.1 D05 D06 | R01 R12 R13 | PRODUCT vision, GAME GDD; W4-06 W5 W6 |
-| D07 D07.1 | R02 R04 R10 | PRODUCT capture/UX, ARCHITECTURE; W4-02/03 W7-01 |
-| D08 D08.1 D16 D41 D42 D43 | R12 | GAME reward/quest; W5-01/02/03 |
-| D09 D09.1 D17 D27 D27.1 D27.2 | R13 R17 | GAME/ARCHITECTURE Companion/MCP; W6 W7 |
-| D10 D10.1 D30 D31 | R14 R12 | GAME design; W4-01 W5-03 |
-| D11 | R12 R16 | PRODUCT monetization, GAME entitlement; W10-03 conditional |
-| D12 D20 D32 D57 D58 D59 D60 | R15 R16 | DELIVERY gates, ADR register, ARCHITECTURE ops; G0 W8 W9 |
-| D13 D44 D45 D46 D53 | R03 R05 R08 | DOMAIN invariants/F04/F07/F16/F17/F28; W2-02/05/06 |
-| D14 D34 D35 D54 | R05 | DOMAIN time/cycle F38; W2-06 |
-| D15 D39 D48 | R04 R08 | DOMAIN F24–31; W2-05 W4-03 |
-| D18 D19 D19.1 D21 D22 D23 D24 D24.1 D24.2 D24.3 D25 D28 D56 | R10 R15 R18 | ARCHITECTURE, ADR amendments; W1 W3 W9 |
-| D26 D51 D52 | R02 R03 R07 R18 | DOMAIN F01–08 F32/33; W2-01/02/04 |
-| D26.1 D47 | R06 | DOMAIN F09–17 F26/27/F40; W2-03 |
-| D26.2 | R08 | DOMAIN F17; W2-05 |
-| D26.3 D49 D50 | R07 | DOMAIN F18–23; W2-04 |
-| D26.4 D33 | R09 | DOMAIN goals F35/36; W2-07 W5-02 |
-| D29 | R11 R13 | PRODUCT reporting GAME Companion; W2-08 W6 |
-| D36 D37 D38 D55 | R04 R06 | DOMAIN F02/F12–15/F34–40; W2-07 W4-03 |
-| D40 | R13 | GAME isolated simulation; W6-01 |
+## 2. Historical Author-Side Findings (`S01`–`S17`)
+Author-side findings `S01`–`S17` from `db3eaf29b169fe85bf25b1827f9508c4157efdad` remain preserved in git history (`S01`–`S17` are subsumed cleanly into `FND-01`–`FND-24` and `B01`–`B07` above).
 
-## Reviewer checklist
-1 Verify accepted source decisions and explicit overrides; inspect historical ADR clauses vs amendment register; no unresolved critical contradictions treated as ready.
-2 Verify every posting case balanced, correct allocation sign, no duplicate asset/liability, actual/forecast separation, recovery and time semantics; reconcile F19–F32 flagged candidates, review B01/B02 exact rules before affected code. 
-3 Verify data model/API/sync/MCP threat paths, native and auth feasibility boundaries; no permission leak or raw financial data. 
-4 Check all R/F/decision coverage, backlog graph, test gates and mandatory v1 scope; decide explicit deferrals only with owner. 
-5 Check game/UX/companion evidence and accessibility, no moral scoring, paid dependency or invalid reward. 
-6 Check cost/infra/release runbook and hard stop. Publish findings with severity, evidence path/line, affected task, correction or blocker, exact reviewed SHA, verdict APPROVE/WITHHOLD. Author review disposition: WITHHOLD engineering GO until B01–B07 applicable gates resolved. Do not claim independent review completed.
+## 3. Active Human & Technical Blockers (`B01`–`B07`)
 
-## Static audit evidence (author-side, source candidate 9ae768b393fc82f919e476ee38328f800aafd70b)
-Readback of 9 newly written WP0 documents matched submitted content. Extracted unique D identifiers from source headings: 75 (60 numbered plus 15 subdecisions; D01 addendum shares ID). All 75 present in explicit decision traceability table; presence does not prove semantic completeness. Parsed 42 unique work items, 35 P0/4 P1/3 P2; dependency DFS found no cycles and no unknown dependency identifiers (G0 and B01–B07 external gates). Counted 18 requirement rows and 40 posting rows. These are static document checks only; no app, native, database, CI or financial runtime tests. Further detailed candidate contract resolutions in [OPEN-CONTRACT-PROPOSALS](OPEN-CONTRACT-PROPOSALS.md); remain subject to independent review. Corrected F31 wording to specify deficit moves toward zero only with explicit recovery. Historical execution documents now carry WP0/paused banners, agent contract review-only.
+| ID | Owner | Blocker Status / Scope | Blocks | Resume Condition |
+|---|---|---|---|---|
+| `B01` | Owner (`OD-01`–`OD-04`) | **Option A defaults adopted in WP0 baseline** under Owner general GO (`#7#issuecomment-7605515228`) + Supervisor relay (`#7#issuecomment-7607571582`); no separate per-OD GitHub signoff exists. Corrected `F16`/`F16b/c`, `F25b/F26/F26b/F27`, and `F32/F32c` specs/vectors submitted for `B06` (`4881212166`, `4881212175`, `4881212202`, `#7608051335`, `4884501290`, `#7615161624`). | `W2-03..05` | Independent `B06` exact-SHA clearance of `V-B06-01a..01m`, `02a..02d`, `05a..05g` |
+| `B02` | Owner (`OD-05`) | **Option A defaults adopted in WP0 baseline** under Owner general GO (`#7605515228`) + Supervisor relay (`#7607571582`). Corrected cycle partial index & per-trigger `Recovery XP` / cross-cycle clawback / refinancing vectors submitted for `B06` (`4881212181`, `4881212193`, `#7608051335`, `4884501260`). | `W2-06`, `W5-01` | Independent `B06` exact-SHA clearance of `V-B06-03a..03c` & `04a..04f` |
+| `B03a` | Owner (`OD-08`) | **Recommended defaults adopted in WP0 baseline** under Owner general GO (`#7605515228`) + Supervisor relay (`#7607571582`); still gated behind `B06` spec clearance. | `W3-01..05`, `W1-02` | Implemented cleanly in `v0.0.2` / `v0.0.5` / `v0.0.7` after `B06` |
+| `B03b` | Mobile / QA | Physical Android USB (`API 26+` >=3GB RAM) & iOS hardware verification (`ENV-DEVICE-01`) | `v0.9.x` / `G6b` real-device soak | Attach Android physical device or approved hardware runner |
+| `B04` | Owner (`OD-06`, `OD-07`) | **Option A defaults adopted in WP0 baseline** under Owner general GO (`#7605515228`) + Supervisor relay (`#7607571582`); tracked in `docs/ROADMAP.md` (`v0.0.1` -> `v1.0.0`); gated behind `B06`. | Roadmap milestones post-`B06` | Unlocked by `B06` spec clearance; `B05`/`G6c` remain separately gated |
+| `B05` | Human Owner (`OD-09`) | Live external cloud VPS hosting, monthly spend ceiling, external KMS custody & live release owner (**NO provisioning/paid services without separate authorization**) | Live `v0.9.x` prod provisioning, `G6b`, `G6c` | Explicit Owner approval + budget/infra config prior to cloud deploy |
+| **`B06`** | **Independent Reviewer (`ChatGPT`)** | **`IN_REVIEW / WITHHOLD`:** Independent exact-SHA review of this consolidated `W0-01` PR `#15` (addressing `#7615161624` delta findings, `#7608051335` items 1–6, PR `#15` Codex findings `4884501237`/`1260`/`1280`/`1290`, 5 PR `#10` threads, 3 PR `#12` threads, 3 PR `#11` threads, `Q05`, `Q06`) is mandatory BEFORE any new application coding. PR `#13` (`5b6f0c36`) is retained solely as an unreleased prototype reference. | **ALL app implementation (`v0.0.1` code baseline / `v0.0.2+` / `W1+`)** | ChatGPT Senior Supervisor clears the new exact SHA of PR `#15` (`APPROVE SPECIFICATION`) |
+| `B07` | Human Owner (`OD-10`) | **General execution intent recorded (`#7#issuecomment-7605515228`) & Adaptive Roadmap direction relayed (`#7#issuecomment-7607571582`):** Progress across eligible roadmap slices **after** `B06` / gate passage without requesting redundant general GO. **Still strictly gated separately:** `main` merge, tags/releases, live prod deploy, paid services, VPS provisioning, real financial data, external pilot. | Merge / tag / deploy / VPS / paid / pilot | Separate explicit authorization per external release/deploy gate |
+
+## 4. Decision Traceability Link (`75` Unique IDs)
+Full 75-decision end-to-end traceability (`Decision ID -> Split Atomic Capabilities (258 cap_ids) -> v1 Baseline Ref -> Req IDs -> Posting/ADR Refs -> Dependencies -> Release Gate -> Actual vs Planned Evidence -> Open Gaps`) is maintained in **[TRACEABILITY-MATRIX](TRACEABILITY-MATRIX.md)** and machine-readable `docs/roadmap/milestone_traceability.v1.json` covering every single unique ID (`D01`–`D60` + `15` subdecisions incl. `D04.1` and `D32`, `0` overlapping cluster counts, **`0/75` runtime-verified**).
+
+## 5. Static & Vector Self-Check Summary (`W0-01` `B06` Closure Candidate — NOT Independent Runtime Tests)
+- **WP0 Files Verified (`14` documents/artifacts under `docs/wp0/` incl. `W0-01-B06-REVIEWED-VECTORS.md`, `w0_01_b06_vectors.v1.json`, `verify_w0_01_spec.py`, `6` ADRs `docs/adr/adr_0008..0013`, `VERSIONING.md`, `CHANGELOG.md`, `docs/ROADMAP.md`, `docs/roadmap/milestone_traceability.v1.json`):** Base PR `#6` SHA `db3eaf29b169fe85bf25b1827f9508c4157efdad`.
+- **Spec-Only Self-Checks:** `75/75` unique Decision IDs mapped (`258` split atomic capabilities, `0/75` runtime-verified); `18` requirements (`R01–R18`) & `40` canonical posting rows (`F01–F40`) + `15` sub-cases (`F01b–d, F05b, F16b, F16c, F18b, F22b, F23b, F25b, F26b, F27c, F32b, F32c, F33b`); **`33` reviewed balanced `B06` vectors** (`33` JSON fixture entries verified by `docs/wp0/verify_w0_01_spec.py`); `0` application code files modified (`G0`/`B06` strictly enforced; `W1-04` remains downstream runtime dependency).

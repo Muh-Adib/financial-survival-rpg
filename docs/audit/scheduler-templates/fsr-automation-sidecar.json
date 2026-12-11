@@ -1,0 +1,46 @@
+{
+  "display_name": "Financial Survival RPG Local Engineer (:20 WIB)",
+  "description": "Hourly adaptive engineering check at :20 Asia/Jakarta (staggered +10m after ChatGPT Supervisor at :10 WIB). Least-privilege read-only automatic access_grants restricted strictly to 3 non-file-writing read-only commands on Muh-Adib/financial-survival-rpg; git diff/log (which accept --output=<file>), git fetch origin (--upload-pack / ref updates), unpinned gh pr view, and all mutating Git/GitHub/test commands remain interactive / human-approved until an audited argument-validating wrapper is merged on main.",
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=Asia/Jakarta 20 * * * *",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "In ${repo_dir}, read AGENTS.md, Control Issue #7 (gh issue view 7 -R Muh-Adib/financial-survival-rpg), open PRs (gh pr list -R Muh-Adib/financial-survival-rpg), and docs/ROADMAP.md (on current approved spec branch if unmerged on main). Treat GitHub Control Issue #7 + PR head SHAs as authoritative cross-session cursor on ephemeral Remote DevBox VMs; also check ~/.local/state/fsr-automation/state/cursor.json when running on a persistent host. If no actionable change exists beyond our <!-- fsr-local-automation --> self-report, record NO_CHANGE (where local state persists) and exit cleanly without posting to GitHub. Never bypass B06/G0, never merge/deploy/tag/provision/incur cost/force-push, and keep mutating git/gh/test actions and file-output-capable git prefixes interactive unless separately approved."
+  ],
+  "arguments": [
+    {
+      "key": "repo_dir",
+      "description": "Local clone path of Muh-Adib/financial-survival-rpg",
+      "workspace_arg": {}
+    }
+  ],
+  "agent_permissions": {
+    "workspace_uris": [
+      "${repo_dir}"
+    ],
+    "access_grants": [
+      "command(gh issue view 7 -R Muh-Adib/financial-survival-rpg)",
+      "command(gh pr list -R Muh-Adib/financial-survival-rpg)",
+      "command(git status)"
+    ],
+    "interactive_only_excluded": [
+      "command(gh api)",
+      "command(gh issue comment)",
+      "command(gh pr create)",
+      "command(gh pr view)",
+      "command(git checkout)",
+      "command(git add)",
+      "command(git commit)",
+      "command(git push)",
+      "command(git diff)",
+      "command(git log)",
+      "command(git fetch origin)",
+      "command(python3)",
+      "command(cargo test)",
+      "command(flutter test)",
+      "command(flutter analyze)"
+    ]
+  }
+}

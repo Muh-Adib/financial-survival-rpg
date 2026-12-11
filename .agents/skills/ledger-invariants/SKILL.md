@@ -1,11 +1,13 @@
 ---
 name: ledger-invariants
-description: Implement or review financial transactions, accounting, money precision, owner isolation, protected allocations and recovery.
+description: Implement or review authoritative financial postings, money precision, owner scope RLS, per-card reserves, asset/receivable lifecycles, and recovery invariants.
 ---
-# Ledger invariant checklist
-- Map each operation to a balanced debit/credit journal and pocket delta equal to on-budget liquid delta. Pure reallocations do not invent financial postings.
-- Validate integer minor units, amounts, ISO currency, references and effective timestamp; reject bool/float values. Confirm scope-bound references, transactional isolation, idempotency payload consistency and rollback.
-- Recompute liquidity = managed pockets + deficit; deficit <= 0; managed pockets nonnegative. Only authorized deficit paths. Vault/Bills explicit consent; no automatic transfers.
-- Net Worth is actual assets less actual liabilities, not pockets or derived debt. Credit card settlement must not cause second HP damage. Receivable write-off does not change HP.
-- Add adversarial cases for cross-scope IDs, double-submit, insufficient allocation, concurrency, rounding/overflow, rollback and protected funds as relevant. Preserve closed snapshots and append-only audit trail.
-- Security review: no raw arbitrary journal endpoint, credentials, real financial records or claims of production-grade auth.
+# Ledger Invariant Checklist (WP0 / ADR-0001–0004, ADR-0008)
+- **Trigger:** Any domain, posting, SQL schema, migration, or financial test work (`W2-*`, `W1-03..05`, `F01–F40`).
+- **Inputs:** `docs/wp0/DOMAIN-AND-POSTING.md`, `OPEN-CONTRACT-PROPOSALS.md`, `W0-01-B06-REVIEWED-VECTORS.md`, `OWNER-DECISION-PACKET.md`, `REVIEW-AND-BLOCKERS.md`, and `docs/adr/adr_0008_rust_postgresql_modular_monolith.md`.
+- **Mandatory Checks (Applying Owner Policy `OD-01`–`OD-04` ONLY after `B06` Independent Review Pass):**
+  1. **Balanced Double-Entry & Liquidity Invariant:** `SUM(DEBIT) == SUM(CREDIT)` per base currency (`IDR`); `SUM(pocket_postings.delta_minor) == delta(L)`; `L = P + D`, `D <= 0`, `P_i >= 0`. Pure reallocations invent zero financial postings. Net Worth includes `L + Restricted_Cash + OffBudget_Assets_Valuation + Active_Receivables + IssuerCredit - Actual_Liabilities` (`ΔNW == 0` on `F32`/`F32b`).
+  2. **Money & Quantity Precision:** Integer minor units (`i64` checked via `i128`; PostgreSQL `NUMERIC` sums parsed via checked `i128`; Web `BigInt`); asset quantities `DECIMAL(20,8)`. Reject floats, bools, raw cross-currency sums.
+  3. **Authoritative Concurrency & Hardening:** All financial writes inside one PostgreSQL transaction (`owner_scopes FOR UPDATE` first -> idempotency check -> commit), non-superuser role with `FORCE ROW LEVEL SECURITY`, `REVOKE UPDATE, DELETE` on append-only tables, permanent financial `(owner_scope_id, idempotency_key)` retention.
+  4. **Reality-First & Protection:** Never silently debit `Vault`/`Bills`; never create negative physical liquid cash (`F17 -> NEEDS_RECONCILIATION`); per-card `R_c` (`Unfunded CC = sum max(C_c_total - R_c, 0)`, `C_c_total = C_c_principal + C_c_accrued_interest_fee`; `OD-04b` release cap `<= max(R_c - C_c_principal, 0)`) with component-aware refund waterfall (`C_c_principal >= 0, C_c_accrued >= 0`) and no cross-card offset; closed-form `F16`/`F16b`/`F16c` capped overdraft reserve & sweep; cash-first deterministic order on `F34`; Model A historical cost + immutable valuation subledger (`F19/F20`; conditional until `B01`/`B06` clears); `F24` refund never auto-heals `D`; closed cycle snapshots immutable (`PriorCycleAdjustment`); persisted cycle status excludes derived `DUE_TODAY`.
+- **Evidence & Stop Condition:** Balanced golden vectors (`W0-01-B06-REVIEWED-VECTORS.md` / `W1-04`), property-based tests, PG isolation/rollback/concurrency proof. **Do NOT reject alternate proposals while `B01`/`B06` remains open, and STOP before `W2` coding until `B06` independent review clears the exact WP0 SHA.**
