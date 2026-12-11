@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.muhadib.fsr.local-agent</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/env</string>
+    <string>TZ=Asia/Jakarta</string>
+    <string>python3</string>
+    <string>/Users/REPLACE_USER/.local/state/fsr-automation/fsr_automation.py</string>
+    <string>run-once</string>
+    <string>--mode</string>
+    <string>REVIEW_ONLY</string>
+    <string>--invoke-agent</string>
+    <string>--model</string>
+    <string>gemini-3.1-pro-high</string>
+    <string>--print-timeout</string>
+    <string>15m</string>
+    <string>--timeout-sec</string>
+    <string>960</string>
+  </array>
+  <!-- Hourly at minute :20 (Asia/Jakarta if workstation TZ=WIB; staggered +10m after ChatGPT :10 WIB) -->
+  <!-- Template ONLY — DO NOT launchctl bootstrap/load without explicit Owner activation approval -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Minute</key>
+    <integer>20</integer>
+  </dict>
+  <key>KeepAlive</key>
+  <false/>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>StandardOutPath</key>
+  <string>/Users/REPLACE_USER/.local/state/fsr-automation/logs/launchd.stdout.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/REPLACE_USER/.local/state/fsr-automation/logs/launchd.stderr.log</string>
+</dict>
+</plist>
