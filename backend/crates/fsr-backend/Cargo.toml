@@ -1,0 +1,15 @@
+[package]
+name = "fsr-backend"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum = { workspace = true }
+domain_ledger = { path = "../domain_ledger" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+storage_pg = { path = "../storage_pg" }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+uuid = { workspace = true }
