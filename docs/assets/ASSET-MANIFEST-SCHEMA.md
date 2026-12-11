@@ -24,10 +24,10 @@
       "category": "zone_building",
       "zone": "emergency_shield",
       "slot": "world_plot_2x2",
-      "sourceFile": "art_src/zones/zone_shield_01.blend",
+      "sourceFile": "assets/source/blender/living_world_zones.blend#Z04_EmergencyShield",
       "outputFiles": [
         {
-          "path": "assets/world/zone_shield_01.png",
+          "path": "mobile/assets/world/zone_shield_01.png",
           "sha256": "PENDING_BINARY_PRODUCTION_POST_G0"
         }
       ],
@@ -37,11 +37,11 @@
       "dimensionsPx": { "width": 512, "height": 512 },
       "pivotPx": { "x": 256, "y": 448 },
       "gridFootprint": { "tilesX": 2, "tilesY": 2 },
-      "atlasGroup": "p0_living_world_zones",
+      "atlasGroup": "p0_living_world_atlas",
       "atlasRect": { "x": 1, "y": 1, "w": 512, "h": 512 },
       "extrudePx": 1,
       "animated": false,
-      "reducedMotionVariant": "assets/world/zone_shield_01.png",
+      "reducedMotionVariant": "mobile/assets/world/zone_shield_01.png",
       "accessibilityLabelId": "Pos Perisai Darurat — Melambangkan ketahanan dana daruratmu saat ini",
       "accessibilityLabelEn": "Emergency Shield Outpost — Represents your current emergency reserve",
       "unlockPolicy": {

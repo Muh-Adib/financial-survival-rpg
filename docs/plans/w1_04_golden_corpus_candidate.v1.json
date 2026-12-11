@@ -1,0 +1,5137 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_scope": "PRE_B06_CANDIDATE_SPEC_NOT_RUNTIME_TESTS",
+  "promotion_target": "spec/golden/financial_posting_corpus.v1.json",
+  "currency": "IDR",
+  "sources": [
+    "docs/wp0/DOMAIN-AND-POSTING.md",
+    "docs/wp0/w0_01_b06_vectors.v1.json",
+    "docs/wp0/OWNER-DECISION-PACKET.md"
+  ],
+  "counts": {
+    "b06_reviewed_vectors": 33,
+    "posting_vectors": 43,
+    "negative_and_boundary_vectors": 17,
+    "total_vectors": 93
+  },
+  "b06_reviewed_vectors": [
+    {
+      "id": "V-B06-01a",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16b_FULL_RESERVE",
+      "pre": {
+        "B": 500000,
+        "A": -50000,
+        "L": 500000,
+        "Op": 450000,
+        "Vault": 0,
+        "R_od": 50000,
+        "U": 0,
+        "D": 0,
+        "C_od": 50000
+      },
+      "event": {
+        "type": "F16b",
+        "deposit_I": 200000
+      },
+      "journal": {
+        "dr": {
+          "C_od": 50000,
+          "A": 150000
+        },
+        "cr": {
+          "Income": 200000
+        }
+      },
+      "post": {
+        "B": 500000,
+        "A": 150000,
+        "L": 650000,
+        "Op": 450000,
+        "Vault": 0,
+        "R_od": 0,
+        "U": 200000,
+        "D": 0,
+        "C_od": 0
+      }
+    },
+    {
+      "id": "V-B06-01b",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16b_PARTIAL_RESERVE",
+      "pre": {
+        "B": 500000,
+        "A": -50000,
+        "L": 500000,
+        "Op": 480000,
+        "Vault": 0,
+        "R_od": 20000,
+        "U": 0,
+        "D": 0,
+        "C_od": 50000
+      },
+      "event": {
+        "type": "F16b",
+        "deposit_I": 200000
+      },
+      "journal": {
+        "dr": {
+          "C_od": 50000,
+          "A": 150000
+        },
+        "cr": {
+          "Income": 200000
+        }
+      },
+      "post": {
+        "B": 500000,
+        "A": 150000,
+        "L": 650000,
+        "Op": 480000,
+        "Vault": 0,
+        "R_od": 0,
+        "U": 170000,
+        "D": 0,
+        "C_od": 0
+      }
+    },
+    {
+      "id": "V-B06-01c",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16b_ZERO_RESERVE",
+      "pre": {
+        "B": 500000,
+        "A": -50000,
+        "L": 500000,
+        "Op": 500000,
+        "Vault": 0,
+        "R_od": 0,
+        "U": 0,
+        "D": 0,
+        "C_od": 50000
+      },
+      "event": {
+        "type": "F16b",
+        "deposit_I": 200000
+      },
+      "journal": {
+        "dr": {
+          "C_od": 50000,
+          "A": 150000
+        },
+        "cr": {
+          "Income": 200000
+        }
+      },
+      "post": {
+        "B": 500000,
+        "A": 150000,
+        "L": 650000,
+        "Op": 500000,
+        "Vault": 0,
+        "R_od": 0,
+        "U": 150000,
+        "D": 0,
+        "C_od": 0
+      }
+    },
+    {
+      "id": "V-B06-01d",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16b_SUB_OVERDRAFT_DEPOSIT",
+      "pre": {
+        "B": 500000,
+        "A": -50000,
+        "L": 500000,
+        "Op": 450000,
+        "Vault": 0,
+        "R_od": 50000,
+        "U": 0,
+        "D": 0,
+        "C_od": 50000
+      },
+      "event": {
+        "type": "F16b",
+        "deposit_I": 30000
+      },
+      "journal": {
+        "dr": {
+          "C_od": 30000
+        },
+        "cr": {
+          "Income": 30000
+        }
+      },
+      "post": {
+        "B": 500000,
+        "A": -20000,
+        "L": 500000,
+        "Op": 450000,
+        "Vault": 0,
+        "R_od": 20000,
+        "U": 30000,
+        "D": 0,
+        "C_od": 20000
+      }
+    },
+    {
+      "id": "V-B06-01e",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16c_ACTUAL_SUFFICIENT_SOURCE",
+      "pre": {
+        "B": 100000,
+        "A": -50000,
+        "L": 100000,
+        "Op": 80000,
+        "Vault": 0,
+        "R_od": 20000,
+        "U": 0,
+        "D": 0,
+        "C_od": 50000
+      },
+      "event": {
+        "type": "F16c_ACTUAL",
+        "transfer_T": 100000,
+        "source_pocket": "Op",
+        "consented": false
+      },
+      "journal": {
+        "dr": {
+          "C_od": 50000,
+          "A": 50000
+        },
+        "cr": {
+          "B": 100000
+        }
+      },
+      "post": {
+        "B": 0,
+        "A": 50000,
+        "L": 50000,
+        "Op": 50000,
+        "Vault": 0,
+        "R_od": 0,
+        "U": 0,
+        "D": 0,
+        "C_od": 0
+      }
+    },
+    {
+      "id": "V-B06-01f",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16c_PLANNED_REJECT_INSUFFICIENT_OR_UNCONSENTED",
+      "pre": {
+        "B": 130000,
+        "A": -50000,
+        "L": 130000,
+        "Op": 10000,
+        "Vault": 100000,
+        "R_od": 20000,
+        "U": 0,
+        "D": 0,
+        "C_od": 50000
+      },
+      "cases": [
+        {
+          "case_id": "insufficient_op_planned",
+          "event": {
+            "type": "F16c_PLANNED",
+            "transfer_T": 50000,
+            "source_pocket": "Op",
+            "consented": false
+          },
+          "expected_status": 422,
+          "expected_error": "INSUFFICIENT_SOURCE_POCKET",
+          "post": {
+            "B": 130000,
+            "A": -50000,
+            "L": 130000,
+            "Op": 10000,
+            "Vault": 100000,
+            "R_od": 20000,
+            "U": 0,
+            "D": 0,
+            "C_od": 50000
+          }
+        },
+        {
+          "case_id": "unconsented_vault_planned",
+          "event": {
+            "type": "F16c_PLANNED",
+            "transfer_T": 50000,
+            "source_pocket": "Vault",
+            "consented": false
+          },
+          "expected_status": 403,
+          "expected_error": "PROTECTED_POCKET_CONSENT_REQUIRED",
+          "post": {
+            "B": 130000,
+            "A": -50000,
+            "L": 130000,
+            "Op": 10000,
+            "Vault": 100000,
+            "R_od": 20000,
+            "U": 0,
+            "D": 0,
+            "C_od": 50000
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-B06-01g",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16c_ACTUAL_INVOLUNTARY_PARTIAL_POCKET_AND_DEFICIT",
+      "pre": {
+        "B": 130000,
+        "A": -50000,
+        "L": 130000,
+        "Op": 10000,
+        "Vault": 100000,
+        "R_od": 20000,
+        "U": 0,
+        "D": 0,
+        "C_od": 50000
+      },
+      "event": {
+        "type": "F16c_ACTUAL",
+        "transfer_T": 50000,
+        "source_pocket": "Op",
+        "consented": false
+      },
+      "journal": {
+        "dr": {
+          "C_od": 50000
+        },
+        "cr": {
+          "B": 50000
+        }
+      },
+      "post": {
+        "B": 80000,
+        "A": 0,
+        "L": 80000,
+        "Op": 0,
+        "Vault": 100000,
+        "R_od": 0,
+        "U": 0,
+        "D": -20000,
+        "C_od": 0
+      }
+    },
+    {
+      "id": "V-B06-01h",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16c_ACTUAL_PREEXISTING_DEFICIT",
+      "pre": {
+        "B": 100000,
+        "A": -50000,
+        "L": 100000,
+        "Op": 10000,
+        "Vault": 110000,
+        "R_od": 20000,
+        "U": 0,
+        "D": -40000,
+        "C_od": 50000
+      },
+      "event": {
+        "type": "F16c_ACTUAL",
+        "transfer_T": 50000,
+        "source_pocket": "Op",
+        "consented": false
+      },
+      "journal": {
+        "dr": {
+          "C_od": 50000
+        },
+        "cr": {
+          "B": 50000
+        }
+      },
+      "post": {
+        "B": 50000,
+        "A": 0,
+        "L": 50000,
+        "Op": 0,
+        "Vault": 110000,
+        "R_od": 0,
+        "U": 0,
+        "D": -60000,
+        "C_od": 0
+      }
+    },
+    {
+      "id": "V-B06-01i",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16c_ACTUAL_PROTECTED_SOURCE_CONSENT_BOUNDARY",
+      "pre": {
+        "B": 130000,
+        "A": -50000,
+        "L": 130000,
+        "Op": 10000,
+        "Vault": 100000,
+        "R_od": 20000,
+        "U": 0,
+        "D": 0,
+        "C_od": 50000
+      },
+      "cases": [
+        {
+          "case_id": "unconsented_vault_preserved",
+          "event": {
+            "type": "F16c_ACTUAL",
+            "transfer_T": 50000,
+            "source_pocket": "Vault",
+            "consented": false
+          },
+          "journal": {
+            "dr": {
+              "C_od": 50000
+            },
+            "cr": {
+              "B": 50000
+            }
+          },
+          "post": {
+            "B": 80000,
+            "A": 0,
+            "L": 80000,
+            "Op": 10000,
+            "Vault": 100000,
+            "R_od": 0,
+            "U": 0,
+            "D": -30000,
+            "C_od": 0
+          }
+        },
+        {
+          "case_id": "consented_vault_debited",
+          "event": {
+            "type": "F16c_ACTUAL",
+            "transfer_T": 50000,
+            "source_pocket": "Vault",
+            "consented": true
+          },
+          "journal": {
+            "dr": {
+              "C_od": 50000
+            },
+            "cr": {
+              "B": 50000
+            }
+          },
+          "post": {
+            "B": 80000,
+            "A": 0,
+            "L": 80000,
+            "Op": 10000,
+            "Vault": 70000,
+            "R_od": 0,
+            "U": 0,
+            "D": 0,
+            "C_od": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-B06-01j",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16_INITIAL_OVERDRAFT_FULL_RESERVE",
+      "pre": {
+        "B": 500000,
+        "A": 100000,
+        "L": 600000,
+        "Op": 200000,
+        "Vault": 400000,
+        "R_od": 0,
+        "U": 0,
+        "D": 0,
+        "C_od": 0
+      },
+      "event": {
+        "type": "F16",
+        "cash_out": 100000,
+        "overdraft_amount": 50000,
+        "source_pocket": "Op",
+        "consented": false
+      },
+      "journal": {
+        "dr": {
+          "Expense": 150000
+        },
+        "cr": {
+          "A": 100000,
+          "C_od": 50000
+        }
+      },
+      "post": {
+        "B": 500000,
+        "A": -50000,
+        "L": 500000,
+        "Op": 50000,
+        "Vault": 400000,
+        "R_od": 50000,
+        "U": 0,
+        "D": 0,
+        "C_od": 50000
+      }
+    },
+    {
+      "id": "V-B06-01k",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16_INITIAL_OVERDRAFT_PARTIAL_RESERVE_CAP",
+      "pre": {
+        "B": 500000,
+        "A": 100000,
+        "L": 600000,
+        "Op": 120000,
+        "Vault": 480000,
+        "R_od": 0,
+        "U": 0,
+        "D": 0,
+        "C_od": 0
+      },
+      "event": {
+        "type": "F16",
+        "cash_out": 100000,
+        "overdraft_amount": 50000,
+        "source_pocket": "Op",
+        "consented": false
+      },
+      "journal": {
+        "dr": {
+          "Expense": 150000
+        },
+        "cr": {
+          "A": 100000,
+          "C_od": 50000
+        }
+      },
+      "post": {
+        "B": 500000,
+        "A": -50000,
+        "L": 500000,
+        "Op": 0,
+        "Vault": 480000,
+        "R_od": 20000,
+        "U": 0,
+        "D": 0,
+        "C_od": 50000
+      }
+    },
+    {
+      "id": "V-B06-01l",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16_INITIAL_OVERDRAFT_ZERO_RESERVE_EXACT_CASH",
+      "pre": {
+        "B": 500000,
+        "A": 100000,
+        "L": 600000,
+        "Op": 100000,
+        "Vault": 500000,
+        "R_od": 0,
+        "U": 0,
+        "D": 0,
+        "C_od": 0
+      },
+      "event": {
+        "type": "F16",
+        "cash_out": 100000,
+        "overdraft_amount": 50000,
+        "source_pocket": "Op",
+        "consented": false
+      },
+      "journal": {
+        "dr": {
+          "Expense": 150000
+        },
+        "cr": {
+          "A": 100000,
+          "C_od": 50000
+        }
+      },
+      "post": {
+        "B": 500000,
+        "A": -50000,
+        "L": 500000,
+        "Op": 0,
+        "Vault": 500000,
+        "R_od": 0,
+        "U": 0,
+        "D": 0,
+        "C_od": 50000
+      }
+    },
+    {
+      "id": "V-B06-01m",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16_INITIAL_OVERDRAFT_CASH_SHORTFALL_TO_DEFICIT_ONLY",
+      "pre": {
+        "B": 500000,
+        "A": 100000,
+        "L": 600000,
+        "Op": 70000,
+        "Vault": 530000,
+        "R_od": 0,
+        "U": 0,
+        "D": 0,
+        "C_od": 0
+      },
+      "event": {
+        "type": "F16",
+        "cash_out": 100000,
+        "overdraft_amount": 50000,
+        "source_pocket": "Op",
+        "consented": false
+      },
+      "journal": {
+        "dr": {
+          "Expense": 150000
+        },
+        "cr": {
+          "A": 100000,
+          "C_od": 50000
+        }
+      },
+      "post": {
+        "B": 500000,
+        "A": -50000,
+        "L": 500000,
+        "Op": 0,
+        "Vault": 530000,
+        "R_od": 0,
+        "U": 0,
+        "D": -30000,
+        "C_od": 50000
+      }
+    },
+    {
+      "id": "V-B06-02a",
+      "group": "group_2_card_waterfall",
+      "rule": "F26_MIXED_PRINCIPAL_ACCRUED_REFUND",
+      "pre": {
+        "C_prin": 50000,
+        "C_accr": 100000,
+        "IC": 0,
+        "R_c": 50000
+      },
+      "event": {
+        "type": "F26",
+        "amount_X": 100000
+      },
+      "journal": {
+        "dr": {
+          "C_prin": 50000,
+          "C_accr": 50000
+        },
+        "cr": {
+          "Expense": 100000
+        }
+      },
+      "post": {
+        "C_prin": 0,
+        "C_accr": 50000,
+        "IC": 0,
+        "R_c": 50000,
+        "releasable_R_c": 50000
+      }
+    },
+    {
+      "id": "V-B06-02b",
+      "group": "group_2_card_waterfall",
+      "rule": "F27_EXCESS_REFUND_TO_ISSUER_CREDIT",
+      "pre": {
+        "C_prin": 50000,
+        "C_accr": 100000,
+        "IC": 0,
+        "R_c": 50000
+      },
+      "event": {
+        "type": "F27",
+        "amount_X": 180000
+      },
+      "journal": {
+        "dr": {
+          "C_prin": 50000,
+          "C_accr": 100000,
+          "IC": 30000
+        },
+        "cr": {
+          "Expense": 180000
+        }
+      },
+      "post": {
+        "C_prin": 0,
+        "C_accr": 0,
+        "IC": 30000,
+        "R_c": 50000,
+        "releasable_R_c": 50000
+      }
+    },
+    {
+      "id": "V-B06-02c",
+      "group": "group_2_card_waterfall",
+      "rule": "F26b_ACCRUED_FIRST_WAIVER",
+      "pre": {
+        "C_prin": 120000,
+        "C_accr": 40000,
+        "IC": 0,
+        "R_c": 100000
+      },
+      "event": {
+        "type": "F26b",
+        "amount_X": 50000
+      },
+      "journal": {
+        "dr": {
+          "C_accr": 40000,
+          "C_prin": 10000
+        },
+        "cr": {
+          "Expense_Interest": 50000
+        }
+      },
+      "post": {
+        "C_prin": 110000,
+        "C_accr": 0,
+        "IC": 0,
+        "R_c": 100000,
+        "releasable_R_c": 0
+      }
+    },
+    {
+      "id": "V-B06-02d",
+      "group": "group_2_card_waterfall",
+      "rule": "F25b_STATEMENT_CASHBACK_WATERFALL",
+      "pre": {
+        "C_prin": 5000,
+        "C_accr": 20000,
+        "IC": 0,
+        "R_c": 5000
+      },
+      "event": {
+        "type": "F25b",
+        "amount_X": 10000
+      },
+      "journal": {
+        "dr": {
+          "C_prin": 5000,
+          "C_accr": 5000
+        },
+        "cr": {
+          "Income_Cashback": 10000
+        }
+      },
+      "post": {
+        "C_prin": 0,
+        "C_accr": 15000,
+        "IC": 0,
+        "R_c": 5000,
+        "releasable_R_c": 5000
+      }
+    },
+    {
+      "id": "V-B06-03a",
+      "group": "group_3_cycle_uniqueness",
+      "rule": "F38_ANCHOR_DERIVED_DUE_TODAY_AND_UNIQUE_OPEN_REJECT",
+      "pre": {
+        "cycle_id": "cyc_1",
+        "cycle_type": "ANCHOR_PAYDAY",
+        "persisted_status": "ACTIVE",
+        "target_end_date": "2026-12-25"
+      },
+      "event": {
+        "as_of_local_date": "2026-12-25",
+        "attempt_open_second_cycle": "cyc_2"
+      },
+      "post": {
+        "persisted_status": "ACTIVE",
+        "display_status": "DUE_TODAY",
+        "overtime_days": 0,
+        "second_cycle_http_status": 409,
+        "second_cycle_error": "OPEN_CYCLE_EXISTS"
+      }
+    },
+    {
+      "id": "V-B06-03b",
+      "group": "group_3_cycle_uniqueness",
+      "rule": "F38_OVERTIME_INPLACE_AND_UNIQUE_INDEX",
+      "pre": {
+        "cycle_id": "cyc_1",
+        "cycle_type": "ANCHOR_PAYDAY",
+        "persisted_status": "ACTIVE",
+        "target_end_date": "2026-12-25"
+      },
+      "event": {
+        "as_of_local_date": "2026-12-26",
+        "transition": "ACTIVE_TO_OVERTIME",
+        "attempt_open_second_cycle": "cyc_2"
+      },
+      "post": {
+        "persisted_status": "OVERTIME",
+        "display_status": "OVERTIME",
+        "overtime_days": 1,
+        "second_cycle_http_status": 409,
+        "second_cycle_error": "OPEN_CYCLE_EXISTS"
+      }
+    },
+    {
+      "id": "V-B06-03c",
+      "group": "group_3_cycle_uniqueness",
+      "rule": "F38_CLOSE_AND_OPEN_NEXT_CYCLE",
+      "pre": {
+        "cycle_id": "cyc_1",
+        "cycle_type": "ANCHOR_PAYDAY",
+        "persisted_status": "OVERTIME",
+        "target_end_date": "2026-12-25"
+      },
+      "event": {
+        "close_cycle": "cyc_1",
+        "open_cycle": "cyc_2",
+        "target_end_date_2": "2027-01-25"
+      },
+      "post": {
+        "cyc_1_persisted_status": "CLOSED",
+        "cyc_1_snapshot_immutable": true,
+        "cyc_2_http_status": 201,
+        "cyc_2_persisted_status": "ACTIVE"
+      }
+    },
+    {
+      "id": "V-B06-04a",
+      "group": "group_4_recovery_xp",
+      "rule": "F04_F24_F07_ROUND_TRIP_ZERO_XP",
+      "pre": {
+        "L": 200000,
+        "Op": 100000,
+        "Vault": 100000,
+        "D": 0,
+        "xp": 100,
+        "cycle_id": "cyc_1"
+      },
+      "steps": [
+        {
+          "op": "F04",
+          "tx_id": "tx_1",
+          "amount": 200000
+        },
+        {
+          "op": "F24",
+          "tx_id": "tx_2",
+          "linked_trigger_tx_id": "tx_1",
+          "amount": 200000
+        },
+        {
+          "op": "F07",
+          "tx_id": "tx_3",
+          "source": "Op",
+          "amount": 100000
+        }
+      ],
+      "post": {
+        "L": 200000,
+        "Op": 100000,
+        "Vault": 100000,
+        "D": 0,
+        "episode_status": "RESOLVED",
+        "net_unrefunded_trigger_deficit_minor": 0,
+        "recovery_xp_granted": 0,
+        "xp": 100
+      }
+    },
+    {
+      "id": "V-B06-04b",
+      "group": "group_4_recovery_xp",
+      "rule": "POST_F07_CLAWBACK_AND_REVERSAL_IDEMPOTENCY",
+      "pre": {
+        "L": 200000,
+        "Op": 100000,
+        "Vault": 100000,
+        "D": 0,
+        "xp": 100,
+        "cycle_id": "cyc_1"
+      },
+      "steps": [
+        {
+          "op": "F04",
+          "tx_id": "tx_1",
+          "amount": 200000
+        },
+        {
+          "op": "F07",
+          "tx_id": "tx_2",
+          "source": "Vault",
+          "consented": true,
+          "amount": 100000
+        },
+        {
+          "op": "F24",
+          "tx_id": "tx_3",
+          "linked_trigger_tx_id": "tx_1",
+          "amount": 200000,
+          "idempotency_key": "rev_1"
+        },
+        {
+          "op": "F24_DUPLICATE_RETRY",
+          "tx_id": "tx_3",
+          "linked_trigger_tx_id": "tx_1",
+          "amount": 200000,
+          "idempotency_key": "rev_1"
+        }
+      ],
+      "post": {
+        "L": 200000,
+        "D": 0,
+        "granted_xp": 25,
+        "revoked_xp": 25,
+        "net_xp_delta": 0,
+        "xp": 100,
+        "duplicate_clawbacks": 0
+      }
+    },
+    {
+      "id": "V-B06-04c",
+      "group": "group_4_recovery_xp",
+      "rule": "GENUINE_RECOVERY_MAX_ONE_PER_CYCLE",
+      "pre": {
+        "L": 200000,
+        "Op": 100000,
+        "Vault": 100000,
+        "D": 0,
+        "xp": 100,
+        "cycle_id": "cyc_1"
+      },
+      "steps": [
+        {
+          "op": "F04",
+          "tx_id": "tx_1",
+          "amount": 200000
+        },
+        {
+          "op": "F02",
+          "tx_id": "tx_2",
+          "amount": 500000
+        },
+        {
+          "op": "F07",
+          "tx_id": "tx_3",
+          "source": "U",
+          "amount": 100000
+        },
+        {
+          "op": "F04",
+          "tx_id": "tx_4",
+          "amount": 300000
+        },
+        {
+          "op": "F07",
+          "tx_id": "tx_5",
+          "source": "U",
+          "amount": 300000
+        }
+      ],
+      "post": {
+        "D": 0,
+        "episode_1_xp": 25,
+        "episode_2_xp": 0,
+        "xp": 125
+      }
+    },
+    {
+      "id": "V-B06-04d",
+      "group": "group_4_recovery_xp",
+      "rule": "MULTI_TRIGGER_PER_TRIGGER_RESIDUAL_AND_PARTIAL_REFUND",
+      "pre": {
+        "L": 300000,
+        "Op": 100000,
+        "Vault": 200000,
+        "D": 0,
+        "xp": 100,
+        "cycle_id": "cyc_1"
+      },
+      "steps": [
+        {
+          "op": "F04",
+          "tx_id": "tx_1",
+          "amount": 200000,
+          "created_deficit": 100000
+        },
+        {
+          "op": "F04",
+          "tx_id": "tx_2",
+          "amount": 50000,
+          "created_deficit": 50000
+        },
+        {
+          "op": "F24",
+          "tx_id": "tx_3",
+          "linked_trigger_tx_id": "tx_1",
+          "amount": 200000
+        },
+        {
+          "op": "F24",
+          "tx_id": "tx_4",
+          "linked_trigger_tx_id": "tx_2",
+          "amount": 20000
+        },
+        {
+          "op": "F07",
+          "tx_id": "tx_5",
+          "source": "Op",
+          "amount": 150000
+        }
+      ],
+      "post": {
+        "L": 270000,
+        "Op": 70000,
+        "Vault": 200000,
+        "trigger_residual_1": 0,
+        "trigger_residual_2": 30000,
+        "net_unrefunded_trigger_deficit_minor": 30000,
+        "D": 0,
+        "recovery_xp_granted": 25,
+        "xp": 125
+      }
+    },
+    {
+      "id": "V-B06-04e",
+      "group": "group_4_recovery_xp",
+      "rule": "CROSS_CYCLE_CLAWBACK_IMMUTABLE_SNAPSHOT_AND_LEVEL_RECOMPUTE",
+      "pre": {
+        "L": 200000,
+        "Op": 100000,
+        "Vault": 100000,
+        "D": 0,
+        "xp": 80,
+        "level": 1,
+        "cycle_id": "cyc_1"
+      },
+      "steps": [
+        {
+          "op": "F04",
+          "tx_id": "tx_1",
+          "amount": 200000,
+          "cycle_id": "cyc_1"
+        },
+        {
+          "op": "F07",
+          "tx_id": "tx_2",
+          "source": "Vault",
+          "consented": true,
+          "amount": 100000,
+          "cycle_id": "cyc_1"
+        },
+        {
+          "op": "F38_CLOSE",
+          "cycle_id": "cyc_1"
+        },
+        {
+          "op": "F38_OPEN",
+          "cycle_id": "cyc_2"
+        },
+        {
+          "op": "F24_OR_F31",
+          "tx_id": "tx_3",
+          "linked_trigger_tx_id": "tx_1",
+          "amount": 200000,
+          "cycle_id": "cyc_2"
+        }
+      ],
+      "post": {
+        "cyc_1_closed_snapshot_xp": 105,
+        "cyc_1_closed_snapshot_level": 2,
+        "cyc_1_closed_snapshot_immutable": true,
+        "cyc_2_compensating_reward_event_xp": -25,
+        "xp": 80,
+        "level": 1
+      }
+    },
+    {
+      "id": "V-B06-04f",
+      "group": "group_4_recovery_xp",
+      "rule": "DEBT_REDUCTION_REFINANCING_BORROW_REPAY_CHURN_ZERO_XP",
+      "pre": {
+        "A": 500000,
+        "C_loan": 500000,
+        "C_c": 0,
+        "xp": 100,
+        "cycle_id": "cyc_1"
+      },
+      "cases": [
+        {
+          "case_id": "borrow_then_repay",
+          "steps": [
+            {
+              "op": "F14_BORROW",
+              "tx_id": "tx_1",
+              "amount": 500000
+            },
+            {
+              "op": "F15_REPAY",
+              "tx_id": "tx_2",
+              "amount": 500000
+            }
+          ],
+          "post": {
+            "total_debt_start": 500000,
+            "total_debt_end": 500000,
+            "net_debt_reduction": 0,
+            "recovery_xp_granted": 0,
+            "xp": 100
+          }
+        },
+        {
+          "case_id": "repay_then_reborrow_same_window",
+          "steps": [
+            {
+              "op": "F15_REPAY",
+              "tx_id": "tx_1",
+              "amount": 500000
+            },
+            {
+              "op": "F14_BORROW",
+              "tx_id": "tx_2",
+              "amount": 500000
+            }
+          ],
+          "post": {
+            "total_debt_start": 500000,
+            "total_debt_end": 500000,
+            "net_debt_reduction": 0,
+            "recovery_xp_granted": 0,
+            "xp": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-B06-05a",
+      "group": "group_5_restricted_and_offbudget_nw",
+      "rule": "F32b_VOLUNTARY_FREEZE",
+      "pre": {
+        "L": 2000000,
+        "Rest": 0,
+        "OffBudget": 0,
+        "Recv": 0,
+        "IC": 0,
+        "Liab": 0,
+        "Op": 1000000,
+        "Vault": 1000000,
+        "U": 0,
+        "D": 0,
+        "unknown_count": 0,
+        "NW": 2000000,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "F32b",
+        "amount": 1000000,
+        "source_pocket": "Op"
+      },
+      "journal": {
+        "dr": {
+          "Account_Restricted": 1000000
+        },
+        "cr": {
+          "Account_Eligible": 1000000
+        }
+      },
+      "post": {
+        "L": 1000000,
+        "Rest": 1000000,
+        "OffBudget": 0,
+        "Recv": 0,
+        "IC": 0,
+        "Liab": 0,
+        "Op": 0,
+        "Vault": 1000000,
+        "U": 0,
+        "D": 0,
+        "unknown_count": 0,
+        "NW": 2000000,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-B06-05b",
+      "group": "group_5_restricted_and_offbudget_nw",
+      "rule": "F32b_INVOLUNTARY_FREEZE_PROTECTED_VAULT",
+      "pre": {
+        "L": 2000000,
+        "Rest": 0,
+        "OffBudget": 0,
+        "Recv": 0,
+        "IC": 0,
+        "Liab": 0,
+        "Op": 0,
+        "Vault": 2000000,
+        "U": 0,
+        "D": 0,
+        "unknown_count": 0,
+        "NW": 2000000,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "F32b",
+        "amount": 1000000,
+        "source_pocket": "involuntary"
+      },
+      "journal": {
+        "dr": {
+          "Account_Restricted": 1000000
+        },
+        "cr": {
+          "Account_Eligible": 1000000
+        }
+      },
+      "post": {
+        "L": 1000000,
+        "Rest": 1000000,
+        "OffBudget": 0,
+        "Recv": 0,
+        "IC": 0,
+        "Liab": 0,
+        "Op": 0,
+        "Vault": 2000000,
+        "U": 0,
+        "D": -1000000,
+        "unknown_count": 0,
+        "NW": 2000000,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-B06-05c",
+      "group": "group_5_restricted_and_offbudget_nw",
+      "rule": "F32_RESTRICTED_RELEASE_ONLY",
+      "pre": {
+        "L": 1000000,
+        "Rest": 1000000,
+        "OffBudget": 0,
+        "Recv": 0,
+        "IC": 0,
+        "Liab": 0,
+        "Op": 0,
+        "Vault": 1000000,
+        "U": 0,
+        "D": 0,
+        "unknown_count": 0,
+        "NW": 2000000,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "F32",
+        "amount": 1000000
+      },
+      "journal": {
+        "dr": {
+          "Account_Eligible": 1000000
+        },
+        "cr": {
+          "Account_Restricted": 1000000
+        }
+      },
+      "post": {
+        "L": 2000000,
+        "Rest": 0,
+        "OffBudget": 0,
+        "Recv": 0,
+        "IC": 0,
+        "Liab": 0,
+        "Op": 0,
+        "Vault": 1000000,
+        "U": 1000000,
+        "D": 0,
+        "unknown_count": 0,
+        "NW": 2000000,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-B06-05d",
+      "group": "group_5_restricted_and_offbudget_nw",
+      "rule": "F32c_OFFBUDGET_PRINCIPAL_ONLY_WITH_ZERO_RESTRICTED_CASH",
+      "pre": {
+        "L": 1000000,
+        "Rest": 0,
+        "OffBudget": 5000000,
+        "Recv": 0,
+        "IC": 0,
+        "Liab": 0,
+        "Op": 0,
+        "Vault": 1000000,
+        "U": 0,
+        "D": 0,
+        "unknown_count": 0,
+        "NW": 6000000,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "F32c",
+        "item_prior_valuation": 5000000,
+        "carrying": 5000000,
+        "gross_proceeds": 5000000,
+        "fee": 0,
+        "net_proceeds": 5000000
+      },
+      "journal": {
+        "dr": {
+          "Account_Eligible": 5000000
+        },
+        "cr": {
+          "Account_OffBudget": 5000000
+        }
+      },
+      "post": {
+        "L": 6000000,
+        "Rest": 0,
+        "OffBudget": 0,
+        "Recv": 0,
+        "IC": 0,
+        "Liab": 0,
+        "Op": 0,
+        "Vault": 1000000,
+        "U": 5000000,
+        "D": 0,
+        "unknown_count": 0,
+        "NW": 6000000,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-B06-05e",
+      "group": "group_5_restricted_and_offbudget_nw",
+      "rule": "F32c_OFFBUDGET_CARRYING_VS_VALUATION_VS_PROCEEDS_AND_GAIN_FEE",
+      "pre": {
+        "L": 1000000,
+        "Rest": 0,
+        "OffBudget": 5200000,
+        "Recv": 0,
+        "IC": 0,
+        "Liab": 0,
+        "Op": 0,
+        "Vault": 1000000,
+        "U": 0,
+        "D": 0,
+        "unknown_count": 0,
+        "NW": 6200000,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "F32c",
+        "item_prior_valuation": 5200000,
+        "carrying": 5000000,
+        "gross_proceeds": 5500000,
+        "fee": 50000,
+        "net_proceeds": 5450000
+      },
+      "journal": {
+        "dr": {
+          "Account_Eligible": 5450000,
+          "Expense_Fee": 50000
+        },
+        "cr": {
+          "Account_OffBudget": 5000000,
+          "Income_RealizedGain": 500000
+        }
+      },
+      "post": {
+        "L": 6450000,
+        "Rest": 0,
+        "OffBudget": 0,
+        "Recv": 0,
+        "IC": 0,
+        "Liab": 0,
+        "Op": 0,
+        "Vault": 1000000,
+        "U": 5450000,
+        "D": 0,
+        "unknown_count": 0,
+        "NW": 6450000,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-B06-05f",
+      "group": "group_5_restricted_and_offbudget_nw",
+      "rule": "F32c_OFFBUDGET_SINGLE_UNKNOWN_VALUATION_TRANSITION",
+      "cases": [
+        {
+          "case_id": "known_carrying_unknown_valuation",
+          "pre": {
+            "L": 1000000,
+            "Rest": 0,
+            "OffBudget": 0,
+            "Recv": 0,
+            "IC": 0,
+            "Liab": 0,
+            "Op": 0,
+            "Vault": 1000000,
+            "U": 0,
+            "D": 0,
+            "unknown_count": 1,
+            "NW": 1000000,
+            "nw_incomplete": true
+          },
+          "event": {
+            "type": "F32c",
+            "item_prior_valuation": null,
+            "carrying": 5000000,
+            "gross_proceeds": 5300000,
+            "fee": 30000,
+            "net_proceeds": 5270000
+          },
+          "journal": {
+            "dr": {
+              "Account_Eligible": 5270000,
+              "Expense_Fee": 30000
+            },
+            "cr": {
+              "Account_OffBudget": 5000000,
+              "Income_RealizedGain": 300000
+            }
+          },
+          "post": {
+            "L": 6270000,
+            "Rest": 0,
+            "OffBudget": 0,
+            "Recv": 0,
+            "IC": 0,
+            "Liab": 0,
+            "Op": 0,
+            "Vault": 1000000,
+            "U": 5270000,
+            "D": 0,
+            "unknown_count": 0,
+            "NW": 6270000,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "case_id": "unknown_carrying_and_unknown_valuation",
+          "pre": {
+            "L": 1000000,
+            "Rest": 0,
+            "OffBudget": 0,
+            "Recv": 0,
+            "IC": 0,
+            "Liab": 0,
+            "Op": 0,
+            "Vault": 1000000,
+            "U": 0,
+            "D": 0,
+            "unknown_count": 1,
+            "NW": 1000000,
+            "nw_incomplete": true
+          },
+          "event": {
+            "type": "F32c",
+            "item_prior_valuation": null,
+            "carrying": null,
+            "gross_proceeds": 5300000,
+            "fee": 30000,
+            "net_proceeds": 5270000
+          },
+          "journal": {
+            "dr": {
+              "Account_Eligible": 5270000,
+              "Expense_Fee": 30000
+            },
+            "cr": {
+              "Equity_PriorUnvaluedRealization": 5300000
+            }
+          },
+          "post": {
+            "L": 6270000,
+            "Rest": 0,
+            "OffBudget": 0,
+            "Recv": 0,
+            "IC": 0,
+            "Liab": 0,
+            "Op": 0,
+            "Vault": 1000000,
+            "U": 5270000,
+            "D": 0,
+            "unknown_count": 0,
+            "NW": 6270000,
+            "nw_incomplete": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-B06-05g",
+      "group": "group_5_restricted_and_offbudget_nw",
+      "rule": "F32c_AGGREGATE_TWO_UNKNOWN_HOLDINGS_KNOWN_HOLDINGS_RESTRICTED_AND_LIABILITIES",
+      "pre": {
+        "L": 1000000,
+        "Rest": 2000000,
+        "OffBudget": 4000000,
+        "Recv": 500000,
+        "IC": 0,
+        "Liab": 1500000,
+        "Op": 0,
+        "Vault": 1000000,
+        "U": 0,
+        "D": 0,
+        "unknown_count": 2,
+        "NW": 6000000,
+        "nw_incomplete": true
+      },
+      "steps": [
+        {
+          "step_id": "convert_first_unknown_holding_keeps_scope_incomplete",
+          "event": {
+            "type": "F32c",
+            "holding_id": "H_unk_1",
+            "item_prior_valuation": null,
+            "carrying": 4000000,
+            "gross_proceeds": 4300000,
+            "fee": 50000,
+            "net_proceeds": 4250000
+          },
+          "journal": {
+            "dr": {
+              "Account_Eligible": 4250000,
+              "Expense_Fee": 50000
+            },
+            "cr": {
+              "Account_OffBudget": 4000000,
+              "Income_RealizedGain": 300000
+            }
+          },
+          "post": {
+            "L": 5250000,
+            "Rest": 2000000,
+            "OffBudget": 4000000,
+            "Recv": 500000,
+            "IC": 0,
+            "Liab": 1500000,
+            "Op": 0,
+            "Vault": 1000000,
+            "U": 4250000,
+            "D": 0,
+            "unknown_count": 1,
+            "NW": 10250000,
+            "nw_incomplete": true
+          }
+        },
+        {
+          "step_id": "convert_known_holding_retains_remaining_known_and_unknown_flag",
+          "event": {
+            "type": "F32c",
+            "holding_id": "H_known_1",
+            "item_prior_valuation": 3000000,
+            "carrying": 3300000,
+            "gross_proceeds": 3200000,
+            "fee": 50000,
+            "net_proceeds": 3150000
+          },
+          "journal": {
+            "dr": {
+              "Account_Eligible": 3150000,
+              "Expense_Fee": 50000,
+              "Expense_RealizedLoss": 100000
+            },
+            "cr": {
+              "Account_OffBudget": 3300000
+            }
+          },
+          "post": {
+            "L": 8400000,
+            "Rest": 2000000,
+            "OffBudget": 1000000,
+            "Recv": 500000,
+            "IC": 0,
+            "Liab": 1500000,
+            "Op": 0,
+            "Vault": 1000000,
+            "U": 7400000,
+            "D": 0,
+            "unknown_count": 1,
+            "NW": 10400000,
+            "nw_incomplete": true
+          }
+        },
+        {
+          "step_id": "convert_final_unknown_holding_clears_scope_incomplete",
+          "event": {
+            "type": "F32c",
+            "holding_id": "H_unk_2",
+            "item_prior_valuation": null,
+            "carrying": null,
+            "gross_proceeds": 1100000,
+            "fee": 20000,
+            "net_proceeds": 1080000
+          },
+          "journal": {
+            "dr": {
+              "Account_Eligible": 1080000,
+              "Expense_Fee": 20000
+            },
+            "cr": {
+              "Equity_PriorUnvaluedRealization": 1100000
+            }
+          },
+          "post": {
+            "L": 9480000,
+            "Rest": 2000000,
+            "OffBudget": 1000000,
+            "Recv": 500000,
+            "IC": 0,
+            "Liab": 1500000,
+            "Op": 0,
+            "Vault": 1000000,
+            "U": 8480000,
+            "D": 0,
+            "unknown_count": 0,
+            "NW": 11480000,
+            "nw_incomplete": false
+          }
+        }
+      ]
+    }
+  ],
+  "posting_vectors": [
+    {
+      "id": "V-F01-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F01"
+      ],
+      "rule": "F01_OPENING_CASH",
+      "pre": {
+        "L": 0,
+        "pockets": {
+          "U": 0,
+          "Op": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 0,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "OPENING",
+        "account": "A",
+        "amount": 1000000
+      },
+      "journal": {
+        "dr": {
+          "A": 1000000
+        },
+        "cr": {
+          "Equity:Opening": 1000000
+        }
+      },
+      "pocket_deltas": {
+        "U": 1000000
+      },
+      "post": {
+        "L": 1000000,
+        "pockets": {
+          "U": 1000000,
+          "Op": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F01b-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F01b"
+      ],
+      "rule": "F01b_OPENING_ASSET_KNOWN",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "U": 1000000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "OPENING_ASSET",
+        "holding": "H1",
+        "cost": 5000000,
+        "valuation": 5500000
+      },
+      "journal": {
+        "dr": {
+          "H": 5000000
+        },
+        "cr": {
+          "Equity:Opening": 5000000
+        }
+      },
+      "pocket_deltas": {},
+      "post": {
+        "L": 1000000,
+        "pockets": {
+          "U": 1000000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 5500000,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 6500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F01b-02",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F01b"
+      ],
+      "rule": "F01b_OPENING_ASSET_UNKNOWN_VALUATION",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "U": 1000000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "OPENING_ASSET",
+        "holding": "H_unk",
+        "cost": 2000000,
+        "valuation": null
+      },
+      "journal": {
+        "dr": {
+          "H": 2000000
+        },
+        "cr": {
+          "Equity:Opening": 2000000
+        }
+      },
+      "pocket_deltas": {},
+      "post": {
+        "L": 1000000,
+        "pockets": {
+          "U": 1000000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 1,
+        "nw_incomplete": true
+      }
+    },
+    {
+      "id": "V-F01c-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F01c"
+      ],
+      "rule": "F01c_OPENING_LIABILITY_SPLIT",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "U": 1000000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "OPENING_LIABILITY",
+        "account": "C_c",
+        "principal": 1200000,
+        "accrued": 150000
+      },
+      "journal": {
+        "dr": {
+          "Equity:Opening": 1350000
+        },
+        "cr": {
+          "C_c_principal": 1200000,
+          "C_c_accrued": 150000
+        }
+      },
+      "pocket_deltas": {},
+      "post": {
+        "L": 1000000,
+        "pockets": {
+          "U": 1000000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 1350000,
+        "nw_known": -350000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F01d-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F01d"
+      ],
+      "rule": "F01d_OPENING_RECEIVABLE",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "U": 1000000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "OPENING_RECEIVABLE",
+        "receivable": "Q1",
+        "amount": 800000
+      },
+      "journal": {
+        "dr": {
+          "Q": 800000
+        },
+        "cr": {
+          "Equity:Opening": 800000
+        }
+      },
+      "pocket_deltas": {},
+      "post": {
+        "L": 1000000,
+        "pockets": {
+          "U": 1000000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 800000,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1800000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F02-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F02"
+      ],
+      "rule": "F02_PAYDAY_INCOME_OD04C",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "U": 0,
+          "Op": 1150000
+        },
+        "D": -150000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "INCOME_PAYDAY",
+        "account": "A",
+        "amount": 5000000,
+        "payday_opt_in_prefill": true
+      },
+      "journal": {
+        "dr": {
+          "A": 5000000
+        },
+        "cr": {
+          "Income:Salary": 5000000
+        }
+      },
+      "pocket_deltas": {
+        "U": 5000000
+      },
+      "post": {
+        "L": 6000000,
+        "pockets": {
+          "U": 5000000,
+          "Op": 1150000
+        },
+        "D": -150000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 6000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F03-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F03"
+      ],
+      "rule": "F03_EXPENSE_CASH",
+      "pre": {
+        "L": 800000,
+        "pockets": {
+          "Op": 300000,
+          "Vault": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 800000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "EXPENSE_CASH",
+        "account": "A",
+        "pocket": "Op",
+        "amount": 50000
+      },
+      "journal": {
+        "dr": {
+          "Expense:Food": 50000
+        },
+        "cr": {
+          "A": 50000
+        }
+      },
+      "pocket_deltas": {
+        "Op": -50000
+      },
+      "post": {
+        "L": 750000,
+        "pockets": {
+          "Op": 250000,
+          "Vault": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 750000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F04-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F04"
+      ],
+      "rule": "F04_OVERSPEND_CASH",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "Op": 100000,
+          "Vault": 900000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "EXPENSE_CASH",
+        "account": "A",
+        "pocket": "Op",
+        "amount": 250000,
+        "consented": false
+      },
+      "journal": {
+        "dr": {
+          "Expense:Food": 250000
+        },
+        "cr": {
+          "A": 250000
+        }
+      },
+      "pocket_deltas": {
+        "Op": -100000,
+        "@UNFUNDED_DEFICIT": -150000
+      },
+      "post": {
+        "L": 750000,
+        "pockets": {
+          "Op": 0,
+          "Vault": 900000
+        },
+        "D": -150000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 750000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F05-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F05"
+      ],
+      "rule": "F05_TRANSFER_FEE_SRC",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "Op": 500000,
+          "Friction": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false,
+        "eligible_accounts": {
+          "A": 1000000,
+          "B": 0
+        }
+      },
+      "event": {
+        "type": "TRANSFER_SRC_FEE",
+        "from": "A",
+        "to": "B",
+        "principal": 500000,
+        "fee": 2500
+      },
+      "journal": {
+        "dr": {
+          "B": 500000,
+          "Expense:Fee": 2500
+        },
+        "cr": {
+          "A": 502500
+        }
+      },
+      "pocket_deltas": {
+        "Friction": -2500
+      },
+      "post": {
+        "L": 997500,
+        "pockets": {
+          "Op": 500000,
+          "Friction": 497500
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 997500,
+        "unknown_positions": 0,
+        "nw_incomplete": false,
+        "eligible_accounts": {
+          "A": 497500,
+          "B": 500000
+        }
+      }
+    },
+    {
+      "id": "V-F05b-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F05b"
+      ],
+      "rule": "F05b_TRANSFER_FEE_DST",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "Op": 500000,
+          "Friction": 1000,
+          "Vault": 499000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false,
+        "eligible_accounts": {
+          "A": 1000000,
+          "B": 0
+        }
+      },
+      "event": {
+        "type": "TRANSFER_DST_FEE",
+        "from": "A",
+        "to": "B",
+        "gross": 500000,
+        "fee": 2500
+      },
+      "journal": {
+        "dr": {
+          "B": 497500,
+          "Expense:Fee": 2500
+        },
+        "cr": {
+          "A": 500000
+        }
+      },
+      "pocket_deltas": {
+        "Friction": -1000,
+        "@UNFUNDED_DEFICIT": -1500
+      },
+      "post": {
+        "L": 997500,
+        "pockets": {
+          "Op": 500000,
+          "Friction": 0,
+          "Vault": 499000
+        },
+        "D": -1500,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 997500,
+        "unknown_positions": 0,
+        "nw_incomplete": false,
+        "eligible_accounts": {
+          "A": 500000,
+          "B": 497500
+        }
+      }
+    },
+    {
+      "id": "V-F06-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F06"
+      ],
+      "rule": "F06_REALLOCATE_AND_SURPLUS_RC_RELEASE",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "Op": 500000,
+          "Vault": 0,
+          "R_c": 500000,
+          "U": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 300000,
+        "nw_known": 700000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "steps": [
+        {
+          "step_id": "step1_op_to_vault",
+          "rule": "F06_REALLOCATE",
+          "event": {
+            "type": "REALLOCATE",
+            "source": "Op",
+            "target": "Vault",
+            "amount": 300000
+          },
+          "journal": null,
+          "pocket_deltas": {
+            "Op": -300000,
+            "Vault": 300000
+          },
+          "post": {
+            "L": 1000000,
+            "pockets": {
+              "Op": 200000,
+              "Vault": 300000,
+              "R_c": 500000,
+              "U": 0
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 300000,
+            "nw_known": 700000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step2_surplus_rc_release",
+          "rule": "F06_RC_SURPLUS_RELEASE",
+          "event": {
+            "type": "REALLOCATE",
+            "source": "R_c",
+            "target": "U",
+            "amount": 200000,
+            "consented": true
+          },
+          "journal": null,
+          "pocket_deltas": {
+            "R_c": -200000,
+            "U": 200000
+          },
+          "post": {
+            "L": 1000000,
+            "pockets": {
+              "Op": 200000,
+              "Vault": 300000,
+              "R_c": 300000,
+              "U": 200000
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 300000,
+            "nw_known": 700000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-F07-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F07"
+      ],
+      "rule": "F07_EXPLICIT_DEFICIT_RECOVERY",
+      "pre": {
+        "L": 750000,
+        "pockets": {
+          "Op": 200000,
+          "Vault": 700000
+        },
+        "D": -150000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 750000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "RECOVER_DEFICIT",
+        "source": "Op",
+        "amount": 150000,
+        "consented": true
+      },
+      "journal": null,
+      "pocket_deltas": {
+        "Op": -150000,
+        "@UNFUNDED_DEFICIT": 150000
+      },
+      "post": {
+        "L": 750000,
+        "pockets": {
+          "Op": 50000,
+          "Vault": 700000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 750000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F08-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F08"
+      ],
+      "rule": "F08_BANK_FEE",
+      "pre": {
+        "L": 505000,
+        "pockets": {
+          "Friction": 5000,
+          "Vault": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 505000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "BANK_FEE",
+        "account": "A",
+        "amount": 15000
+      },
+      "journal": {
+        "dr": {
+          "Expense:BankFee": 15000
+        },
+        "cr": {
+          "A": 15000
+        }
+      },
+      "pocket_deltas": {
+        "Friction": -5000,
+        "@UNFUNDED_DEFICIT": -10000
+      },
+      "post": {
+        "L": 490000,
+        "pockets": {
+          "Friction": 0,
+          "Vault": 500000
+        },
+        "D": -10000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 490000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F09-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F09"
+      ],
+      "rule": "F09_CC_PURCHASE",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Op": 50000,
+          "Vault": 450000,
+          "R_c": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "CC_CHARGE",
+        "card": "C_c",
+        "source": "Op",
+        "amount": 200000
+      },
+      "journal": {
+        "dr": {
+          "Expense:Food": 200000
+        },
+        "cr": {
+          "C_c_principal": 200000
+        }
+      },
+      "pocket_deltas": {
+        "Op": -50000,
+        "R_c": 50000
+      },
+      "post": {
+        "L": 500000,
+        "pockets": {
+          "Op": 0,
+          "Vault": 450000,
+          "R_c": 50000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 200000,
+        "nw_known": 300000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F10-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F10"
+      ],
+      "rule": "F10_CC_SETTLEMENT",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Vault": 450000,
+          "R_c": 50000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 200000,
+        "nw_known": 300000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "CC_SETTLEMENT",
+        "account": "A",
+        "card": "C_c",
+        "amount": 200000
+      },
+      "journal": {
+        "dr": {
+          "C_c_principal": 200000
+        },
+        "cr": {
+          "A": 200000
+        }
+      },
+      "pocket_deltas": {
+        "R_c": -50000,
+        "@UNFUNDED_DEFICIT": -150000
+      },
+      "post": {
+        "L": 300000,
+        "pockets": {
+          "Vault": 450000,
+          "R_c": 0
+        },
+        "D": -150000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 300000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F11-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F11"
+      ],
+      "rule": "F11_MULTI_CARD_ISOLATION",
+      "pre": {
+        "L": 1300000,
+        "pockets": {
+          "R_A": 800000,
+          "R_B": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 1500000,
+        "nw_known": -200000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "CC_SETTLEMENT",
+        "account": "A",
+        "card": "C_A",
+        "amount": 1000000
+      },
+      "journal": {
+        "dr": {
+          "C_A_principal": 1000000
+        },
+        "cr": {
+          "A": 1000000
+        }
+      },
+      "pocket_deltas": {
+        "R_A": -800000,
+        "@UNFUNDED_DEFICIT": -200000
+      },
+      "post": {
+        "L": 300000,
+        "pockets": {
+          "R_A": 0,
+          "R_B": 500000
+        },
+        "D": -200000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 500000,
+        "nw_known": -200000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F12-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F12"
+      ],
+      "rule": "F12_PAYLATER_PURCHASE",
+      "pre": {
+        "L": 2000000,
+        "pockets": {
+          "Op": 1000000,
+          "Bills": 1000000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 2000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "PAYLATER_PURCHASE",
+        "account": "C_pl",
+        "amount": 1200000
+      },
+      "journal": {
+        "dr": {
+          "Expense:Supplies": 1200000
+        },
+        "cr": {
+          "C_pl_principal": 1200000
+        }
+      },
+      "pocket_deltas": {},
+      "post": {
+        "L": 2000000,
+        "pockets": {
+          "Op": 1000000,
+          "Bills": 1000000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 1200000,
+        "nw_known": 800000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F13-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F13"
+      ],
+      "rule": "F13_INSTALLMENT_PRINCIPAL_PLUS_INTEREST",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "Op": 500000,
+          "Bills": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 1000000,
+        "nw_known": 0,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "INSTALLMENT_PAYMENT",
+        "account": "A",
+        "liability": "C_loan",
+        "principal": 400000,
+        "interest": 20000,
+        "consented": true
+      },
+      "journal": {
+        "dr": {
+          "C_loan_principal": 400000,
+          "Expense:Interest": 20000
+        },
+        "cr": {
+          "A": 420000
+        }
+      },
+      "pocket_deltas": {
+        "Bills": -420000
+      },
+      "post": {
+        "L": 580000,
+        "pockets": {
+          "Op": 500000,
+          "Bills": 80000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 600000,
+        "nw_known": -20000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F14-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F14"
+      ],
+      "rule": "F14_LOAN_BORROWING",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "U": 0,
+          "Op": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "LOAN_BORROW",
+        "account": "A",
+        "liability": "C_loan",
+        "amount": 500000
+      },
+      "journal": {
+        "dr": {
+          "A": 500000
+        },
+        "cr": {
+          "C_loan_principal": 500000
+        }
+      },
+      "pocket_deltas": {
+        "U": 500000
+      },
+      "post": {
+        "L": 1000000,
+        "pockets": {
+          "U": 500000,
+          "Op": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 500000,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F15-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F15"
+      ],
+      "rule": "F15_LOAN_REPAYMENT",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "U": 500000,
+          "Op": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 500000,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "LOAN_REPAY",
+        "account": "A",
+        "liability": "C_loan",
+        "source": "Op",
+        "amount": 250000
+      },
+      "journal": {
+        "dr": {
+          "C_loan_principal": 250000
+        },
+        "cr": {
+          "A": 250000
+        }
+      },
+      "pocket_deltas": {
+        "Op": -250000
+      },
+      "post": {
+        "L": 750000,
+        "pockets": {
+          "U": 500000,
+          "Op": 250000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 250000,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F27c-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F27c"
+      ],
+      "rule": "F27c_ISSUER_CREDIT_OFFSET",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Op": 100000,
+          "Vault": 400000,
+          "R_c": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 50000,
+        "C_total": 0,
+        "nw_known": 550000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "CC_CHARGE",
+        "card": "C_c",
+        "source": "Op",
+        "amount": 120000,
+        "issuer_credit_used": 50000
+      },
+      "journal": {
+        "dr": {
+          "Expense:Food": 120000
+        },
+        "cr": {
+          "IssuerCredit_c": 50000,
+          "C_c_principal": 70000
+        }
+      },
+      "pocket_deltas": {
+        "Op": -70000,
+        "R_c": 70000
+      },
+      "post": {
+        "L": 500000,
+        "pockets": {
+          "Op": 30000,
+          "Vault": 400000,
+          "R_c": 70000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 70000,
+        "nw_known": 430000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F33-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F33"
+      ],
+      "rule": "F33_FOREIGN_CASH_METADATA_ONLY",
+      "pre": {
+        "L": 200000,
+        "pockets": {
+          "Op": 200000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 200000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "EXPENSE_CASH",
+        "account": "A",
+        "pocket": "Op",
+        "amount": 160000,
+        "fx_fee": 5000,
+        "display_currency_code": "USD",
+        "display_amount_minor": 1000
+      },
+      "journal": {
+        "dr": {
+          "Expense:General": 160000,
+          "Expense:FXFee": 5000
+        },
+        "cr": {
+          "A": 165000
+        }
+      },
+      "pocket_deltas": {
+        "Op": -165000
+      },
+      "post": {
+        "L": 35000,
+        "pockets": {
+          "Op": 35000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 35000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F33b-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F33b"
+      ],
+      "rule": "F33b_FOREIGN_CC_METADATA_ONLY",
+      "pre": {
+        "L": 200000,
+        "pockets": {
+          "Op": 200000,
+          "R_c": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 200000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "CC_CHARGE",
+        "card": "C_c",
+        "source": "Op",
+        "amount": 160000,
+        "fx_fee": 5000,
+        "display_currency_code": "USD",
+        "display_amount_minor": 1000
+      },
+      "journal": {
+        "dr": {
+          "Expense:General": 160000,
+          "Expense:FXFee": 5000
+        },
+        "cr": {
+          "C_c_principal": 165000
+        }
+      },
+      "pocket_deltas": {
+        "Op": -165000,
+        "R_c": 165000
+      },
+      "post": {
+        "L": 200000,
+        "pockets": {
+          "Op": 35000,
+          "R_c": 165000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 165000,
+        "nw_known": 35000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F34-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F34"
+      ],
+      "rule": "F34_SPLIT_CASH_FIRST",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "Op": 150000,
+          "Vault": 850000,
+          "R_c": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "SPLIT_EXPENSE",
+        "account": "A",
+        "card": "C_c",
+        "source": "Op",
+        "cash_amount": 100000,
+        "cc_amount": 200000
+      },
+      "journal": {
+        "dr": {
+          "Expense:Retail": 300000
+        },
+        "cr": {
+          "A": 100000,
+          "C_c_principal": 200000
+        }
+      },
+      "pocket_deltas": {
+        "Op": -150000,
+        "R_c": 50000
+      },
+      "post": {
+        "L": 900000,
+        "pockets": {
+          "Op": 0,
+          "Vault": 850000,
+          "R_c": 50000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 200000,
+        "nw_known": 700000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F40-01",
+      "section": "debt_card_and_split_flows",
+      "matrix_refs": [
+        "F40"
+      ],
+      "rule": "F40_ACCRUED_INTEREST_NO_DOUBLE_EXPENSE",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Bills": 100000,
+          "Op": 400000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 500000,
+        "nw_known": 0,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "steps": [
+        {
+          "step_id": "step1_accrue_interest",
+          "rule": "F40_ACCRUAL",
+          "event": {
+            "type": "INTEREST_ACCRUAL",
+            "card": "C_c",
+            "amount": 50000
+          },
+          "journal": {
+            "dr": {
+              "Expense:Interest": 50000
+            },
+            "cr": {
+              "C_c_accrued": 50000
+            }
+          },
+          "pocket_deltas": {},
+          "post": {
+            "L": 500000,
+            "pockets": {
+              "Bills": 100000,
+              "Op": 400000
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 550000,
+            "nw_known": -50000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step2_pay_accrued_interest",
+          "rule": "F40_PAYMENT",
+          "event": {
+            "type": "INTEREST_PAYMENT",
+            "account": "A",
+            "card": "C_c",
+            "source": "Bills",
+            "amount": 50000,
+            "consented": true
+          },
+          "journal": {
+            "dr": {
+              "C_c_accrued": 50000
+            },
+            "cr": {
+              "A": 50000
+            }
+          },
+          "pocket_deltas": {
+            "Bills": -50000
+          },
+          "post": {
+            "L": 450000,
+            "pockets": {
+              "Bills": 50000,
+              "Op": 400000
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 500000,
+            "nw_known": -50000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-F18-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F18"
+      ],
+      "rule": "F18_ASSET_PURCHASE_OD04A",
+      "pre": {
+        "L": 1010000,
+        "pockets": {
+          "Investment": 1010000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1010000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "ASSET_PURCHASE",
+        "account": "A",
+        "pocket": "Investment",
+        "cost": 1000000,
+        "acq_fee": 10000
+      },
+      "journal": {
+        "dr": {
+          "H": 1000000,
+          "Expense:AcqFee": 10000
+        },
+        "cr": {
+          "A": 1010000
+        }
+      },
+      "pocket_deltas": {
+        "Investment": -1010000
+      },
+      "post": {
+        "L": 0,
+        "pockets": {
+          "Investment": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 1000000,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F18b-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F18b"
+      ],
+      "rule": "F18b_GOAL_ASSET_PURCHASE",
+      "pre": {
+        "L": 8000000,
+        "pockets": {
+          "Goal": 8000000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 8000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "GOAL_ASSET_PURCHASE",
+        "account": "A",
+        "pocket": "Goal",
+        "cost": 8000000
+      },
+      "journal": {
+        "dr": {
+          "H": 8000000
+        },
+        "cr": {
+          "A": 8000000
+        }
+      },
+      "pocket_deltas": {
+        "Goal": -8000000
+      },
+      "post": {
+        "L": 0,
+        "pockets": {
+          "Goal": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 8000000,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 8000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F19-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F19"
+      ],
+      "rule": "F19_DATED_AND_UNKNOWN_VALUATION",
+      "pre": {
+        "L": 0,
+        "pockets": {
+          "Investment": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 1000000,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "steps": [
+        {
+          "step_id": "step1_dated_upward_valuation",
+          "rule": "F19_KNOWN_VALUATION",
+          "event": {
+            "type": "ASSET_VALUATION",
+            "holding": "H1",
+            "valuation": 1200000
+          },
+          "journal": null,
+          "pocket_deltas": {},
+          "post": {
+            "L": 0,
+            "pockets": {
+              "Investment": 0
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 1200000,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 1200000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step2_unknown_valuation",
+          "rule": "F19_UNKNOWN_VALUATION",
+          "event": {
+            "type": "ASSET_VALUATION",
+            "holding": "H1",
+            "valuation": null
+          },
+          "journal": null,
+          "pocket_deltas": {},
+          "post": {
+            "L": 0,
+            "pockets": {
+              "Investment": 0
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 0,
+            "unknown_positions": 1,
+            "nw_incomplete": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-F20-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F20"
+      ],
+      "rule": "F20_MODEL_A_FULL_DISPOSAL",
+      "pre": {
+        "L": 0,
+        "pockets": {
+          "U": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 5000000,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 5000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "ASSET_DISPOSAL",
+        "holding": "H1",
+        "cost": 8000000,
+        "prior_val": 5000000,
+        "gross": 4500000,
+        "fee": 100000
+      },
+      "journal": {
+        "dr": {
+          "A": 4400000,
+          "Expense:DispFee": 100000,
+          "Expense:RealizedLoss": 3500000
+        },
+        "cr": {
+          "H": 8000000
+        }
+      },
+      "pocket_deltas": {
+        "U": 4400000
+      },
+      "post": {
+        "L": 4400000,
+        "pockets": {
+          "U": 4400000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 4400000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F20-02",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F20"
+      ],
+      "rule": "F20_PARTIAL_LOT",
+      "pre": {
+        "L": 0,
+        "pockets": {
+          "U": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 10500000,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 10500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "steps": [
+        {
+          "step_id": "step1_sell_1_of_3_units",
+          "rule": "F20_PARTIAL_LOT",
+          "event": {
+            "type": "ASSET_DISPOSAL_PARTIAL",
+            "remaining_cost": 10000000,
+            "sold_qty_num": 1,
+            "remaining_qty_num": 3,
+            "expected_cost_released": 3333333,
+            "gross": 3600000,
+            "fee": 50000
+          },
+          "journal": {
+            "dr": {
+              "A": 3550000,
+              "Expense:DispFee": 50000
+            },
+            "cr": {
+              "H": 3333333,
+              "Income:RealizedGain": 266667
+            }
+          },
+          "pocket_deltas": {
+            "U": 3550000
+          },
+          "post": {
+            "L": 3550000,
+            "pockets": {
+              "U": 3550000
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 7000000,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 10550000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step2_sell_final_2_units",
+          "rule": "F20_PARTIAL_LOT",
+          "event": {
+            "type": "ASSET_DISPOSAL_PARTIAL",
+            "remaining_cost": 6666667,
+            "sold_qty_num": 2,
+            "remaining_qty_num": 2,
+            "expected_cost_released": 6666667,
+            "gross": 7000000,
+            "fee": 100000
+          },
+          "journal": {
+            "dr": {
+              "A": 6900000,
+              "Expense:DispFee": 100000
+            },
+            "cr": {
+              "H": 6666667,
+              "Income:RealizedGain": 333333
+            }
+          },
+          "pocket_deltas": {
+            "U": 6900000
+          },
+          "post": {
+            "L": 10450000,
+            "pockets": {
+              "U": 10450000
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 10450000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-F21-F23b-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F21",
+        "F22",
+        "F22b",
+        "F23",
+        "F23b"
+      ],
+      "rule": "RECEIVABLE_FULL_LIFECYCLE",
+      "pre": {
+        "L": 1400000,
+        "pockets": {
+          "Op": 400000,
+          "Vault": 1000000,
+          "U": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1400000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "steps": [
+        {
+          "step_id": "step1_F21_originate",
+          "rule": "F21_ORIGINATE",
+          "event": {
+            "type": "RECEIVABLE_ORIGINATE",
+            "account": "A",
+            "source": "Op",
+            "amount": 1000000
+          },
+          "journal": {
+            "dr": {
+              "Q": 1000000
+            },
+            "cr": {
+              "A": 1000000
+            }
+          },
+          "pocket_deltas": {
+            "Op": -400000,
+            "@UNFUNDED_DEFICIT": -600000
+          },
+          "post": {
+            "L": 400000,
+            "pockets": {
+              "Op": 0,
+              "Vault": 1000000,
+              "U": 0
+            },
+            "D": -600000,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 1000000,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 1400000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step2_F22_repay_principal",
+          "rule": "F22_COLLECT_PRINCIPAL",
+          "event": {
+            "type": "RECEIVABLE_REPAY",
+            "account": "A",
+            "amount": 400000
+          },
+          "journal": {
+            "dr": {
+              "A": 400000
+            },
+            "cr": {
+              "Q": 400000
+            }
+          },
+          "pocket_deltas": {
+            "Op": 400000
+          },
+          "post": {
+            "L": 800000,
+            "pockets": {
+              "Op": 400000,
+              "Vault": 1000000,
+              "U": 0
+            },
+            "D": -600000,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 600000,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 1400000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step3_F22b_collect_interest",
+          "rule": "F22b_COLLECT_INTEREST",
+          "event": {
+            "type": "RECEIVABLE_INTEREST",
+            "account": "A",
+            "amount": 40000
+          },
+          "journal": {
+            "dr": {
+              "A": 40000
+            },
+            "cr": {
+              "Income:ReceivableInterest": 40000
+            }
+          },
+          "pocket_deltas": {
+            "U": 40000
+          },
+          "post": {
+            "L": 840000,
+            "pockets": {
+              "Op": 400000,
+              "Vault": 1000000,
+              "U": 40000
+            },
+            "D": -600000,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 600000,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 1440000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step4_F23_partial_writeoff",
+          "rule": "F23_PARTIAL_WRITEOFF",
+          "event": {
+            "type": "RECEIVABLE_WRITEOFF",
+            "amount": 200000
+          },
+          "journal": {
+            "dr": {
+              "Expense:BadDebt": 200000
+            },
+            "cr": {
+              "Q": 200000
+            }
+          },
+          "pocket_deltas": {},
+          "post": {
+            "L": 840000,
+            "pockets": {
+              "Op": 400000,
+              "Vault": 1000000,
+              "U": 40000
+            },
+            "D": -600000,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 400000,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 1240000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step5_F23b_bad_debt_recovery",
+          "rule": "F23b_BAD_DEBT_RECOVERY",
+          "event": {
+            "type": "RECEIVABLE_BAD_DEBT_RECOVERY",
+            "account": "A",
+            "amount": 100000
+          },
+          "journal": {
+            "dr": {
+              "A": 100000
+            },
+            "cr": {
+              "Income:BadDebtRecovery": 100000
+            }
+          },
+          "pocket_deltas": {
+            "U": 100000
+          },
+          "post": {
+            "L": 940000,
+            "pockets": {
+              "Op": 400000,
+              "Vault": 1000000,
+              "U": 140000
+            },
+            "D": -600000,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 400000,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 1340000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-F24-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F24"
+      ],
+      "rule": "F24_CASH_REFUND_NO_AUTO_HEAL_D",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Op": 0,
+          "Vault": 550000
+        },
+        "D": -50000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "EXPENSE_REFUND",
+        "account": "A",
+        "original_tx": "tx_food",
+        "amount": 100000
+      },
+      "journal": {
+        "dr": {
+          "A": 100000
+        },
+        "cr": {
+          "Expense:Food": 100000
+        }
+      },
+      "pocket_deltas": {
+        "Op": 100000
+      },
+      "post": {
+        "L": 600000,
+        "pockets": {
+          "Op": 100000,
+          "Vault": 550000
+        },
+        "D": -50000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 600000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F25-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F25"
+      ],
+      "rule": "F25_LIQUID_CASHBACK",
+      "pre": {
+        "L": 100000,
+        "pockets": {
+          "U": 0,
+          "Op": 100000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 100000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "CASHBACK_LIQUID",
+        "account": "A",
+        "amount": 10000
+      },
+      "journal": {
+        "dr": {
+          "A": 10000
+        },
+        "cr": {
+          "Income:Cashback": 10000
+        }
+      },
+      "pocket_deltas": {
+        "U": 10000
+      },
+      "post": {
+        "L": 110000,
+        "pockets": {
+          "U": 10000,
+          "Op": 100000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 110000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F28-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F28"
+      ],
+      "rule": "F28_NEGATIVE_RECON_AND_RECLASS",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "Vault": 1000000,
+          "U": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false,
+        "eligible_accounts": {
+          "A": 1000000,
+          "B": 0
+        }
+      },
+      "steps": [
+        {
+          "step_id": "step1_negative_recon",
+          "rule": "F28_LOSS",
+          "event": {
+            "type": "RECONCILIATION_NEGATIVE",
+            "account": "A",
+            "amount": 650000
+          },
+          "journal": {
+            "dr": {
+              "Expense:ReconciliationLoss": 650000
+            },
+            "cr": {
+              "A": 650000
+            }
+          },
+          "pocket_deltas": {
+            "@UNFUNDED_DEFICIT": -650000
+          },
+          "post": {
+            "L": 350000,
+            "pockets": {
+              "Vault": 1000000,
+              "U": 0
+            },
+            "D": -650000,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 350000,
+            "unknown_positions": 0,
+            "nw_incomplete": false,
+            "eligible_accounts": {
+              "A": 350000,
+              "B": 0
+            }
+          }
+        },
+        {
+          "step_id": "step2_bounded_reclass_transfer",
+          "rule": "F28_RECLASS",
+          "event": {
+            "type": "RECLASSIFY_NEGATIVE",
+            "to_account": "B",
+            "amount": 300000,
+            "remaining_unreclassified": 350000
+          },
+          "journal": {
+            "dr": {
+              "B": 300000
+            },
+            "cr": {
+              "Expense:ReconciliationLoss": 300000
+            }
+          },
+          "pocket_deltas": {
+            "U": 300000
+          },
+          "post": {
+            "L": 650000,
+            "pockets": {
+              "Vault": 1000000,
+              "U": 300000
+            },
+            "D": -650000,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 650000,
+            "unknown_positions": 0,
+            "nw_incomplete": false,
+            "eligible_accounts": {
+              "A": 350000,
+              "B": 300000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-F29-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F29"
+      ],
+      "rule": "F29_POSITIVE_RECON_OD03A_AND_RECLASS_LOAN",
+      "pre": {
+        "L": 1000000,
+        "pockets": {
+          "Op": 1000000,
+          "UNCLASSIFIED_REVIEW": 0,
+          "U": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "steps": [
+        {
+          "step_id": "step1_positive_recon_quarantined",
+          "rule": "F29_GAIN_QUARANTINE",
+          "event": {
+            "type": "RECONCILIATION_POSITIVE",
+            "account": "A",
+            "amount": 500000
+          },
+          "journal": {
+            "dr": {
+              "A": 500000
+            },
+            "cr": {
+              "Income:ReconciliationGain": 500000
+            }
+          },
+          "pocket_deltas": {
+            "UNCLASSIFIED_REVIEW": 500000
+          },
+          "post": {
+            "L": 1500000,
+            "pockets": {
+              "Op": 1000000,
+              "UNCLASSIFIED_REVIEW": 500000,
+              "U": 0
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 1500000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step2_reclassify_as_loan_releases_hold_to_U",
+          "rule": "F29_RECLASS_TO_LOAN",
+          "event": {
+            "type": "RECLASSIFY_POSITIVE_TO_LOAN",
+            "liability": "C_loan",
+            "amount": 500000
+          },
+          "journal": {
+            "dr": {
+              "Income:ReconciliationGain": 500000
+            },
+            "cr": {
+              "C_loan_principal": 500000
+            }
+          },
+          "pocket_deltas": {
+            "UNCLASSIFIED_REVIEW": -500000,
+            "U": 500000
+          },
+          "post": {
+            "L": 1500000,
+            "pockets": {
+              "Op": 1000000,
+              "UNCLASSIFIED_REVIEW": 0,
+              "U": 500000
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 500000,
+            "nw_known": 1000000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-F29-02",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F29"
+      ],
+      "rule": "F29_POSITIVE_RECON_RECLASS_TRANSFER_FROM_B",
+      "pre": {
+        "L": 1500000,
+        "pockets": {
+          "Op": 1000000,
+          "UNCLASSIFIED_REVIEW": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false,
+        "eligible_accounts": {
+          "A": 1000000,
+          "B": 500000
+        }
+      },
+      "event": {
+        "type": "RECLASSIFY_POSITIVE_TO_TRANSFER",
+        "from_account": "B",
+        "amount": 500000
+      },
+      "journal": {
+        "dr": {
+          "Income:ReconciliationGain": 500000
+        },
+        "cr": {
+          "B": 500000
+        }
+      },
+      "pocket_deltas": {
+        "UNCLASSIFIED_REVIEW": -500000
+      },
+      "post": {
+        "L": 1000000,
+        "pockets": {
+          "Op": 1000000,
+          "UNCLASSIFIED_REVIEW": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 1000000,
+        "unknown_positions": 0,
+        "nw_incomplete": false,
+        "eligible_accounts": {
+          "A": 1000000,
+          "B": 0
+        }
+      }
+    },
+    {
+      "id": "V-F30-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F30"
+      ],
+      "rule": "F30_ACTIVE_CYCLE_REVERSAL_REPLACEMENT",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Op": 0,
+          "Vault": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "ACTIVE_CORRECTION",
+        "recorded": 500000,
+        "actual": 50000,
+        "pocket": "Op"
+      },
+      "journal": {
+        "dr": {
+          "A": 450000
+        },
+        "cr": {
+          "Expense:Food": 450000
+        }
+      },
+      "pocket_deltas": {
+        "Op": 450000
+      },
+      "post": {
+        "L": 950000,
+        "pockets": {
+          "Op": 450000,
+          "Vault": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 950000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F31-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F31"
+      ],
+      "rule": "F31_CLOSED_CYCLE_PRIOR_ADJUSTMENT",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "U": 0,
+          "Op": 550000
+        },
+        "D": -50000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "steps": [
+        {
+          "step_id": "step1_prior_cycle_plus_100k",
+          "rule": "F31_POSITIVE_DELTA",
+          "event": {
+            "type": "PRIOR_CYCLE_ADJUSTMENT",
+            "account": "A",
+            "delta": 100000
+          },
+          "journal": {
+            "dr": {
+              "A": 100000
+            },
+            "cr": {
+              "Equity:PriorCycleAdjustment": 100000
+            }
+          },
+          "pocket_deltas": {
+            "U": 100000
+          },
+          "post": {
+            "L": 600000,
+            "pockets": {
+              "U": 100000,
+              "Op": 550000
+            },
+            "D": -50000,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 600000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step2_prior_cycle_minus_100k",
+          "rule": "F31_NEGATIVE_DELTA",
+          "event": {
+            "type": "PRIOR_CYCLE_ADJUSTMENT",
+            "account": "A",
+            "delta": -100000,
+            "source": "U"
+          },
+          "journal": {
+            "dr": {
+              "Equity:PriorCycleAdjustment": 100000
+            },
+            "cr": {
+              "A": 100000
+            }
+          },
+          "pocket_deltas": {
+            "U": -100000
+          },
+          "post": {
+            "L": 500000,
+            "pockets": {
+              "U": 0,
+              "Op": 550000
+            },
+            "D": -50000,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 500000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-F35-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F35"
+      ],
+      "rule": "F35_GOAL_FUND_AND_PAUSE_NO_AUTO_SWEEP",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "U": 300000,
+          "Goal": 0,
+          "Op": 200000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "steps": [
+        {
+          "step_id": "step1_fund_goal",
+          "rule": "F35_FUND",
+          "event": {
+            "type": "REALLOCATE",
+            "source": "U",
+            "target": "Goal",
+            "amount": 300000
+          },
+          "journal": null,
+          "pocket_deltas": {
+            "U": -300000,
+            "Goal": 300000
+          },
+          "post": {
+            "L": 500000,
+            "pockets": {
+              "U": 0,
+              "Goal": 300000,
+              "Op": 200000
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 500000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step2_pause_goal",
+          "rule": "F35_PAUSE",
+          "event": {
+            "type": "GOAL_PAUSE",
+            "goal": "G1"
+          },
+          "journal": null,
+          "pocket_deltas": {},
+          "post": {
+            "L": 500000,
+            "pockets": {
+              "U": 0,
+              "Goal": 300000,
+              "Op": 200000
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 500000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-F36-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F36"
+      ],
+      "rule": "F36_ONE_TO_MANY_COMMITMENT_SETTLEMENT",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Bills": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "steps": [
+        {
+          "step_id": "step1_partial_200k",
+          "rule": "F36_PARTIAL",
+          "event": {
+            "type": "COMMITMENT_PAYMENT",
+            "commitment_total": 500000,
+            "paid": 200000,
+            "status": "PARTIAL",
+            "consented": true
+          },
+          "journal": {
+            "dr": {
+              "Expense:Rent": 200000
+            },
+            "cr": {
+              "A": 200000
+            }
+          },
+          "pocket_deltas": {
+            "Bills": -200000
+          },
+          "post": {
+            "L": 300000,
+            "pockets": {
+              "Bills": 300000
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 300000,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        },
+        {
+          "step_id": "step2_final_300k",
+          "rule": "F36_PAID",
+          "event": {
+            "type": "COMMITMENT_PAYMENT",
+            "commitment_total": 500000,
+            "paid": 300000,
+            "status": "PAID",
+            "consented": true
+          },
+          "journal": {
+            "dr": {
+              "Expense:Rent": 300000
+            },
+            "cr": {
+              "A": 300000
+            }
+          },
+          "pocket_deltas": {
+            "Bills": -300000
+          },
+          "post": {
+            "L": 0,
+            "pockets": {
+              "Bills": 0
+            },
+            "D": 0,
+            "Restricted": 0,
+            "OffBudget_known": 0,
+            "Receivables": 0,
+            "IssuerCredit": 0,
+            "C_total": 0,
+            "nw_known": 0,
+            "unknown_positions": 0,
+            "nw_incomplete": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "V-F37-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F37"
+      ],
+      "rule": "F37_PLANNED_FORECAST_ZERO_EFFECT",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Op": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "PLANNED_FORECAST",
+        "amount": 250000
+      },
+      "journal": null,
+      "pocket_deltas": {},
+      "post": {
+        "L": 500000,
+        "pockets": {
+          "Op": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F38-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F38"
+      ],
+      "rule": "F38_CYCLE_CLOSE_NO_AUTO_SWEEP",
+      "pre": {
+        "L": 800000,
+        "pockets": {
+          "Op": 200000,
+          "Vault": 650000
+        },
+        "D": -50000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 800000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "CYCLE_CLOSE",
+        "cycle_id": "cyc_01",
+        "committed_ledger_version": 12
+      },
+      "journal": null,
+      "pocket_deltas": {},
+      "post": {
+        "L": 800000,
+        "pockets": {
+          "Op": 200000,
+          "Vault": 650000
+        },
+        "D": -50000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 800000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F39-01",
+      "section": "assets_receivables_and_adjustments",
+      "matrix_refs": [
+        "F39"
+      ],
+      "rule": "F39_IDEMPOTENT_RETRY_STORED_ACK",
+      "pre": {
+        "L": 450000,
+        "pockets": {
+          "Op": 450000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 450000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "EXPENSE_CASH",
+        "idempotency_key": "k_01",
+        "payload_sha256": "abc123",
+        "retry": true
+      },
+      "journal": null,
+      "pocket_deltas": {},
+      "post": {
+        "L": 450000,
+        "pockets": {
+          "Op": 450000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 450000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    }
+  ],
+  "negative_and_boundary_vectors": [
+    {
+      "id": "V-F17-01",
+      "matrix_refs": [
+        "F17"
+      ],
+      "negative_kind": "OBSERVED_202_NO_LEDGER",
+      "pre": {
+        "L": 100000,
+        "pockets": {
+          "Op": 100000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 100000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "OBSERVED_OUTFLOW",
+        "account": "A",
+        "amount": 150000
+      },
+      "expected_status": 202,
+      "expected_error": "NEEDS_RECONCILIATION",
+      "post": {
+        "L": 100000,
+        "pockets": {
+          "Op": 100000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 100000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F30-02",
+      "matrix_refs": [
+        "F30"
+      ],
+      "negative_kind": "OBSERVED_202_NO_LEDGER",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "U": 0,
+          "Vault": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "ACTIVE_INCOME_REVERSAL_PROTECTED",
+        "amount": 450000,
+        "od02": "A"
+      },
+      "expected_status": 202,
+      "expected_error": "PENDING_CORRECTION",
+      "post": {
+        "L": 500000,
+        "pockets": {
+          "U": 0,
+          "Vault": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-NEG-01",
+      "matrix_refs": [
+        "F03",
+        "F06"
+      ],
+      "negative_kind": "REJECT_NO_MUTATION",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Op": 0,
+          "Vault": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "REALLOCATE",
+        "source": "Vault",
+        "target": "Op",
+        "amount": 100000,
+        "consented": false
+      },
+      "expected_status": 403,
+      "expected_error": "PROTECTED_POCKET_CONSENT_REQUIRED",
+      "post": {
+        "L": 500000,
+        "pockets": {
+          "Op": 0,
+          "Vault": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-NEG-02",
+      "matrix_refs": [
+        "F06"
+      ],
+      "negative_kind": "REJECT_NO_MUTATION",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Op": 50000,
+          "Vault": 450000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "REALLOCATE",
+        "source": "Op",
+        "target": "Vault",
+        "amount": 100000
+      },
+      "expected_status": 422,
+      "expected_error": "INSUFFICIENT_SOURCE_POCKET",
+      "post": {
+        "L": 500000,
+        "pockets": {
+          "Op": 50000,
+          "Vault": 450000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-NEG-03",
+      "matrix_refs": [
+        "F39"
+      ],
+      "negative_kind": "REJECT_NO_MUTATION",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Op": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "EXPENSE_CASH",
+        "idempotency_key": "k_01",
+        "payload_sha256": "altered_999"
+      },
+      "expected_status": 409,
+      "expected_error": "IDEMPOTENCY_PAYLOAD_MISMATCH",
+      "post": {
+        "L": 500000,
+        "pockets": {
+          "Op": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-NEG-04",
+      "matrix_refs": [
+        "F06",
+        "F38"
+      ],
+      "negative_kind": "REJECT_NO_MUTATION",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Op": 200000,
+          "Vault": 300000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "BREAK_SHIELD",
+        "expectedLedgerVersion": 4,
+        "liveLedgerVersion": 5,
+        "previewHash": "stale"
+      },
+      "expected_status": 409,
+      "expected_error": "STALE_PREVIEW",
+      "post": {
+        "L": 500000,
+        "pockets": {
+          "Op": 200000,
+          "Vault": 300000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-NEG-05",
+      "matrix_refs": [
+        "F06",
+        "F26"
+      ],
+      "negative_kind": "REJECT_NO_MUTATION",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "R_c": 500000,
+          "U": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 300000,
+        "nw_known": 200000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "REALLOCATE",
+        "source": "R_c",
+        "target": "U",
+        "amount": 300000,
+        "consented": true
+      },
+      "expected_status": 422,
+      "expected_error": "RESERVE_RELEASE_EXCEEDS_SURPLUS",
+      "post": {
+        "L": 500000,
+        "pockets": {
+          "R_c": 500000,
+          "U": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 300000,
+        "nw_known": 200000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-NEG-06",
+      "matrix_refs": [
+        "F28",
+        "F29"
+      ],
+      "negative_kind": "REJECT_NO_MUTATION",
+      "pre": {
+        "L": 350000,
+        "pockets": {
+          "Vault": 1000000
+        },
+        "D": -650000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 350000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "RECLASSIFY_NEGATIVE",
+        "amount": 700000,
+        "unreclassified_minor": 650000
+      },
+      "expected_status": 422,
+      "expected_error": "RECLASS_EXCEEDS_UNRECLASSIFIED",
+      "post": {
+        "L": 350000,
+        "pockets": {
+          "Vault": 1000000
+        },
+        "D": -650000,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 350000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-NEG-07",
+      "matrix_refs": [
+        "F36"
+      ],
+      "negative_kind": "REJECT_NO_MUTATION",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Bills": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "COMMITMENT_LINK",
+        "commitment_remaining": 500000,
+        "linked_amount": 600000
+      },
+      "expected_status": 422,
+      "expected_error": "LINKED_SETTLEMENT_EXCEEDS_COMMITMENT",
+      "post": {
+        "L": 500000,
+        "pockets": {
+          "Bills": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-NEG-08",
+      "matrix_refs": [
+        "F24"
+      ],
+      "negative_kind": "REJECT_NO_MUTATION",
+      "pre": {
+        "L": 500000,
+        "pockets": {
+          "Op": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "EXPENSE_REFUND",
+        "remaining_refundable": 100000,
+        "amount": 150000
+      },
+      "expected_status": 422,
+      "expected_error": "REFUND_EXCEEDS_REMAINING",
+      "post": {
+        "L": 500000,
+        "pockets": {
+          "Op": 500000
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 500000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-NEG-09",
+      "matrix_refs": [
+        "F10"
+      ],
+      "negative_kind": "I64_OVERFLOW_GUARD",
+      "input": {
+        "a_str": "9223372036854775807",
+        "b_str": "1",
+        "op": "ADD_CARD_BALANCES"
+      },
+      "expected_status": 422,
+      "expected_error": "INTEGER_OVERFLOW"
+    },
+    {
+      "id": "V-NEG-10a",
+      "matrix_refs": [
+        "F03"
+      ],
+      "negative_kind": "INVALID_TYPE_GUARD",
+      "input": {
+        "amount": 100.5
+      },
+      "expected_status": 400,
+      "expected_error": "INVALID_MINOR_UNITS"
+    },
+    {
+      "id": "V-NEG-10b",
+      "matrix_refs": [
+        "F03"
+      ],
+      "negative_kind": "INVALID_TYPE_GUARD",
+      "input": {
+        "amount": true
+      },
+      "expected_status": 400,
+      "expected_error": "INVALID_MINOR_UNITS"
+    },
+    {
+      "id": "V-TZ-01",
+      "matrix_refs": [
+        "F38"
+      ],
+      "negative_kind": "TIMEZONE_CALENDAR_DAYS",
+      "input": {
+        "timezone": "America/New_York",
+        "cycle_type": "FIXED_HORIZON",
+        "as_of_iso": "2026-03-08T00:30:00-05:00",
+        "target_end_date": "2026-03-10"
+      },
+      "expected": {
+        "wp0_remaining_days": 3,
+        "frozen_python_oracle_days": 2,
+        "note": "DST 23h spring-forward day uses calendar date inclusive (+1 vs engine.py:148)"
+      }
+    },
+    {
+      "id": "V-TZ-02",
+      "matrix_refs": [
+        "F38"
+      ],
+      "negative_kind": "TIMEZONE_CALENDAR_DAYS",
+      "input": {
+        "timezone": "America/New_York",
+        "cycle_type": "FIXED_HORIZON",
+        "as_of_iso": "2026-11-01T23:30:00-05:00",
+        "target_end_date": "2026-11-01"
+      },
+      "expected": {
+        "wp0_remaining_days": 1,
+        "frozen_python_oracle_days": 1,
+        "note": "DST 25h fall-back day stays on 2026-11-01 locally"
+      }
+    },
+    {
+      "id": "V-TZ-03",
+      "matrix_refs": [
+        "F38"
+      ],
+      "negative_kind": "TIMEZONE_CALENDAR_DAYS",
+      "input": {
+        "timezone": "Asia/Jakarta",
+        "cycle_type": "ANCHOR_PAYDAY",
+        "as_of_iso": "2026-04-25T23:59:59+07:00",
+        "target_end_date": "2026-04-25"
+      },
+      "expected": {
+        "persisted_status": "ACTIVE",
+        "derived_ui_status": "DUE_TODAY"
+      }
+    },
+    {
+      "id": "V-TZ-04",
+      "matrix_refs": [
+        "F38"
+      ],
+      "negative_kind": "TIMEZONE_CALENDAR_DAYS",
+      "input": {
+        "timezone": "Asia/Jakarta",
+        "cycle_type": "ANCHOR_PAYDAY",
+        "as_of_iso": "2026-04-26T00:00:00+07:00",
+        "target_end_date": "2026-04-25"
+      },
+      "expected": {
+        "persisted_status": "OVERTIME",
+        "derived_ui_status": "OVERTIME"
+      }
+    }
+  ]
+}

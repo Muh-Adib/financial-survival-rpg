@@ -33,12 +33,12 @@ The frozen Python + SQLite baseline (`src/financial_survival/schema.sql`, `src/f
 
 All monetary values use `BIGINT` (`i64` minor units in IDR, validated in Rust via checked `i128`, with PostgreSQL `SUM(BIGINT)` `NUMERIC` outputs parsed strictly through checked `i128`); quantities use `DECIMAL(20,8)`. All tenant tables carry `owner_scope_id UUID NOT NULL` and composite foreign keys `(owner_scope_id, <entity_id>)` to eliminate cross-scope reference injection at the DB layer (`ADR-0008`).
 
-1. **`owner_scopes`**: `id UUID PRIMARY KEY`, `owner_type TEXT CHECK (owner_type IN ('USER','PARTY'))` (`'USER'` enforced in P0 application guard; `'PARTY'` gated until `W10-01`), `base_currency CHAR(3) NOT NULL CHECK (base_currency = 'IDR')`, `timezone TEXT NOT NULL DEFAULT 'Asia/Jakarta'`, `default_friction_pocket_id UUID`, `payday_deficit_recovery_opt_in BOOLEAN NOT NULL DEFAULT FALSE`, `ledger_version BIGINT NOT NULL DEFAULT 0`, `feed_sequence BIGINT NOT NULL DEFAULT 0`, `nw_incomplete BOOLEAN NOT NULL DEFAULT FALSE`, `created_at TIMESTAMPTZ NOT NULL`.
-2. **`auth_users`, `auth_identities`, `auth_sessions`, `device_registrations`** (`v0.0.2` / `W3-01`): provider-neutral internal `user_id` mapped to `owner_scope_id`; `auth_identities` unique `(provider, subject)` with active proof-of-control before linking (`ADR-0010`); `auth_sessions` tracks `token_family_id`, `refresh_token_hash`, `revoked_at`, `reuse_detected_at`; `device_registrations` tracks `device_id`, `revoked_at`, `step_up_verified_until`.
+1. **`owner_scopes`**: `id UUID PRIMARY KEY`, `owner_type TEXT CHECK (owner_type IN ('USER','PARTY'))` (`'USER'` enforced in P0 application guard; `'PARTY'` gated until `W10-01`), `base_currency CHAR(3) NOT NULL CHECK (base_currency = 'IDR')`, `timezone TEXT NOT NULL DEFAULT 'Asia/Jakarta'`, `default_friction_pocket_id UUID NULL` (composite FK `(id, default_friction_pocket_id) REFERENCES virtual_pockets(owner_scope_id, id) DEFERRABLE INITIALLY DEFERRED`, cleared before pocket deletion during erasure), `payday_deficit_recovery_opt_in BOOLEAN NOT NULL DEFAULT FALSE`, `ledger_version BIGINT NOT NULL DEFAULT 0`, `feed_sequence BIGINT NOT NULL DEFAULT 0`, `nw_incomplete BOOLEAN NOT NULL DEFAULT FALSE`, `created_at TIMESTAMPTZ NOT NULL`.
+2. **`auth_users`, `auth_identities`, `auth_sessions`, `device_registrations`, `step_up_challenges`** (`v0.0.2` / `W3-01`): provider-neutral internal `user_id` mapped to `owner_scope_id`; `auth_identities` unique `(provider, subject)` with active proof-of-control before linking (`ADR-0010`); `auth_sessions` tracks `token_family_id`, `refresh_token_hash`, `revoked_at`, `reuse_detected_at`; `device_registrations` tracks `device_id`, `revoked_at`, `step_up_verified_until`; `step_up_challenges` (`id`, `owner_scope_id`, `device_id`, `action_scope`, `verified_at`, `expires_at`, `consumed_at`) enforces single-use server-side step-up verification for sensitive commands and UU PDP erasure.
 3. **`financial_accounts` & `liability_subbalances`**:
-   - `financial_accounts`: `PRIMARY KEY (owner_scope_id, id)`, `account_class TEXT CHECK (account_class IN ('ELIGIBLE','RESTRICTED','OFF_BUDGET','RECEIVABLE','LIABILITY','ISSUER_CREDIT'))` (strictly matching the disjoint NW buckets in `DOMAIN-AND-POSTING.md`), `account_subtype TEXT`, `currency_code CHAR(3) NOT NULL`.
+   - `financial_accounts`: `PRIMARY KEY (owner_scope_id, id)`, `account_class TEXT CHECK (account_class IN ('ELIGIBLE','RESTRICTED','OFF_BUDGET','RECEIVABLE','LIABILITY','ISSUER_CREDIT'))` (strictly matching the disjoint NW buckets in `DOMAIN-AND-POSTING.md`), `account_subtype TEXT`, `currency_code CHAR(3) NOT NULL CHECK (currency_code = 'IDR')` (P0 single base currency `TM-09`; `F33/F33b` foreign amounts stored as `display_currency_code`/`display_amount_minor` metadata on `transactions` until `W10-02` P2 multi-currency).
    - `liability_subbalances`: `PRIMARY KEY (owner_scope_id, account_id)` referencing `financial_accounts(owner_scope_id, id)`, holding `principal_minor BIGINT NOT NULL DEFAULT 0 CHECK (principal_minor >= 0)` and `accrued_interest_fee_minor BIGINT NOT NULL DEFAULT 0 CHECK (accrued_interest_fee_minor >= 0)`.
-4. **`virtual_pockets`**: `PRIMARY KEY (owner_scope_id, id)`, `pocket_type TEXT CHECK (pocket_type IN ('OPERATIONAL','BILLS','VAULT','INVESTMENT','UNALLOCATED','GOAL','CC_PAYMENT_RESERVE','OVERDRAFT_RESERVE','UNCLASSIFIED_REVIEW'))`, `linked_liability_account_id UUID NULL`, `FOREIGN KEY (owner_scope_id, linked_liability_account_id) REFERENCES financial_accounts(owner_scope_id, id)`, `CHECK (pocket_type <> 'CC_PAYMENT_RESERVE' OR linked_liability_account_id IS NOT NULL)` (unique per `(owner_scope_id, linked_liability_account_id)` when `pocket_type = 'CC_PAYMENT_RESERVE'`, enforcing per-card `R_c` isolation; singleton indexes on `'UNALLOCATED'`, `'OVERDRAFT_RESERVE'`, `'UNCLASSIFIED_REVIEW'`).
+4. **`virtual_pockets`**: `PRIMARY KEY (owner_scope_id, id)`, `pocket_type TEXT CHECK (pocket_type IN ('OPERATIONAL','BILLS','VAULT','INVESTMENT','UNALLOCATED','GOAL','CC_PAYMENT_RESERVE','OVERDRAFT_RESERVE','UNCLASSIFIED_REVIEW'))`, `linked_liability_account_id UUID NULL`, `linked_goal_id UUID NULL`, `status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','ARCHIVED'))`, `FOREIGN KEY (owner_scope_id, linked_liability_account_id) REFERENCES financial_accounts(owner_scope_id, id)`, `CHECK (pocket_type <> 'CC_PAYMENT_RESERVE' OR linked_liability_account_id IS NOT NULL)` (unique per `(owner_scope_id, linked_liability_account_id)` when `pocket_type = 'CC_PAYMENT_RESERVE'`, enforcing per-card `R_c` isolation; singleton partial unique indexes on `'UNALLOCATED'`, `'OVERDRAFT_RESERVE'`, `'UNCLASSIFIED_REVIEW'`).
 5. **`financial_cycles`**: `PRIMARY KEY (owner_scope_id, id)`, `cycle_type TEXT CHECK (cycle_type IN ('ANCHOR_PAYDAY','FIXED_HORIZON'))`, `status TEXT CHECK (status IN ('DRAFT','ACTIVE','OVERTIME','CLOSED'))`, `start_date DATE NOT NULL`, `target_end_date DATE NOT NULL`, `closed_snapshot_json JSONB`, `CHECK (start_date < target_end_date)`.
    - **Mandatory Partial Unique Index (`4881212181`):**
      ```sql
@@ -48,26 +48,49 @@ All monetary values use `BIGINT` (`i64` minor units in IDR, validated in Rust vi
      ```
    - `DUE_TODAY` is strictly derived on read when `cycle_type = 'ANCHOR_PAYDAY' AND status = 'ACTIVE' AND as_of_local_date = target_end_date`.
 6. **Append-Only Financial & Progression Core (`REVOKE UPDATE, DELETE` + Triggers):**
-   - `transactions` (`PRIMARY KEY (owner_scope_id, id)`, `cycle_id`, `tx_type`, `idempotency_key`, `effective_at TIMESTAMPTZ`, `recorded_at TIMESTAMPTZ`, `committed_at TIMESTAMPTZ`, `prior_cycle_tag TEXT`),
-   - `ledger_postings` (`PRIMARY KEY (owner_scope_id, transaction_id, line)`, `account_ref_type`, `account_ref_id`, `direction CHECK (direction IN ('DEBIT','CREDIT'))`, `amount_minor BIGINT CHECK (amount_minor > 0)`),
+   - `transactions` (`PRIMARY KEY (owner_scope_id, id)`, `cycle_id`, `tx_type`, `idempotency_key`, `effective_at TIMESTAMPTZ`, `recorded_at TIMESTAMPTZ`, `committed_at TIMESTAMPTZ`, `prior_cycle_tag TEXT`, optional `display_currency_code CHAR(3)`, `display_amount_minor BIGINT`),
+   - `ledger_postings` (`PRIMARY KEY (owner_scope_id, transaction_id, line)`, `account_ref_type`, `account_ref_id`, `direction CHECK (direction IN ('DEBIT','CREDIT'))`, `amount_minor BIGINT CHECK (amount_minor > 0)`, `currency_code CHAR(3) NOT NULL CHECK (currency_code = 'IDR')`),
    - `pocket_postings` (`PRIMARY KEY (owner_scope_id, transaction_id, line)`, `target_kind CHECK (target_kind IN ('POCKET','UNFUNDED_DEFICIT'))`, `target_id UUID NULL`, `delta_minor BIGINT CHECK (delta_minor <> 0)`),
-   - `asset_holdings`, `asset_valuations` (`valuation_minor BIGINT NULL`, `is_unknown BOOLEAN NOT NULL`), `receivables`, `reconciliation_reclassifications`, `pending_holds`, `recovery_events`, `recovery_event_triggers`, `commitments`, `commitment_settlement_links`, `goals`, `reward_events`, `command_requests` (`PRIMARY KEY (owner_scope_id, idempotency_key)`, permanently retained — never TTL-pruned), `change_feed` (`feed_sequence`), `security_audit_log`.
+   - `asset_holdings`, `asset_valuations` (`valuation_minor BIGINT NULL`, `is_unknown BOOLEAN NOT NULL`), `receivables` (carrying `source_pocket_id`), `reconciliation_reclassifications`, `pending_holds`, `recovery_events`, `recovery_event_triggers`, `commitments`, `commitment_settlement_links`, `goals`, `reward_events`, `command_requests` (`PRIMARY KEY (owner_scope_id, idempotency_key)`, `command_id UUID NOT NULL`, `UNIQUE (owner_scope_id, command_id)`, `payload_sha256 BYTEA NOT NULL`, `response_status SMALLINT NOT NULL`, `response_body_json JSONB NOT NULL`, `created_at TIMESTAMPTZ NOT NULL` — permanently retained, never TTL-pruned), `change_feed` (`feed_sequence`), `security_audit_log`, plus non-PII system table `erasure_attestations` (`id UUID PRIMARY KEY`, `attestation_hash BYTEA NOT NULL`, `erased_at TIMESTAMPTZ NOT NULL`, `backup_purge_due_at TIMESTAMPTZ NOT NULL`, inaccessible to `fsr_app` `SELECT`).
 
 ### 2.2 Role Separation, `FORCE ROW LEVEL SECURITY` & Lock Ordering
 
 ```sql
--- Role fsr_app is non-superuser, NOBYPASSRLS, NOINHERIT
+-- Role fsr_app is non-superuser, NOBYPASSRLS, NOINHERIT.
+-- Safe GUC parser avoids 22P02 cast failure when app.owner_scope_id is unset/blank.
+CREATE OR REPLACE FUNCTION fn_current_owner_scope_id() RETURNS UUID
+LANGUAGE plpgsql STABLE AS $$
+DECLARE v TEXT := NULLIF(current_setting('app.owner_scope_id', true), '');
+BEGIN
+  IF v IS NULL THEN RETURN NULL; END IF;
+  RETURN v::uuid;
+EXCEPTION WHEN invalid_text_representation THEN
+  RETURN NULL;
+END;
+$$;
+
+-- owner_scopes uses PK column `id` (NOT `owner_scope_id`)
+ALTER TABLE owner_scopes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE owner_scopes FORCE ROW LEVEL SECURITY;
+CREATE POLICY scope_isolation_owner_scopes ON owner_scopes
+  USING (id = fn_current_owner_scope_id())
+  WITH CHECK (id = fn_current_owner_scope_id());
+
+-- Tenant-scoped child tables use `owner_scope_id`
 ALTER TABLE financial_accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE financial_accounts FORCE ROW LEVEL SECURITY;
 CREATE POLICY scope_isolation_financial_accounts ON financial_accounts
-  USING (owner_scope_id = NULLIF(current_setting('app.owner_scope_id', true), '')::uuid)
-  WITH CHECK (owner_scope_id = NULLIF(current_setting('app.owner_scope_id', true), '')::uuid);
--- Repeated identically for every tenant-scoped table.
+  USING (owner_scope_id = fn_current_owner_scope_id())
+  WITH CHECK (owner_scope_id = fn_current_owner_scope_id());
+-- Repeated identically for every tenant-scoped child table.
+
+-- Non-scope auth_users & erasure_attestations are isolated from direct fsr_app scans:
+REVOKE ALL ON auth_users, erasure_attestations FROM fsr_app;
 
 REVOKE UPDATE, DELETE ON
   transactions, ledger_postings, pocket_postings, asset_holdings,
   asset_valuations, reconciliation_reclassifications, reward_events,
-  command_requests, change_feed, security_audit_log
+  command_requests, change_feed, security_audit_log, erasure_attestations
 FROM fsr_app;
 ```
 
@@ -81,9 +104,14 @@ FROM fsr_app;
 
 Prototype PR `#13` failed scope erasure because append-only triggers and FK references blocked `DELETE FROM owner_scopes` whenever commitments, reclassifications, asset valuations, or closed cycles existed. Clean `W1-05`/`W3-05` design resolves this cleanly:
 - Direct `UPDATE`/`DELETE` remains unconditionally revoked/blocked for `fsr_app`.
-- Scope erasure executes via an audited `SECURITY DEFINER` stored procedure `fn_erase_owner_scope(p_owner_scope_id UUID, p_step_up_token_id UUID)` invokable ONLY after verified step-up auth (`ADR-0010`), setting transaction-local `SET LOCAL app.erasure_authorized_scope = '<uuid>'` checked by append-only/closed-cycle triggers ONLY for the target `owner_scope_id`, deleting all child records in strict topological FK order inside one ACID transaction:
-  `commitment_settlement_links` -> `commitments` -> `goals` -> `recovery_event_triggers` -> `recovery_events` -> `reward_events` -> `reconciliation_reclassifications` -> `asset_valuations` -> `asset_holdings` -> `receivables` -> `pocket_postings` -> `ledger_postings` -> `transactions` -> `change_feed` -> `command_requests` -> `pending_holds` -> `financial_cycles` -> `virtual_pockets` -> `liability_subbalances` -> `financial_accounts` -> `device_registrations` -> `auth_sessions` -> `auth_identities` -> `security_audit_log` (scope-bound rows deleted) -> `owner_scopes` -> orphaned `auth_users` (when no remaining scopes/identities exist),
-  recording a zero-PII erasure attestation hash in a non-PII `erasure_attestations` ledger + disclosing the `<=30 days` encrypted backup expiration window (`OD-08c`).
+- Scope erasure executes via an audited `SECURITY DEFINER` stored procedure `fn_erase_owner_scope(p_owner_scope_id UUID, p_step_up_token_id UUID)` hardened with `SET search_path = pg_catalog, public`, `REVOKE ALL ON FUNCTION fn_erase_owner_scope(UUID, UUID) FROM PUBLIC`, and `GRANT EXECUTE ON FUNCTION fn_erase_owner_scope(UUID, UUID) TO fsr_app`.
+- Inside one ACID transaction (`lock_timeout = '2000ms'`):
+  1. Verify `p_owner_scope_id = fn_current_owner_scope_id()` (fail closed if caller session lacks matching `app.owner_scope_id`) and acquire `SELECT id FROM owner_scopes WHERE id = p_owner_scope_id FOR UPDATE` to serialize against any concurrent command/sync write.
+  2. Validate and atomically consume `p_step_up_token_id` in `step_up_challenges` (`WHERE id = p_step_up_token_id AND owner_scope_id = p_owner_scope_id AND action_scope = 'ERASE_OWNER_SCOPE' AND verified_at IS NOT NULL AND expires_at > now() AND consumed_at IS NULL`, setting `consumed_at = now()`; `0` rows updated rejects `403 STEP_UP_REQUIRED`).
+  3. Set transaction-local `SET LOCAL app.erasure_authorized_scope = '<uuid>'` (checked by append-only/closed-cycle triggers ONLY for the target `p_owner_scope_id`) and clear circular reference `UPDATE owner_scopes SET default_friction_pocket_id = NULL WHERE id = p_owner_scope_id` before deleting pockets.
+  4. Delete all child records in strict topological FK order:
+     `commitment_settlement_links` -> `commitments` -> `goals` -> `recovery_event_triggers` -> `recovery_events` -> `reward_events` -> `reconciliation_reclassifications` -> `asset_valuations` -> `asset_holdings` -> `receivables` -> `pocket_postings` -> `ledger_postings` -> `transactions` -> `change_feed` -> `command_requests` -> `pending_holds` -> `financial_cycles` -> `virtual_pockets` -> `liability_subbalances` -> `financial_accounts` -> `step_up_challenges` -> `device_registrations` -> `auth_sessions` -> `auth_identities` -> `security_audit_log` (scope-bound rows deleted) -> `owner_scopes` -> orphaned `auth_users` (when no remaining scopes/identities exist),
+     recording a zero-PII SHA-256 attestation digest in `erasure_attestations` + disclosing the `<=30 days` encrypted backup expiration window (`OD-08c`).
 
 ### 2.4 `W1-05` Reversible Migration Verification Gate
 Every migration pair (`NNNN_*.up.sql` / `NNNN_*.down.sql`) must pass clean isolated PG16 checks:
@@ -95,12 +123,15 @@ Every migration pair (`NNNN_*.up.sql` / `NNNN_*.down.sql`) must pass clean isola
 
 ## 3. `W1-04` — Shared Golden Corpus Contract (`spec/golden/financial_posting_corpus.v1.json`)
 
-To eliminate drift across Rust (`i64`/`i128`), Python (frozen reference), Dart (`int`), and TypeScript (`BigInt` Web Prologue), `v0.0.1` introduces a single schema-versioned corpus derived directly from `docs/wp0/w0_01_b06_vectors.v1.json` (`33` `B06` vectors) plus all `F01–F40` + `15` subcases and negative rejections:
-- **Integer Wire Encoding:** All minor-unit IDR integers serialized as exact integers (or decimal string in cross-language JSON where >53-bit overflow tests are exercised — JS/TS `BigInt` parses decimal strings directly, zero `Number`/float coercion).
+To eliminate drift across Rust (`i64`/`i128`), Python (frozen reference), Dart (`int`), and TypeScript (`BigInt` Web Prologue), `v0.0.1` introduces a single schema-versioned corpus derived directly from `docs/wp0/w0_01_b06_vectors.v1.json` (`33` `B06` vectors) plus all `F01–F40` + `15` subcases and negative rejections. Pre-`B06` candidate specification, full vector payload, and spec self-check validator live in:
+- [`W1_04_GOLDEN_CORPUS_SPEC.md`](./W1_04_GOLDEN_CORPUS_SPEC.md)
+- [`w1_04_golden_corpus_candidate.v1.json`](./w1_04_golden_corpus_candidate.v1.json) (`promotion_target: spec/golden/financial_posting_corpus.v1.json`)
+- [`verify_w1_04_corpus_candidate.py`](./verify_w1_04_corpus_candidate.py)
+- **Integer Wire Encoding:** All minor-unit IDR integers serialized as exact integers (with decimal-string `*_str` fields / overflow inputs where >53-bit `i64::MAX` overflow tests are exercised — JS/TS `BigInt` parses decimal strings directly, zero `Number`/float coercion).
 - **Mandatory Corpus Coverage (`v0.0.1` baseline -> `v0.0.4` execution):**
   1. All `33` `B06` vectors (`V-B06-01a..01m`, `02a..02d`, `03a..03c`, `04a..04f`, `05a..05g`).
-  2. Core postings (`F01a–d`, `F02–F15`, `F17`, `F18–F24`, `F27c`, `F28–F31`, `F33–F40`).
-  3. Negative/adversarial vectors: silent `Vault`/`Bills` debit (`403 PROTECTED_POCKET_CONSENT_REQUIRED`), planned insufficient source (`422 INSUFFICIENT_SOURCE_POCKET`), duplicate idempotency mismatch (`409 IDEMPOTENCY_PAYLOAD_MISMATCH`), stale consent (`409 STALE_PREVIEW`), excess `R_c` release (`422`), excess `F28/F29` reclass (`422`), negative physical liquidity (`202 NEEDS_RECONCILIATION`), and `i64::MAX` card sum checked overflow.
+  2. Complete core & lifecycle postings (`F01a–d`, `F02–F15`, `F17`, `F18–F24`, `F27c`, `F28–F31`, `F33–F40`), including Model A partial-lot rounding and `F34` deterministic cash-first split.
+  3. Negative/adversarial vectors: silent `Vault`/`Bills` debit (`403 PROTECTED_POCKET_CONSENT_REQUIRED`), planned insufficient source (`422 INSUFFICIENT_SOURCE_POCKET`), duplicate idempotency mismatch (`409 IDEMPOTENCY_PAYLOAD_MISMATCH`), stale consent (`409 STALE_PREVIEW`), excess `R_c` release (`422`), excess `F28/F29` reclass (`422`), excess `F36`/`F24`, `202 NEEDS_RECONCILIATION`, `i64::MAX` checked overflow (`422 INTEGER_OVERFLOW`), float/bool rejection (`400`), and DST/Jakarta calendar-day `engine.py:148` delta vectors.
 
 ---
 

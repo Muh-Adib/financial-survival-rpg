@@ -24,8 +24,8 @@ Every asset candidate MUST fail visual review immediately if ANY of the followin
 
 | Asset ID | Filename (`assets/source/svg/`) | Recognizable Silhouette & Multi-Path Geometry | Token Palette (Light / Dark Accent) |
 |---|---|---|---|
-| `ICO-FIN-01` | `ico_fin_wallet.svg` | Folded bifold pocket contour (`rx=3`) + notched magnetic flap clasp on right + single stitch accent + inner card peek edge | `obsidian-950` (`#161E1B`) stroke + `emerald-hearth-600` (`#1F6E52`) clasp fill |
-| `ICO-FIN-02` | `ico_fin_shield.svg` | Heraldic heater shield silhouette (`M12 2 L20 5.5 V11.5 C20 16.8 16.5 20.6 12 22 C7.5 20.6 4 16.8 4 11.5 V5.5 Z`) + inner chevron water-drop / liquid wave signifying `Liquid Shield` | `obsidian-950` stroke + `emerald-hearth-500` (`#2B8564`) translucent core |
+| `ICO-FIN-01` | `ico_fin_wallet.svg` | Folded bifold pocket contour (`rx=3`) + notched magnetic flap clasp on right + single stitch accent + inner card peek edge | `obsidian-950` (`#161E1B`) stroke + `forest-emerald-700` (`#165B44`, `fill-opacity="0.18"`) clasp fill |
+| `ICO-FIN-02` | `ico_fin_shield.svg` | Heraldic heater shield silhouette (`M12 2 L20 5.5 V11.5 C20 16.8 16.5 20.6 12 22 C7.5 20.6 4 16.8 4 11.5 V5.5 Z`) + inner chevron water-drop / liquid wave signifying `Liquid Shield` | `obsidian-950` stroke + `forest-emerald-700` (`#165B44`, `fill-opacity="0.22"`) translucent core |
 | `ICO-FIN-03` | `ico_fin_vault.svg` | Beveled safe door frame + heavy circular locking wheel with 3 radial spokes + 2 left-edge hinge barrels (distinct from Shield) | `obsidian-950` stroke + `wood-oak-600` (`#7A5234`) & `milestone-gold-500` (`#C78D20`) dial |
 | `ICO-FIN-04` | `ico_fin_bills.svg` | Scalloped-bottom receipt/invoice sheet + top calendar binder notches + 3 unequal horizontal commitment lines + corner check/clock badge | `obsidian-950` stroke + `recovery-amber-700` (`#9A5B00`) due-badge highlight |
 | `ICO-SKILL-01` | `ico_skill_badge.svg` | Faceted hexagonal botanical emblem + ascending triple-leaf sprout / compass needle inside | `obsidian-950` stroke + `sage-meadow-400` (`#5E8C75`) leaf fill |
