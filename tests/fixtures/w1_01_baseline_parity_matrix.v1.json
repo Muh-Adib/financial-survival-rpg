@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0.0",
+  "work_item": "W1-01",
+  "approved_spec_base_sha": "e418a19a8bb07d505558272df80bb4164251f3e6",
+  "frozen_main_sha": "3e624ac",
+  "frozen_python_milestone": "M1-B (a45fdf6 / merged PR #3 03d029b)",
+  "frozen_files": [
+    {
+      "path": "pyproject.toml",
+      "role": "Frozen Python package metadata",
+      "sha256": "84bcc13f8a463f3014f73e4cee9dce49dc41f6bb460d0c32febeaa8f918ac09d"
+    },
+    {
+      "path": "src/financial_survival/__init__.py",
+      "role": "Frozen M1-B package export (Engine, DomainError)",
+      "sha256": "188a01bb7c6cb1032b9519f57a73338d4e697842ad4e48ceaadecca34dce7d51"
+    },
+    {
+      "path": "src/financial_survival/engine.py",
+      "role": "Frozen M1-B SQLite reference ledger engine (275 lines)",
+      "sha256": "60a52bcc7c91efac2b52075536da0446bbeb537d7937d048a704096c43cc28db"
+    },
+    {
+      "path": "src/financial_survival/schema.sql",
+      "role": "Frozen M1-B SQLite DDL and append-only triggers (103 lines)",
+      "sha256": "7de9a50a97f312acfec42c6f63ccff4b914716d33ad689da78cb6c04d58ac3ae"
+    },
+    {
+      "path": "src/financial_survival/demo.py",
+      "role": "Frozen synthetic CLI walkthrough (local-only, never exposed)",
+      "sha256": "9bd74013cf42d1beee387c8d895fe58fb86b8b6c9a971918856276c1f58dc23d"
+    },
+    {
+      "path": "tests/test_engine.py",
+      "role": "Frozen M0-A/M1-B core ledger tests (16 tests)",
+      "sha256": "d1394337d61fb99bb32bc58b367cf0e7cfa2ba9f7560c7580973971de7e876d9"
+    },
+    {
+      "path": "tests/test_receivable.py",
+      "role": "Frozen M1-A receivable tests (6 tests)",
+      "sha256": "397db27abca783ff618bd5b2e54cb952b339382c27d72c141b898df2d5d9b468"
+    },
+    {
+      "path": "tests/test_assets.py",
+      "role": "Frozen M1-B asset acquisition & valuation tests (7 tests)",
+      "sha256": "ae0a6cf95f1af91c78c2fc18410fb9e5d745d99e7028eb62d1d2464cb3ddfa37"
+    }
+  ],
+  "policy_deltas": [
+    {
+      "delta_id": "DELTA-01",
+      "title": "Fixed Horizon inclusive +1 days and OVERTIME safe daily limit suppression",
+      "frozen_location": "src/financial_survival/engine.py:148-149",
+      "frozen_behavior": "Engine.hp() computes max((target_end_date - as_of).days, 1) (exclusive end date) and returns daily_limit = max(remaining, 0) // 1 during OVERTIME.",
+      "wp0_target_behavior": "FIXED_HORIZON uses inclusive (target_end_date - as_of).days + 1 on [start_date, target_end_date]; OVERTIME suppresses denominator-1 safe daily limit and shows conditional survival horizon.",
+      "wp0_refs": ["docs/wp0/DOMAIN-AND-POSTING.md#lifecycles-and-time-boundaries-fnd-13-fnd-15", "docs/wp0/GAME-UX-COMPANION.md"]
+    },
+    {
+      "delta_id": "DELTA-02",
+      "title": "Reality-first actual cash overspend (F04) and deficit fallback vs frozen _source() rejection",
+      "frozen_location": "src/financial_survival/engine.py:158-162, 197-200, 241, 260",
+      "frozen_behavior": "EXPENSE, RECEIVABLE_ORIGINATE, and PAYLATER_PAYMENT call _source() and reject insufficient pocket allocation with DomainError; only BANK_FEE, TRANSFER fee, and CC_SETTLEMENT route shortfall to @UNFUNDED_DEFICIT.",
+      "wp0_target_behavior": "Confirmed actual outflows (F04, F13, F15, F21) never block reality: deduct available eligible pocket to 0 and route remaining shortfall to D <= 0 without silently debiting Vault/Bills.",
+      "wp0_refs": ["docs/wp0/DOMAIN-AND-POSTING.md#f04", "D46", "ADR-0001"]
+    },
+    {
+      "delta_id": "DELTA-03",
+      "title": "Conservative Effective Spendable HP vs nominal OPERATIONAL sum",
+      "frozen_location": "src/financial_survival/engine.py:147",
+      "frozen_behavior": "Engine.hp() sums OPERATIONAL pockets minus pending_holds without subtracting unfunded_deficit (D <= 0).",
+      "wp0_target_behavior": "Effective pool spendability = max(0, P_i + D) - holds_i (D46 / CP02); nominal and effective capacity are both surfaced cleanly.",
+      "wp0_refs": ["docs/wp0/DOMAIN-AND-POSTING.md", "D46", "CP02"]
+    },
+    {
+      "delta_id": "DELTA-04",
+      "title": "Per-card R_c, principal/accrued split, IssuerCredit_c, and refund waterfall vs singleton pooled cc-reserve",
+      "frozen_location": "src/financial_survival/engine.py:67, 121, 160, 214-223; src/financial_survival/schema.sql:18",
+      "frozen_behavior": "Creates one singleton 'cc-reserve' pocket shared across all cards; computes unfunded_cc_debt = max(sum(cc) - pockets['cc-reserve'], 0); allows only OPERATIONAL source for CC_CHARGE; blocks R_c release; rejects overpayment above card balance.",
+      "wp0_target_behavior": "Tracks per-card reserve R_c, C_c_principal vs C_c_accrued_interest_fee, release cap <= max(R_c - C_c_principal, 0), IssuerCredit_c, and component-aware F25b/F26/F26b/F27/F27c waterfalls (V-B06-02a..02d).",
+      "wp0_refs": ["docs/wp0/DOMAIN-AND-POSTING.md", "docs/wp0/W0-01-B06-REVIEWED-VECTORS.md#group-2"]
+    },
+    {
+      "delta_id": "DELTA-05",
+      "title": "Confirmed overdraft liability, capped OverdraftReserve, and F16b/F16c sweeps",
+      "frozen_location": "src/financial_survival/engine.py:72-73, 155-156, 190-200",
+      "frozen_behavior": "Unsupported OVERDRAFT account subtype; cash expenses/transfers fail or ignore overdraft reserve mechanics.",
+      "wp0_target_behavior": "OD-01(A) capped OverdraftReserve on F16, closed-form deposit sweep F16b, and planned-reject vs actual pocket-first transfer sweep F16c (V-B06-01a..01m).",
+      "wp0_refs": ["docs/wp0/DOMAIN-AND-POSTING.md#f16", "docs/wp0/W0-01-B06-REVIEWED-VECTORS.md#group-1"]
+    },
+    {
+      "delta_id": "DELTA-06",
+      "title": "Cycle lifecycle (DRAFT, close_cycle, DUE_TODAY derived projection, partial index)",
+      "frozen_location": "src/financial_survival/schema.sql:22, 26; src/financial_survival/engine.py:69, 99-100",
+      "frozen_behavior": "Persisted statuses {'ACTIVE','OVERTIME','CLOSED'} without 'DRAFT'; index WHERE status IN ('ACTIVE','OVERTIME'); no close_cycle(), OVERTIME transition, or DUE_TODAY projection.",
+      "wp0_target_behavior": "Persisted statuses {'DRAFT','ACTIVE','OVERTIME','CLOSED'} with uq_one_open_cycle_per_scope WHERE status NOT IN ('DRAFT','CLOSED'), derived DUE_TODAY UI status, and atomic close_cycle snapshot (V-B06-03a..03c).",
+      "wp0_refs": ["docs/wp0/DOMAIN-AND-POSTING.md#lifecycles-and-time-boundaries-fnd-13-fnd-15", "docs/wp0/W0-01-B06-REVIEWED-VECTORS.md#group-3"]
+    },
+    {
+      "delta_id": "DELTA-07",
+      "title": "Scope-aggregated RecoveryEvent lifecycle and anti-farming RPG progression",
+      "frozen_location": "src/financial_survival/schema.sql:48-53; src/financial_survival/engine.py:189, 203-205, 219, 273-274",
+      "frozen_behavior": "Appends one OPEN recovery_events row per trigger transaction and never transitions rows to RESOLVED when D == 0; triggers OPERATIONAL_HP_DEPLETED on single pocket exhaustion; zero RPG XP/Life Rhythm engine.",
+      "wp0_target_behavior": "One active aggregate LIQUIDITY_ALLOCATION_DEFICIT per scope resolving at D == 0, pool-level OPERATIONAL_HP_DEPLETED, and per-trigger Recovery XP + cross-cycle clawback + anti-refinancing checks (V-B06-04a..04f).",
+      "wp0_refs": ["docs/wp0/DOMAIN-AND-POSTING.md", "docs/wp0/W0-01-B06-REVIEWED-VECTORS.md#group-4", "ADR-0011"]
+    },
+    {
+      "delta_id": "DELTA-08",
+      "title": "Extended WP0 operations absent in frozen M1-B (Restricted/Off-Budget NW, UNKNOWN valuations, disposal, refunds, corrections, split, commitments, goals, loan post, permanent command_requests)",
+      "frozen_location": "src/financial_survival/engine.py:190-261; src/financial_survival/schema.sql:7-41",
+      "frozen_behavior": "Only 16 post() kinds exist; missing RESTRICTED class, UNKNOWN valuation / nw_incomplete, F01b-d, F05b, F14/F15 post(), F17 inbox, F18b, F20 disposal, F22b/F23b, F24 cash refund, F28-F36, F40, single-opening guard, and separate command_requests idempotency table.",
+      "wp0_target_behavior": "Full F01-F40 + 15 subcases implemented in Rust/PG16 authoritative core with permanent command_requests, NEEDS_RECONCILIATION inbox, and V-B06-05a..05g NW parity.",
+      "wp0_refs": ["docs/wp0/DOMAIN-AND-POSTING.md", "docs/wp0/W0-01-B06-REVIEWED-VECTORS.md#group-5"]
+    },
+    {
+      "delta_id": "DELTA-09",
+      "title": "Trusted-local SQLite reference boundary vs Server-Authoritative PostgreSQL 16 FORCE RLS",
+      "frozen_location": "src/financial_survival/engine.py:33-42, 62-70; src/financial_survival/schema.sql:1-103",
+      "frozen_behavior": "Trusted local SQLite single-writer API ('not an authentication boundary') with owner_scope_id SQL filters and SQLite triggers; prototype is never exposed over HTTP.",
+      "wp0_target_behavior": "Authoritative Rust/Axum + PostgreSQL 16 non-superuser fsr_app role with FORCE ROW LEVEL SECURITY, REVOKE UPDATE/DELETE, composite FKs, OIDC auth, and checked i128 arithmetic (ADR-0008, W1-03).",
+      "wp0_refs": ["docs/wp0/ARCHITECTURE-SECURITY.md", "docs/adr/adr_0008_rust_postgresql_modular_monolith.md"]
+    }
+  ],
+  "posting_rules": [
+    {"rule_id": "F01", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-08", "DELTA-09"], "engine_ref": "engine.py:190-196", "notes": "OPENING posts Dr A / Cr Equity:Opening and credits unallocated; M1-B does not block a second distinct OPENING key."},
+    {"rule_id": "F01b", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:224-234", "notes": "No opening existing off-budget asset or UNKNOWN valuation flag."},
+    {"rule_id": "F01c", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-04", "DELTA-08"], "engine_ref": "engine.py:190-261", "notes": "No opening existing liability with principal/accrued split."},
+    {"rule_id": "F01d", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:238-246", "notes": "No opening existing receivable separate from cash lending."},
+    {"rule_id": "F02", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:190-196", "notes": "INCOME matches U +n; PAYDAY shares opt-in deficit recovery logic rather than UI preview pre-fill."},
+    {"rule_id": "F03", "frozen_m1b_status": "EXACT_PARITY", "delta_refs": [], "engine_ref": "engine.py:197-200", "notes": "Funded operational/eligible EXPENSE matches Dr Expense / Cr A, Op -n, L -n, NW -n."},
+    {"rule_id": "F04", "frozen_m1b_status": "INTENTIONAL_POLICY_DELTA", "delta_refs": ["DELTA-02", "DELTA-07"], "engine_ref": "engine.py:197-200", "notes": "M1-B EXPENSE rejects Op overspend instead of routing shortfall to D while preserving Vault/Bills."},
+    {"rule_id": "F05", "frozen_m1b_status": "EXACT_PARITY", "delta_refs": [], "engine_ref": "engine.py:206-213", "notes": "TRANSFER + source-deducted fee matches friction pocket + D fallback and protected-pocket friction guard."},
+    {"rule_id": "F05b", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:206-213", "notes": "Destination-deducted transfer fee not modeled in M1-B."},
+    {"rule_id": "F06", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-04"], "engine_ref": "engine.py:201-202, 160", "notes": "Pocket reallocation & Vault/Bills consent match; surplus R_c release blocked by _source()."},
+    {"rule_id": "F07", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-07"], "engine_ref": "engine.py:203-205", "notes": "Explicit deficit recovery matches pocket -r / D +r; recovery_events rows are not transitioned to RESOLVED."},
+    {"rule_id": "F08", "frozen_m1b_status": "EXACT_PARITY", "delta_refs": [], "engine_ref": "engine.py:206-213", "notes": "BANK_FEE matches Dr Expense:friction / Cr A with friction pocket + D fallback."},
+    {"rule_id": "F09", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-04", "DELTA-07"], "engine_ref": "engine.py:214-219", "notes": "CC_CHARGE moves min(n, Op) to singleton 'cc-reserve' rather than per-card R_c and restricts source to OPERATIONAL."},
+    {"rule_id": "F10", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-04"], "engine_ref": "engine.py:220-223", "notes": "CC_SETTLEMENT consumes singleton 'cc-reserve' + D fallback rather than per-card R_c."},
+    {"rule_id": "F11", "frozen_m1b_status": "INTENTIONAL_POLICY_DELTA", "delta_refs": ["DELTA-04"], "engine_ref": "engine.py:121, 220-223", "notes": "M1-B pools cc-reserve globally across cards, allowing cross-card reserve offset forbidden by WP0 F11."},
+    {"rule_id": "F12", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:256-257", "notes": "Expense PAYLATER_ACCRUAL matches Dr Expense / Cr C_paylater; asset purchase via PayLater & commitment link absent."},
+    {"rule_id": "F13", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-02", "DELTA-08"], "engine_ref": "engine.py:258-260", "notes": "Principal+interest split matches when Bills is sufficient; rejects on insufficient Bills instead of D fallback."},
+    {"rule_id": "F14", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:72, 261", "notes": "LOAN account subtype registered in add_account(), but loan borrowing post() branch is not implemented."},
+    {"rule_id": "F15", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:72, 261", "notes": "Loan principal repayment post() branch is not implemented in M1-B."},
+    {"rule_id": "F16", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"], "engine_ref": "engine.py:72, 261", "notes": "Confirmed overdraft + capped OverdraftReserve unsupported in M1-B."},
+    {"rule_id": "F16b", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"], "engine_ref": "engine.py:190-196", "notes": "Overdraft deposit sweep unsupported in M1-B."},
+    {"rule_id": "F16c", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"], "engine_ref": "engine.py:206-213", "notes": "Overdraft transfer sweep unsupported in M1-B."},
+    {"rule_id": "F17", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:197-200", "notes": "No NEEDS_RECONCILIATION durable inbox state in M1-B."},
+    {"rule_id": "F18", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:224-234", "notes": "ASSET_PURCHASE from investment pocket matches historical cost & DECIMAL(20,8); Goal funding & acquisition fee split absent."},
+    {"rule_id": "F18b", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:229", "notes": "M1-B hardcodes 'investment' pocket for ASSET_PURCHASE."},
+    {"rule_id": "F19", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:235-237", "notes": "Known integer ASSET_VALUATION matches non-cash subledger semantics; UNKNOWN valuation & nw_incomplete absent."},
+    {"rule_id": "F20", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:261", "notes": "Full/partial Model A asset disposal unsupported in M1-B."},
+    {"rule_id": "F21", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-02"], "engine_ref": "engine.py:238-246", "notes": "Funded operational receivable origination matches; rejects overspend instead of D fallback."},
+    {"rule_id": "F22", "frozen_m1b_status": "EXACT_PARITY", "delta_refs": [], "engine_ref": "engine.py:247-255", "notes": "Principal collection restores original operational pocket with neutral NW."},
+    {"rule_id": "F22b", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:251-252", "notes": "Receivable interest income posting absent in M1-B."},
+    {"rule_id": "F23", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:253-255", "notes": "Full remaining write-off matches; partial receivable write-off explicitly rejected in M1-B."},
+    {"rule_id": "F23b", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:261", "notes": "Post-write-off bad debt recovery unsupported in M1-B."},
+    {"rule_id": "F24", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:261", "notes": "Cash expense refund linkage unsupported in M1-B."},
+    {"rule_id": "F25", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:190-196", "notes": "Liquid cashback achievable via INCOME to U, without dedicated cashback classification."},
+    {"rule_id": "F25b", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-04"], "engine_ref": "engine.py:261", "notes": "Statement cashback to credit card waterfall unsupported in M1-B."},
+    {"rule_id": "F26", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-04"], "engine_ref": "engine.py:261", "notes": "Component-aware credit card refund waterfall unsupported in M1-B."},
+    {"rule_id": "F26b", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-04"], "engine_ref": "engine.py:261", "notes": "Accrued-first credit card waiver waterfall unsupported in M1-B."},
+    {"rule_id": "F27", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-04"], "engine_ref": "engine.py:222", "notes": "M1-B rejects settlement > card balance; IssuerCredit_c unsupported."},
+    {"rule_id": "F27c", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-04"], "engine_ref": "engine.py:214-219", "notes": "IssuerCredit offset on CC purchase unsupported in M1-B."},
+    {"rule_id": "F28", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:261", "notes": "Negative reconciliation tracking (unreclassified_minor) unsupported in M1-B."},
+    {"rule_id": "F29", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:261", "notes": "Positive reconciliation UNCLASSIFIED_REVIEW hold unsupported in M1-B."},
+    {"rule_id": "F30", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:261", "notes": "Active-cycle linked REVERSAL+REPLACEMENT unsupported in M1-B."},
+    {"rule_id": "F31", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:261", "notes": "Closed-cycle PriorCycleAdjustment unsupported in M1-B."},
+    {"rule_id": "F32", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "schema.sql:9", "notes": "RESTRICTED account_class excluded by M1-B CHECK constraint."},
+    {"rule_id": "F32b", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "schema.sql:9", "notes": "Eligible -> Restricted cash freeze unsupported in M1-B."},
+    {"rule_id": "F32c", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:261", "notes": "Off-budget conversion & aggregate nw_incomplete tracking unsupported in M1-B."},
+    {"rule_id": "F33", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:64, 197", "notes": "Foreign purchase metadata & FX fee split unsupported in M1-B."},
+    {"rule_id": "F33b", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:214", "notes": "Foreign CC purchase metadata & FX fee split unsupported in M1-B."},
+    {"rule_id": "F34", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "engine.py:261", "notes": "Deterministic cash-first split cash+CC posting unsupported in M1-B."},
+    {"rule_id": "F35", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "schema.sql:15", "notes": "Goal pockets & milestone tracking unsupported in M1-B."},
+    {"rule_id": "F36", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"], "engine_ref": "schema.sql:1-103", "notes": "Scheduled commitments & 1-to-many settlement links unsupported in M1-B."},
+    {"rule_id": "F37", "frozen_m1b_status": "EXACT_PARITY", "delta_refs": [], "engine_ref": "engine.py:164-275", "notes": "Planned/draft actions do not invoke post(), producing zero ledger/HP/NW mutations."},
+    {"rule_id": "F38", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-06"], "engine_ref": "engine.py:99-100", "notes": "Cycle close/open transition & closed_snapshot_json generation unimplemented in Engine."},
+    {"rule_id": "F39", "frozen_m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-08", "DELTA-09"], "engine_ref": "engine.py:171-176", "notes": "Scope-local idempotency & conflict check match; persisted on transactions rather than dedicated command_requests."},
+    {"rule_id": "F40", "frozen_m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-04", "DELTA-08"], "engine_ref": "engine.py:258-260", "notes": "PAYLATER_PAYMENT only posts unaccrued interest; separate C_accrued settlement absent."}
+  ],
+  "b06_vectors": [
+    {"vector_id": "V-B06-01a", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01b", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01c", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01d", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01e", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01f", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01g", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01h", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01i", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01j", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01k", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01l", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-01m", "group": "group_1_overdraft_sweep", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-05"]},
+    {"vector_id": "V-B06-02a", "group": "group_2_card_waterfall", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-04"]},
+    {"vector_id": "V-B06-02b", "group": "group_2_card_waterfall", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-04"]},
+    {"vector_id": "V-B06-02c", "group": "group_2_card_waterfall", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-04"]},
+    {"vector_id": "V-B06-02d", "group": "group_2_card_waterfall", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-04"]},
+    {"vector_id": "V-B06-03a", "group": "group_3_cycle_uniqueness", "m1b_status": "PARTIAL_PARITY_WITH_DELTA", "delta_refs": ["DELTA-06"]},
+    {"vector_id": "V-B06-03b", "group": "group_3_cycle_uniqueness", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-06"]},
+    {"vector_id": "V-B06-03c", "group": "group_3_cycle_uniqueness", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-06"]},
+    {"vector_id": "V-B06-04a", "group": "group_4_recovery_xp", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-07"]},
+    {"vector_id": "V-B06-04b", "group": "group_4_recovery_xp", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-07"]},
+    {"vector_id": "V-B06-04c", "group": "group_4_recovery_xp", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-07"]},
+    {"vector_id": "V-B06-04d", "group": "group_4_recovery_xp", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-07"]},
+    {"vector_id": "V-B06-04e", "group": "group_4_recovery_xp", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-07"]},
+    {"vector_id": "V-B06-04f", "group": "group_4_recovery_xp", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-07"]},
+    {"vector_id": "V-B06-05a", "group": "group_5_restricted_and_offbudget_nw", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"]},
+    {"vector_id": "V-B06-05b", "group": "group_5_restricted_and_offbudget_nw", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"]},
+    {"vector_id": "V-B06-05c", "group": "group_5_restricted_and_offbudget_nw", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"]},
+    {"vector_id": "V-B06-05d", "group": "group_5_restricted_and_offbudget_nw", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"]},
+    {"vector_id": "V-B06-05e", "group": "group_5_restricted_and_offbudget_nw", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"]},
+    {"vector_id": "V-B06-05f", "group": "group_5_restricted_and_offbudget_nw", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"]},
+    {"vector_id": "V-B06-05g", "group": "group_5_restricted_and_offbudget_nw", "m1b_status": "UNSUPPORTED_IN_FROZEN_M1B", "delta_refs": ["DELTA-08"]}
+  ]
+}
