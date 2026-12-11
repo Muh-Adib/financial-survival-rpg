@@ -10,9 +10,9 @@
   ],
   "counts": {
     "b06_reviewed_vectors": 33,
-    "posting_vectors": 43,
-    "negative_and_boundary_vectors": 17,
-    "total_vectors": 93
+    "posting_vectors": 45,
+    "negative_and_boundary_vectors": 32,
+    "total_vectors": 110
   },
   "b06_reviewed_vectors": [
     {
@@ -1651,6 +1651,62 @@
       }
     },
     {
+      "id": "V-F01-PREC-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F01"
+      ],
+      "rule": "F01_OPENING_CASH",
+      "pre": {
+        "L": 0,
+        "pockets": {
+          "U": 0,
+          "Op": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 0,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "OPENING",
+        "account": "A",
+        "amount": "9007199254740993"
+      },
+      "journal": {
+        "dr": {
+          "A": "9007199254740993"
+        },
+        "cr": {
+          "Equity:Opening": "9007199254740993"
+        }
+      },
+      "pocket_deltas": {
+        "U": "9007199254740993"
+      },
+      "post": {
+        "L": "9007199254740993",
+        "pockets": {
+          "U": "9007199254740993",
+          "Op": 0
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": "9007199254740993",
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
       "id": "V-F01b-01",
       "section": "core_openings_and_cash_flows",
       "matrix_refs": [
@@ -2031,6 +2087,64 @@
         "IssuerCredit": 0,
         "C_total": 0,
         "nw_known": 750000,
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      }
+    },
+    {
+      "id": "V-F04-PREC-01",
+      "section": "core_openings_and_cash_flows",
+      "matrix_refs": [
+        "F04"
+      ],
+      "rule": "F04_OVERSPEND_CASH",
+      "pre": {
+        "L": "10000000000000000",
+        "pockets": {
+          "Op": 0,
+          "Vault": "10000000000000000"
+        },
+        "D": 0,
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": "10000000000000000",
+        "unknown_positions": 0,
+        "nw_incomplete": false
+      },
+      "event": {
+        "type": "EXPENSE_CASH",
+        "account": "A",
+        "pocket": "Op",
+        "amount": "9007199254740993",
+        "consented": false
+      },
+      "journal": {
+        "dr": {
+          "Expense:Food": "9007199254740993"
+        },
+        "cr": {
+          "A": "9007199254740993"
+        }
+      },
+      "pocket_deltas": {
+        "@UNFUNDED_DEFICIT": "-9007199254740993"
+      },
+      "post": {
+        "L": 992800745259007,
+        "pockets": {
+          "Op": 0,
+          "Vault": "10000000000000000"
+        },
+        "D": "-9007199254740993",
+        "Restricted": 0,
+        "OffBudget_known": 0,
+        "Receivables": 0,
+        "IssuerCredit": 0,
+        "C_total": 0,
+        "nw_known": 992800745259007,
         "unknown_positions": 0,
         "nw_incomplete": false
       }
@@ -2512,6 +2626,10 @@
         "Receivables": 0,
         "IssuerCredit": 0,
         "C_total": 1500000,
+        "cards": {
+          "C_A": 1000000,
+          "C_B": 500000
+        },
         "nw_known": -200000,
         "unknown_positions": 0,
         "nw_incomplete": false
@@ -2546,6 +2664,10 @@
         "Receivables": 0,
         "IssuerCredit": 0,
         "C_total": 500000,
+        "cards": {
+          "C_A": 0,
+          "C_B": 500000
+        },
         "nw_known": -200000,
         "unknown_positions": 0,
         "nw_incomplete": false
@@ -5026,6 +5148,60 @@
       }
     },
     {
+      "id": "V-PREC-01",
+      "matrix_refs": [
+        "F01"
+      ],
+      "negative_kind": "SAFE_INT_PRECISION_BOUNDARY",
+      "input": {
+        "a_str": "9007199254740993",
+        "b_str": "1",
+        "op": "ADD_I64"
+      },
+      "expected_sum_str": "9007199254740994",
+      "ieee754_trap_str": "9007199254740992",
+      "expected_status": 201
+    },
+    {
+      "id": "V-PREC-02",
+      "matrix_refs": [
+        "F04"
+      ],
+      "negative_kind": "SAFE_INT_PRECISION_BOUNDARY",
+      "input": {
+        "a_str": "-9007199254740993",
+        "b_str": "-1",
+        "op": "ADD_I64"
+      },
+      "expected_sum_str": "-9007199254740994",
+      "ieee754_trap_str": "-9007199254740992",
+      "expected_status": 201
+    },
+    {
+      "id": "V-PREC-03a",
+      "matrix_refs": [
+        "F01"
+      ],
+      "negative_kind": "I64_BOUNDARY_VALID",
+      "input": {
+        "value_str": "9223372036854775807",
+        "boundary": "I64_MAX"
+      },
+      "expected_status": 201
+    },
+    {
+      "id": "V-PREC-03b",
+      "matrix_refs": [
+        "F04"
+      ],
+      "negative_kind": "I64_BOUNDARY_VALID",
+      "input": {
+        "value_str": "-9223372036854775808",
+        "boundary": "I64_MIN"
+      },
+      "expected_status": 201
+    },
+    {
       "id": "V-NEG-09",
       "matrix_refs": [
         "F10"
@@ -5035,6 +5211,46 @@
         "a_str": "9223372036854775807",
         "b_str": "1",
         "op": "ADD_CARD_BALANCES"
+      },
+      "expected_status": 422,
+      "expected_error": "INTEGER_OVERFLOW"
+    },
+    {
+      "id": "V-NEG-09b",
+      "matrix_refs": [
+        "F04"
+      ],
+      "negative_kind": "I64_OVERFLOW_GUARD",
+      "input": {
+        "a_str": "-9223372036854775808",
+        "b_str": "-1",
+        "op": "ADD_DEFICIT_UNDERFLOW"
+      },
+      "expected_status": 422,
+      "expected_error": "INTEGER_OVERFLOW"
+    },
+    {
+      "id": "V-NEG-09c",
+      "matrix_refs": [
+        "F01"
+      ],
+      "negative_kind": "I64_OVERFLOW_GUARD",
+      "input": {
+        "value_str": "9223372036854775808",
+        "op": "PARSE_I64"
+      },
+      "expected_status": 422,
+      "expected_error": "INTEGER_OVERFLOW"
+    },
+    {
+      "id": "V-NEG-09d",
+      "matrix_refs": [
+        "F04"
+      ],
+      "negative_kind": "I64_OVERFLOW_GUARD",
+      "input": {
+        "value_str": "-9223372036854775809",
+        "op": "PARSE_I64"
       },
       "expected_status": 422,
       "expected_error": "INTEGER_OVERFLOW"
@@ -5059,6 +5275,110 @@
       "negative_kind": "INVALID_TYPE_GUARD",
       "input": {
         "amount": true
+      },
+      "expected_status": 400,
+      "expected_error": "INVALID_MINOR_UNITS"
+    },
+    {
+      "id": "V-NEG-10c",
+      "matrix_refs": [
+        "F03"
+      ],
+      "negative_kind": "MALFORMED_STRING_GUARD",
+      "input": {
+        "amount_str": "100.50",
+        "reason": "decimal_fraction"
+      },
+      "expected_status": 400,
+      "expected_error": "INVALID_MINOR_UNITS"
+    },
+    {
+      "id": "V-NEG-10d",
+      "matrix_refs": [
+        "F03"
+      ],
+      "negative_kind": "MALFORMED_STRING_GUARD",
+      "input": {
+        "amount_str": "1e5",
+        "reason": "scientific_notation"
+      },
+      "expected_status": 400,
+      "expected_error": "INVALID_MINOR_UNITS"
+    },
+    {
+      "id": "V-NEG-10e",
+      "matrix_refs": [
+        "F03"
+      ],
+      "negative_kind": "MALFORMED_STRING_GUARD",
+      "input": {
+        "amount_str": "+100",
+        "reason": "plus_prefix"
+      },
+      "expected_status": 400,
+      "expected_error": "INVALID_MINOR_UNITS"
+    },
+    {
+      "id": "V-NEG-10f",
+      "matrix_refs": [
+        "F03"
+      ],
+      "negative_kind": "MALFORMED_STRING_GUARD",
+      "input": {
+        "amount_str": "00100",
+        "reason": "leading_zeros"
+      },
+      "expected_status": 400,
+      "expected_error": "INVALID_MINOR_UNITS"
+    },
+    {
+      "id": "V-NEG-10g",
+      "matrix_refs": [
+        "F03"
+      ],
+      "negative_kind": "MALFORMED_STRING_GUARD",
+      "input": {
+        "amount_str": "-0",
+        "reason": "negative_zero"
+      },
+      "expected_status": 400,
+      "expected_error": "INVALID_MINOR_UNITS"
+    },
+    {
+      "id": "V-NEG-10h",
+      "matrix_refs": [
+        "F03"
+      ],
+      "negative_kind": "MALFORMED_STRING_GUARD",
+      "input": {
+        "amount_str": " 100",
+        "reason": "whitespace"
+      },
+      "expected_status": 400,
+      "expected_error": "INVALID_MINOR_UNITS"
+    },
+    {
+      "id": "V-NEG-10i",
+      "matrix_refs": [
+        "F03"
+      ],
+      "negative_kind": "MALFORMED_STRING_GUARD",
+      "input": {
+        "amount_str": "",
+        "reason": "empty"
+      },
+      "expected_status": 400,
+      "expected_error": "INVALID_MINOR_UNITS"
+    },
+    {
+      "id": "V-NEG-10j",
+      "matrix_refs": [
+        "F03"
+      ],
+      "negative_kind": "MALFORMED_STRING_GUARD",
+      "input": {
+        "amount_str": "9007199254740993abc",
+        "reason": "trailing_non_digit"
       },
       "expected_status": 400,
       "expected_error": "INVALID_MINOR_UNITS"
