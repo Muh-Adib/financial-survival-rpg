@@ -1,0 +1,42 @@
+{
+  "display_name": "Financial Survival RPG Local Engineer (:20 WIB)",
+  "description": "Hourly adaptive engineering check at :20 Asia/Jakarta (staggered +10m after ChatGPT Supervisor at :10 WIB). Executes bounded roadmap slices ONLY when eligible and after required independent gates pass; no deploy, merge, VPS provisioning, or paid service.",
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=Asia/Jakarta 20 * * * *",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "In ${repo_dir}, read AGENTS.md, GitHub Control Issue #7, and docs/ROADMAP.md, plus check ~/.local/state/fsr-automation/state/cursor.json and runner.log. Acquire the single-instance lock cleanly; if no actionable change exists beyond our <!-- fsr-local-automation --> self-report, record NO_CHANGE in cursor.json and exit silently without posting to GitHub. Never bypass B06/G0, never activate paid services or deploy/provisioning/merge/force-push, and execute only one bounded eligible slice per iteration, posting one consolidated <!-- fsr-local-automation --> [AGENT REPORT] to #7 only when material changes or evidence occur."
+  ],
+  "arguments": [
+    {
+      "key": "repo_dir",
+      "description": "Local clone path of Muh-Adib/financial-survival-rpg",
+      "workspace_arg": {}
+    }
+  ],
+  "agent_permissions": {
+    "workspace_uris": [
+      "${repo_dir}"
+    ],
+    "access_grants": [
+      "command(gh issue view)",
+      "command(gh issue comment)",
+      "command(gh pr list)",
+      "command(gh pr view)",
+      "command(gh pr create)",
+      "command(gh api)",
+      "command(git status)",
+      "command(git diff)",
+      "command(git checkout)",
+      "command(git add)",
+      "command(git commit)",
+      "command(git push)",
+      "command(python3)",
+      "command(cargo test)",
+      "command(flutter test)",
+      "command(flutter analyze)"
+    ]
+  }
+}

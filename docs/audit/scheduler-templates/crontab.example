@@ -1,0 +1,6 @@
+# Financial Survival RPG — Persistent Linux/WSL Cron Template (minute :20 WIB)
+# Staggered +10m after ChatGPT Senior Supervisor (:10 WIB).
+# NOT ACTIVATED. Install ONLY on an always-on authorized host with `agy` CLI & `cron`:
+#   crontab -e
+CRON_TZ=Asia/Jakarta
+20 * * * * /usr/bin/python3 /home/REPLACE_USER/.local/state/fsr-automation/fsr_automation.py run-once --mode REVIEW_ONLY --invoke-agent --model gemini-3.1-pro-high --print-timeout 15m --timeout-sec 960 >> /home/REPLACE_USER/.local/state/fsr-automation/logs/cron.stdout.log 2>&1

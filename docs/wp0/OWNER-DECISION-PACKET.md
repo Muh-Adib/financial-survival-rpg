@@ -1,8 +1,8 @@
 # Consolidated Owner Decision Packet (`OD-01`–`OD-10`)
 
 - **Purpose:** Resolve the remaining material policy, scope, platform, and operational decisions identified by the independent WP0 review of SHA `db3eaf29b169fe85bf25b1827f9508c4157efdad` (PR #6) **without reopening D01–D60** or duplicating technical specs.
-- **Status:** `APPROVED_BY_OWNER (2026-12-10)` — Product Owner (`Muh-Adib`) explicitly approved all Recommended Defaults (`OD-01`–`OD-08`: Option A / Recommended; `OD-09`: local synthetic PG/SQLCipher & restore drill approved, live cloud VPS provisioning deferred prior to `G6b`/`G6c`; `OD-10`: Full Engineering GO granted for implementation across `W1`–`W10`).
-- **Owner Decision Record:** Locked 2026-12-10 in full-delivery authorization (`G0` Closure).
+- **Status:** `OWNER_POLICY_APPROVED / B06_REVIEW_REQUIRED` — Product Owner (`Muh-Adib`) confirmed immediate execution of Option A / Recommended policy defaults (`#7#issuecomment-7605515228` `"go dan jalankan"`, relayed Owner Decision `2026-12-11` `#7#issuecomment-7607571582`, and User Request `OWNER DECISION — APPROVED`: Adaptive Roadmap starting `v0.0.1`, full `D01`–`D60` + 15 subdecisions target, Antigravity Native Persistent `/automation` `:20` WIB). **However, independent exact-SHA review (`B06` / Gate `G0`) remains mandatory before application implementation (`v0.0.2+`).**
+- **Cross-References:** WP0 `B06` defect resolutions & reviewed balanced vectors live in `DOMAIN-AND-POSTING.md`, `GAME-UX-COMPANION.md`, and [`W0-01-B06-REVIEWED-VECTORS.md`](W0-01-B06-REVIEWED-VECTORS.md). PR `#13` (`5b6f0c36`) is retained solely as an archived prototype candidate, NOT an approved release.
 
 ---
 
@@ -116,19 +116,24 @@
 
 ---
 
-## Owner Sign-Off Record (`2026-12-10`)
+## Owner Policy Record & Gate Status (`2026-12-11`)
 
 ```text
-[OWNER WP0 DECISION SIGN-OFF — RECORDED 2026-12-10 BY MUH-ADIB]
-Reviewed WP0 Closure PR: #10 | Baseline PR #6 SHA: db3eaf29b169fe85bf25b1827f9508c4157efdad
-- OD-01 (Overdraft F16): A - Recommended (OVERDRAFT_RESERVE + F16b auto-sweep)
-- OD-02 (Vault Reversal F30): A - Recommended (PENDING_CORRECTION until explicit release)
-- OD-03 (Positive Recon F29): A - Recommended (UNCLASSIFIED_REVIEW non-spendable hold)
+[OWNER POLICY DECISIONS CONFIRMED — REQUIRES INDEPENDENT B06 CLEARANCE BEFORE APP IMPLEMENTATION]
+Control Issue Permalinks:
+- Owner GO intent: https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7605515228 ("go dan jalankan")
+- Supervisor / Owner Relay (v0.0.1 Adaptive Roadmap): https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7607571582
+- Owner Prompt (2026-12-11): OWNER DECISION — APPROVED (Native /automation :20 WIB, v0.0.1 adaptive versioning, full D01-D60+15 scope)
+Baseline PR #6 SHA: db3eaf29b169fe85bf25b1827f9508c4157efdad | PR #10 Base SHA: ee5267b751aaeeee15eb04c89d815eae933dc4bb
+- OD-01 (Overdraft F16/F16b/F16c): A (OVERDRAFT_RESERVE + closed-form deposit/transfer sweep; B06 vectors added)
+- OD-02 (Vault Reversal F30): A (PENDING_CORRECTION until explicit release)
+- OD-03 (Positive Recon F29): A (UNCLASSIFIED_REVIEW non-spendable hold)
 - OD-04 (Acq Fee / R_c Cap / Payday Flag): 04a: A / 04b: A / 04c: A
 - OD-05 (Late Actual / Life Rhythm / Carry-Forward / D16 XP): 05a: A / 05b: A / 05c: A / 05d: A
-- OD-06 (D11 vs D19B/D21A Free Sync): A - Recommended (Mandatory free core sync w/ EA cohort/device cap)
+- OD-06 (D11 vs D19B/D21A Free Sync): A (Mandatory free core sync w/ EA cohort/device cap)
 - OD-07 (Platform / P0 Staging / Prologue Gate / Asset Budget): 07a: A / 07b: A / 07c: A / 07d: A
-- OD-08 (Identity / 30d Offline / 30d Backup Erasure / W1-02 Scope): Approve Recommended
-- OD-09 (Hosting/Cost/Backup/RPO-RTO for W9): Local PG16/SQLCipher & restore drill approved now; external cloud VPS gated prior to G6b/G6c
-- OD-10 (Engineering GO): APPROVED — Full W1-W10 product implementation authorized
+- OD-08 (Identity / 30d Offline / 30d Backup Erasure / W1-02 Scope): Approved Recommended
+- OD-09 (Hosting/Cost/Backup/RPO-RTO for W9): Local synthetic dev approved; live VPS/paid infra strictly gated on separate approval
+- OD-10 / Gate Status: Adaptive Roadmap v0.0.1+ & Antigravity Native /automation (:20 WIB) approved in principle;
+  B06 INDEPENDENT EXACT-SHA REVIEW STILL REQUIRED BEFORE APPLICATION CODE IMPLEMENTATION.
 ```
