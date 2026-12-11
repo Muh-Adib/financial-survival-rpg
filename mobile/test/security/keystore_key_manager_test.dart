@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fsr_mobile/security/keystore_key_manager.dart';
@@ -6,10 +8,19 @@ class _InMemorySecureStoragePort implements SecureKeyValuePort {
   final Map<String, String> values = <String, String>{};
   bool throwOnRead = false;
   bool throwOnWrite = false;
+  int readCalls = 0;
+  int writeCalls = 0;
   int deleteCalls = 0;
+  Future<void> Function(int callIndex)? onReadHook;
+  Future<void> Function(int callIndex)? onWriteHook;
 
   @override
   Future<String?> read({required String key}) async {
+    readCalls += 1;
+    final hook = onReadHook;
+    if (hook != null) {
+      await hook(readCalls);
+    }
     if (throwOnRead) {
       throw StateError('Simulated Android Keystore decryption failure');
     }
@@ -18,6 +29,11 @@ class _InMemorySecureStoragePort implements SecureKeyValuePort {
 
   @override
   Future<void> write({required String key, required String value}) async {
+    writeCalls += 1;
+    final hook = onWriteHook;
+    if (hook != null) {
+      await hook(writeCalls);
+    }
     if (throwOnWrite) {
       throw StateError('Simulated Android Keystore write failure');
     }
@@ -193,5 +209,87 @@ void main() {
         expect(freshKey, isNot(equals('b' * 64)));
       },
     );
+
+    test('serializes concurrent obtainOrProvisionDbKey across shared identity with barrier', () async {
+      final firstReadEntered = Completer<void>();
+      final releaseFirstRead = Completer<void>();
+      final port = _InMemorySecureStoragePort()
+        ..onReadHook = (callIndex) async {
+          if (callIndex == 1) {
+            firstReadEntered.complete();
+            await releaseFirstRead.future;
+          }
+        };
+      var dbExists = false;
+      final managerA = KeystoreKeyManager(
+        storage: port,
+        databaseFileExists: () async => dbExists,
+        deleteDatabaseFiles: () async {
+          dbExists = false;
+        },
+      );
+      final managerB = KeystoreKeyManager(
+        storage: port,
+        databaseFileExists: () async => dbExists,
+        deleteDatabaseFiles: () async {
+          dbExists = false;
+        },
+      );
+
+      final futureA = managerA.obtainOrProvisionDbKey();
+      await firstReadEntered.future;
+      final futureB = managerB.obtainOrProvisionDbKey();
+      await Future<void>.delayed(Duration.zero);
+
+      // Second caller must wait behind the serialized identity lock.
+      expect(port.readCalls, equals(1));
+      expect(port.writeCalls, equals(0));
+
+      releaseFirstRead.complete();
+      final results = await Future.wait<String>(<Future<String>>[
+        futureA,
+        futureB,
+      ]);
+
+      expect(results[0], equals(results[1]));
+      expect(port.writeCalls, equals(1));
+      expect(
+        port.values[KeystoreKeyManager.dbKeyStorageKey],
+        equals(results[0]),
+      );
+    });
+
+    test('serializes obtainOrProvisionDbKey behind in-flight confirmWipeAndRebootstrap barrier', () async {
+      final deleteEntered = Completer<void>();
+      final releaseDelete = Completer<void>();
+      final port = _InMemorySecureStoragePort()
+        ..values[KeystoreKeyManager.dbKeyStorageKey] = 'c' * 64;
+      var dbExists = true;
+      final manager = KeystoreKeyManager(
+        storage: port,
+        databaseFileExists: () async => dbExists,
+        deleteDatabaseFiles: () async {
+          dbExists = false;
+          deleteEntered.complete();
+          await releaseDelete.future;
+        },
+      );
+
+      final wipeFuture = manager.confirmWipeAndRebootstrap(
+        explicitUserConfirmed: true,
+      );
+      await deleteEntered.future;
+      final readFuture = manager.obtainOrProvisionDbKey();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(port.readCalls, equals(0));
+      releaseDelete.complete();
+
+      final freshKey = await wipeFuture;
+      final observedKey = await readFuture;
+      expect(observedKey, equals(freshKey));
+      expect(freshKey, isNot(equals('c' * 64)));
+      expect(port.writeCalls, equals(1));
+    });
   });
 }

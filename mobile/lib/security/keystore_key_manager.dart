@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -62,6 +63,27 @@ class ExplicitConsentRequiredException implements Exception {
   String toString() => 'ExplicitConsentRequiredException: $message';
 }
 
+class _AsyncMutex {
+  Future<void> _tail = Future<void>.value();
+
+  Future<T> synchronized<T>(Future<T> Function() action) {
+    final prev = _tail;
+    final completer = Completer<void>();
+    _tail = completer.future;
+
+    return prev.then((_) => action()).whenComplete(() {
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
+    });
+  }
+}
+
+class _RefCountedMutex {
+  final _AsyncMutex mutex = _AsyncMutex();
+  int activeWaiters = 0;
+}
+
 /// Manages the local 256-bit SQLCipher database key using device-bound secure storage
 /// (`ThisDeviceOnly` on Apple Keychain and `resetOnError: false` / `migrateWithBackup: false`
 /// on Android Keystore) per ADR-0010 (`W1-02`).
@@ -71,6 +93,8 @@ class KeystoreKeyManager {
     required this.databaseFileExists,
     required this.deleteDatabaseFiles,
     Random? csprng,
+    this.keyStorageKey = dbKeyStorageKey,
+    this.lockIdentity,
   }) : _storage =
            storage ??
            const FlutterSecureStoragePort(
@@ -101,11 +125,17 @@ class KeystoreKeyManager {
 
   static final RegExp _hex64Pattern = RegExp(r'^[0-9a-f]{64}$');
   static final String _allZeroHex = '0' * 64;
+  static final Map<String, _RefCountedMutex> _namedIdentityLocks =
+      <String, _RefCountedMutex>{};
+  static final Expando<Map<String, _AsyncMutex>> _portLocks =
+      Expando<Map<String, _AsyncMutex>>('fsrKeystorePortLocks');
 
   final SecureKeyValuePort _storage;
   final Future<bool> Function() databaseFileExists;
   final Future<void> Function() deleteDatabaseFiles;
   final Random _csprng;
+  final String keyStorageKey;
+  final String? lockIdentity;
 
   static bool isValidDbKeyHex(String? candidate) {
     if (candidate == null || candidate.length != 64) {
@@ -115,6 +145,30 @@ class KeystoreKeyManager {
       return false;
     }
     return _hex64Pattern.hasMatch(candidate);
+  }
+
+  Future<T> _withIdentityLock<T>(Future<T> Function() action) async {
+    final explicitId = lockIdentity;
+    if (explicitId != null && explicitId.isNotEmpty) {
+      final compositeKey = '$explicitId::$keyStorageKey';
+      final entry = _namedIdentityLocks.putIfAbsent(
+        compositeKey,
+        _RefCountedMutex.new,
+      );
+      entry.activeWaiters += 1;
+      try {
+        return await entry.mutex.synchronized(action);
+      } finally {
+        entry.activeWaiters -= 1;
+        if (entry.activeWaiters == 0) {
+          _namedIdentityLocks.remove(compositeKey);
+        }
+      }
+    }
+
+    final locksByKey = _portLocks[_storage] ??= <String, _AsyncMutex>{};
+    final mutex = locksByKey.putIfAbsent(keyStorageKey, _AsyncMutex.new);
+    return mutex.synchronized(action);
   }
 
   String _generate256BitHexKey() {
@@ -134,66 +188,73 @@ class KeystoreKeyManager {
 
   /// Obtains the existing 256-bit key or provisions a fresh one ONLY on clean install
   /// (when no local SQLCipher DB file exists yet). Fails closed on key-loss or storage errors.
-  Future<String> obtainOrProvisionDbKey() async {
-    String? rawKey;
-    try {
-      rawKey = await _storage.read(key: dbKeyStorageKey);
-    } catch (err) {
-      throw KeystoreAccessException(
-        'Secure keystore read failed; local encrypted store remains locked.',
-        err,
-      );
-    }
-
-    if (rawKey == null) {
-      final dbExists = await databaseFileExists();
-      if (dbExists) {
-        throw KeyCorruptOrLostException(
-          'Local encrypted database exists without a device key. '
-          'Explicit user confirmation is required before wiping and re-bootstrapping.',
-        );
-      }
-      final newKey = _generate256BitHexKey();
+  Future<String> obtainOrProvisionDbKey() {
+    return _withIdentityLock(() async {
+      String? rawKey;
       try {
-        await _storage.write(key: dbKeyStorageKey, value: newKey);
+        rawKey = await _storage.read(key: keyStorageKey);
       } catch (err) {
         throw KeystoreAccessException(
-          'Failed to persist generated key into device keystore.',
+          'Secure keystore read failed; local encrypted store remains locked.',
           err,
         );
       }
-      return newKey;
-    }
 
-    if (!isValidDbKeyHex(rawKey)) {
-      throw InvalidKeyMaterialException(
-        'Stored keystore material is malformed; refusing plaintext fallback.',
-      );
-    }
-    return rawKey;
+      if (rawKey == null) {
+        final dbExists = await databaseFileExists();
+        if (dbExists) {
+          throw KeyCorruptOrLostException(
+            'Local encrypted database exists without a device key. '
+            'Explicit user confirmation is required before wiping and re-bootstrapping.',
+          );
+        }
+        final newKey = _generate256BitHexKey();
+        try {
+          await _storage.write(key: keyStorageKey, value: newKey);
+        } catch (err) {
+          throw KeystoreAccessException(
+            'Failed to persist generated key into device keystore.',
+            err,
+          );
+        }
+        return newKey;
+      }
+
+      if (!isValidDbKeyHex(rawKey)) {
+        throw InvalidKeyMaterialException(
+          'Stored keystore material is malformed; refusing plaintext fallback.',
+        );
+      }
+      return rawKey;
+    });
   }
 
   /// ADR-0010 Key-Loss / Reinstall Protocol: wipes local unreadable encrypted DB + old key
   /// ONLY after explicit user confirmation, then provisions a fresh 256-bit key.
   Future<String> confirmWipeAndRebootstrap({
     required bool explicitUserConfirmed,
-  }) async {
+  }) {
     if (!explicitUserConfirmed) {
-      throw ExplicitConsentRequiredException(
-        'Wiping the unreadable encrypted local replica requires explicit user confirmation.',
+      return Future<String>.error(
+        ExplicitConsentRequiredException(
+          'Wiping the unreadable encrypted local replica requires explicit user confirmation.',
+        ),
       );
     }
-    await deleteDatabaseFiles();
-    try {
-      await _storage.delete(key: dbKeyStorageKey);
-      final freshKey = _generate256BitHexKey();
-      await _storage.write(key: dbKeyStorageKey, value: freshKey);
-      return freshKey;
-    } catch (err) {
-      throw KeystoreAccessException(
-        'Failed to re-provision keystore key during re-bootstrap.',
-        err,
-      );
-    }
+
+    return _withIdentityLock(() async {
+      await deleteDatabaseFiles();
+      try {
+        await _storage.delete(key: keyStorageKey);
+        final freshKey = _generate256BitHexKey();
+        await _storage.write(key: keyStorageKey, value: freshKey);
+        return freshKey;
+      } catch (err) {
+        throw KeystoreAccessException(
+          'Failed to re-provision keystore key during re-bootstrap.',
+          err,
+        );
+      }
+    });
   }
 }

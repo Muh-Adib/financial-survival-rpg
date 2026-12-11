@@ -43,8 +43,10 @@ flutter {
 }
 
 dependencies {
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    // Aligned with Flutter SDK :integration_test debugRuntimeClasspath (runner/monitor 1.3.0)
+    // so AGP consistent resolution succeeds across debug and debugAndroidTest.
+    androidTestImplementation("androidx.test:runner:1.3.0")
+    androidTestImplementation("androidx.test.ext:junit:1.1.3")
     androidTestImplementation("net.zetetic:sqlcipher-android:4.10.0@aar")
     androidTestImplementation("androidx.sqlite:sqlite:2.5.2")
 }

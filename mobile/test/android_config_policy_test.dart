@@ -31,16 +31,25 @@ void main() {
       ).readAsStringSync();
       expect(rules, contains('domain="database"'));
       expect(rules, contains('domain="sharedpref"'));
+      expect(rules, contains('<cloud-backup>'));
+      expect(rules, contains('<device-transfer>'));
     });
 
-    test('pubspec.yaml pins sqflite_sqlcipher and flutter_secure_storage', () {
+    test('pubspec.yaml pins sqflite_sqlcipher, flutter_secure_storage, and integration_test', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       expect(pubspec, contains('sqflite_sqlcipher: 3.4.1'));
       expect(pubspec, contains('flutter_secure_storage: 11.2.0'));
+      expect(pubspec, contains('integration_test:'));
 
       final lockfile = File('pubspec.lock').readAsStringSync();
       expect(lockfile, contains('sqflite_sqlcipher:'));
       expect(lockfile, contains('flutter_secure_storage:'));
+      expect(lockfile, contains('integration_test:'));
+      expect(
+        File('integration_test/w1_02_local_security_e2e_test.dart')
+            .existsSync(),
+        isTrue,
+      );
     });
   });
 }
