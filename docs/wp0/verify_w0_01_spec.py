@@ -397,37 +397,73 @@ def verify_group_4(vec: dict) -> None:
         assert _d16_level(xp) == post["level"] == 1
 
 
+def _known_nw(s: dict) -> int:
+    return s["L"] + s["Rest"] + s["OffBudget"] + s["Recv"] + s["IC"] - s["Liab"]
+
+
 def _verify_group_5_case(pre: dict, ev: dict, journal: dict, post: dict, label: str) -> None:
     _assert_balanced(journal["dr"], journal["cr"], label)
     assert pre["Op"] + pre["Vault"] + pre["U"] + pre["D"] == pre["L"]
     assert post["Op"] + post["Vault"] + post["U"] + post["D"] == post["L"]
-    assert post["Rest"] >= 0
+    assert pre["Rest"] >= 0 and post["Rest"] >= 0
+    assert pre["OffBudget"] >= 0 and post["OffBudget"] >= 0
+    assert pre["unknown_count"] >= 0 and post["unknown_count"] >= 0
+    assert pre["nw_incomplete"] is (pre["unknown_count"] > 0), f"{label}: invalid pre nw_incomplete"
+    assert post["nw_incomplete"] is (post["unknown_count"] > 0), f"{label}: invalid post nw_incomplete"
+    assert pre["NW"] == _known_nw(pre), f"{label}: pre NW != known_NW"
+    assert post["NW"] == _known_nw(post), f"{label}: post NW != known_NW"
 
     if ev["type"] == "F32b":
         amt = ev["amount"]
         assert post["L"] == pre["L"] - amt
         assert post["Rest"] == pre["Rest"] + amt
-        assert post["OffBudget"] == pre["OffBudget"] == 0
+        assert post["OffBudget"] == pre["OffBudget"]
+        assert post["Recv"] == pre["Recv"] and post["IC"] == pre["IC"] and post["Liab"] == pre["Liab"]
+        assert post["unknown_count"] == pre["unknown_count"]
+        assert post["nw_incomplete"] is pre["nw_incomplete"]
         assert post["NW"] == pre["NW"]
     elif ev["type"] == "F32":
         amt = ev["amount"]
         assert post["L"] == pre["L"] + amt
         assert post["Rest"] == pre["Rest"] - amt
-        assert post["OffBudget"] == pre["OffBudget"] == 0
+        assert post["OffBudget"] == pre["OffBudget"]
+        assert post["Recv"] == pre["Recv"] and post["IC"] == pre["IC"] and post["Liab"] == pre["Liab"]
+        assert post["unknown_count"] == pre["unknown_count"]
+        assert post["nw_incomplete"] is pre["nw_incomplete"]
         assert post["NW"] == pre["NW"]
     elif ev["type"] == "F32c":
+        gross = ev["gross_proceeds"]
+        fee = ev["fee"]
         net = ev["net_proceeds"]
-        assert post["Rest"] == pre["Rest"] == 0, f"{label}: F32c MUST NOT modify Restricted_Cash"
+        assert gross - fee == net, f"{label}: gross - fee != net"
+        assert post["Rest"] == pre["Rest"], f"{label}: F32c MUST NOT modify Restricted_Cash"
+        assert post["Recv"] == pre["Recv"] and post["IC"] == pre["IC"] and post["Liab"] == pre["Liab"]
         assert post["L"] == pre["L"] + net
         assert post["U"] == pre["U"] + net
-        assert post["OffBudget"] == 0
-        if pre["carrying"] is None:
-            assert "Equity_PriorUnvaluedRealization" in journal["cr"]
-        if pre["OffBudget"] is None:
-            assert pre["nw_incomplete"] is True and post["nw_incomplete"] is False
-            assert post["NW"] == pre["L"] + net
+
+        carrying = ev.get("carrying")
+        if carrying is None:
+            assert journal["cr"].get("Equity_PriorUnvaluedRealization") == gross
         else:
-            assert post["NW"] == pre["NW"] + net - pre["OffBudget"]
+            assert journal["cr"].get("Account_OffBudget") == carrying
+            if gross > carrying:
+                assert journal["cr"].get("Income_RealizedGain") == gross - carrying
+            elif gross < carrying:
+                assert journal["dr"].get("Expense_RealizedLoss") == carrying - gross
+
+        prior_val = ev.get("item_prior_valuation")
+        if prior_val is None:
+            assert pre["unknown_count"] >= 1, f"{label}: converting UNKNOWN requires unknown_count >= 1"
+            assert post["unknown_count"] == pre["unknown_count"] - 1
+            assert post["OffBudget"] == pre["OffBudget"], f"{label}: UNKNOWN F32c must retain other known OffBudget holdings"
+            assert post["NW"] == pre["NW"] + net, f"{label}: known_NW must retain other positions (+net only)"
+        else:
+            assert pre["OffBudget"] >= prior_val, f"{label}: prior_val exceeds OffBudget_known"
+            assert post["unknown_count"] == pre["unknown_count"]
+            assert post["OffBudget"] == pre["OffBudget"] - prior_val
+            assert post["NW"] == pre["NW"] + net - prior_val
+
+        assert post["nw_incomplete"] is (post["unknown_count"] > 0)
     else:
         raise AssertionError(f"{label}: unknown Group 5 event {ev['type']}")
 
@@ -437,6 +473,11 @@ def verify_group_5(vec: dict) -> None:
     if "cases" in vec:
         for case in vec["cases"]:
             _verify_group_5_case(case["pre"], case["event"], case["journal"], case["post"], f"{vid}/{case['case_id']}")
+    elif "steps" in vec:
+        cur = vec["pre"]
+        for step in vec["steps"]:
+            _verify_group_5_case(cur, step["event"], step["journal"], step["post"], f"{vid}/{step['step_id']}")
+            cur = step["post"]
     else:
         _verify_group_5_case(vec["pre"], vec["event"], vec["journal"], vec["post"], vid)
 
@@ -446,8 +487,8 @@ def main() -> int:
     md_ids = re.findall(r"\*\*`(V-B06-\d{2}[a-z])`\*\*", VECTORS_MD.read_text())
     vdata = json.loads(VECTORS_JSON.read_text())
     json_ids = [v["id"] for v in vdata["vectors"]]
-    assert len(md_ids) == len(set(md_ids)) == 32, f"Expected 32 unique MD vectors, got {len(md_ids)}"
-    assert len(json_ids) == len(set(json_ids)) == 32, f"Expected 32 unique JSON vectors, got {len(json_ids)}"
+    assert len(md_ids) == len(set(md_ids)) == 33, f"Expected 33 unique MD vectors, got {len(md_ids)}"
+    assert len(json_ids) == len(set(json_ids)) == 33, f"Expected 33 unique JSON vectors, got {len(json_ids)}"
     assert md_ids == json_ids, f"MD vs JSON vector ID mismatch: {set(md_ids) ^ set(json_ids)}"
 
     verifiers = {
@@ -500,7 +541,7 @@ def main() -> int:
     assert not bad_grants, f"Unsafe sidecar grants found: {bad_grants}"
     assert grants == ALLOWED_READONLY_SIDECAR_GRANTS, f"Expected exact safe read-only grants {ALLOWED_READONLY_SIDECAR_GRANTS}, got {grants}"
 
-    # 4. WP0 Gate & Formula Consistency Checks
+    # 4. WP0 Gate & Formula Consistency Checks (incl. prose parity for F26 & F32c)
     readme_txt = README_MD.read_text()
     assert "B06_REVIEW_REQUIRED / WITHHOLD_APP_CODE" in readme_txt, "WP0 README must reflect B06 WITHHOLD gate"
     assert "G0 IMPLEMENTATION GO" not in readme_txt and "WP0 OWNER SIGNED OFF" not in readme_txt
@@ -510,6 +551,12 @@ def main() -> int:
     skill_txt = LEDGER_SKILL_MD.read_text()
     assert "Unfunded_CC_Debt_c = max(C_c_total - R_c, 0)" in domain_txt
     assert "Unfunded CC = sum max(C_c_total - R_c, 0)" in skill_txt
+    assert "100k` refund -> `50k` prin + `50k` accr" not in domain_txt, "Contradictory F26 post-state prose detected"
+    assert "post `0` prin + `50k` accr" in domain_txt and "V-B06-02a" in domain_txt
+    assert "scope.nw_incomplete = (remaining_unknown_positions > 0)" in domain_txt
+    assert "V-B06-05g" in domain_txt
+    packet_txt = (REPO_ROOT / "docs/wp0/OWNER-DECISION-PACKET.md").read_text()
+    assert "V-B06-01a..01m" in packet_txt
 
     # 5. Zero app code modified check against PR #6 base SHA if available
     base_sha = "db3eaf29b169fe85bf25b1827f9508c4157efdad"
@@ -538,7 +585,7 @@ def main() -> int:
         assert not app_touched, f"Application code paths modified before B06: {app_touched}"
 
     print(
-        f"W0_01_SPEC_SELF_CHECK_PASS: 32/32 vectors (13+4+3+6+6) verified across 5 groups, "
+        f"W0_01_SPEC_SELF_CHECK_PASS: 33/33 vectors (13+4+3+6+7) verified across 5 groups, "
         f"75 unique decisions / {len(cap_ids)} split atomic capabilities (0/75 runtime_verified), "
         f"{len(grants)} non-file-writing read-only sidecar grants, 0 app code files touched. "
         f"[Spec-only self-check; NOT independent runtime tests; W1-04 remains dependency.]"

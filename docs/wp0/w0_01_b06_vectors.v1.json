@@ -11,15 +11,16 @@
     "4881212202",
     "7608051335",
     "4884501260",
-    "4884501290"
+    "4884501290",
+    "7615161624"
   ],
-  "total_vectors": 32,
+  "total_vectors": 33,
   "group_counts": {
     "group_1_overdraft_sweep": 13,
     "group_2_card_waterfall": 4,
     "group_3_cycle_uniqueness": 3,
     "group_4_recovery_xp": 6,
-    "group_5_restricted_and_offbudget_nw": 6
+    "group_5_restricted_and_offbudget_nw": 7
   },
   "vectors": [
     {
@@ -352,65 +353,91 @@
       "id": "V-B06-05a",
       "group": "group_5_restricted_and_offbudget_nw",
       "rule": "F32b_VOLUNTARY_FREEZE",
-      "pre": {"L": 2000000, "Rest": 0, "OffBudget": 0, "Op": 1000000, "Vault": 1000000, "U": 0, "D": 0, "NW": 2000000, "nw_incomplete": false},
+      "pre": {"L": 2000000, "Rest": 0, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 1000000, "Vault": 1000000, "U": 0, "D": 0, "unknown_count": 0, "NW": 2000000, "nw_incomplete": false},
       "event": {"type": "F32b", "amount": 1000000, "source_pocket": "Op"},
       "journal": {"dr": {"Account_Restricted": 1000000}, "cr": {"Account_Eligible": 1000000}},
-      "post": {"L": 1000000, "Rest": 1000000, "OffBudget": 0, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "NW": 2000000, "nw_incomplete": false}
+      "post": {"L": 1000000, "Rest": 1000000, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "unknown_count": 0, "NW": 2000000, "nw_incomplete": false}
     },
     {
       "id": "V-B06-05b",
       "group": "group_5_restricted_and_offbudget_nw",
       "rule": "F32b_INVOLUNTARY_FREEZE_PROTECTED_VAULT",
-      "pre": {"L": 2000000, "Rest": 0, "OffBudget": 0, "Op": 0, "Vault": 2000000, "U": 0, "D": 0, "NW": 2000000, "nw_incomplete": false},
+      "pre": {"L": 2000000, "Rest": 0, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 2000000, "U": 0, "D": 0, "unknown_count": 0, "NW": 2000000, "nw_incomplete": false},
       "event": {"type": "F32b", "amount": 1000000, "source_pocket": "involuntary"},
       "journal": {"dr": {"Account_Restricted": 1000000}, "cr": {"Account_Eligible": 1000000}},
-      "post": {"L": 1000000, "Rest": 1000000, "OffBudget": 0, "Op": 0, "Vault": 2000000, "U": 0, "D": -1000000, "NW": 2000000, "nw_incomplete": false}
+      "post": {"L": 1000000, "Rest": 1000000, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 2000000, "U": 0, "D": -1000000, "unknown_count": 0, "NW": 2000000, "nw_incomplete": false}
     },
     {
       "id": "V-B06-05c",
       "group": "group_5_restricted_and_offbudget_nw",
       "rule": "F32_RESTRICTED_RELEASE_ONLY",
-      "pre": {"L": 1000000, "Rest": 1000000, "OffBudget": 0, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "NW": 2000000, "nw_incomplete": false},
+      "pre": {"L": 1000000, "Rest": 1000000, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "unknown_count": 0, "NW": 2000000, "nw_incomplete": false},
       "event": {"type": "F32", "amount": 1000000},
       "journal": {"dr": {"Account_Eligible": 1000000}, "cr": {"Account_Restricted": 1000000}},
-      "post": {"L": 2000000, "Rest": 0, "OffBudget": 0, "Op": 0, "Vault": 1000000, "U": 1000000, "D": 0, "NW": 2000000, "nw_incomplete": false}
+      "post": {"L": 2000000, "Rest": 0, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 1000000, "U": 1000000, "D": 0, "unknown_count": 0, "NW": 2000000, "nw_incomplete": false}
     },
     {
       "id": "V-B06-05d",
       "group": "group_5_restricted_and_offbudget_nw",
       "rule": "F32c_OFFBUDGET_PRINCIPAL_ONLY_WITH_ZERO_RESTRICTED_CASH",
-      "pre": {"L": 1000000, "Rest": 0, "OffBudget": 5000000, "carrying": 5000000, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "NW": 6000000, "nw_incomplete": false},
-      "event": {"type": "F32c", "gross_proceeds": 5000000, "fee": 0, "net_proceeds": 5000000},
+      "pre": {"L": 1000000, "Rest": 0, "OffBudget": 5000000, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "unknown_count": 0, "NW": 6000000, "nw_incomplete": false},
+      "event": {"type": "F32c", "item_prior_valuation": 5000000, "carrying": 5000000, "gross_proceeds": 5000000, "fee": 0, "net_proceeds": 5000000},
       "journal": {"dr": {"Account_Eligible": 5000000}, "cr": {"Account_OffBudget": 5000000}},
-      "post": {"L": 6000000, "Rest": 0, "OffBudget": 0, "Op": 0, "Vault": 1000000, "U": 5000000, "D": 0, "NW": 6000000, "nw_incomplete": false}
+      "post": {"L": 6000000, "Rest": 0, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 1000000, "U": 5000000, "D": 0, "unknown_count": 0, "NW": 6000000, "nw_incomplete": false}
     },
     {
       "id": "V-B06-05e",
       "group": "group_5_restricted_and_offbudget_nw",
       "rule": "F32c_OFFBUDGET_CARRYING_VS_VALUATION_VS_PROCEEDS_AND_GAIN_FEE",
-      "pre": {"L": 1000000, "Rest": 0, "OffBudget": 5200000, "carrying": 5000000, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "NW": 6200000, "nw_incomplete": false},
-      "event": {"type": "F32c", "gross_proceeds": 5500000, "fee": 50000, "net_proceeds": 5450000},
+      "pre": {"L": 1000000, "Rest": 0, "OffBudget": 5200000, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "unknown_count": 0, "NW": 6200000, "nw_incomplete": false},
+      "event": {"type": "F32c", "item_prior_valuation": 5200000, "carrying": 5000000, "gross_proceeds": 5500000, "fee": 50000, "net_proceeds": 5450000},
       "journal": {"dr": {"Account_Eligible": 5450000, "Expense_Fee": 50000}, "cr": {"Account_OffBudget": 5000000, "Income_RealizedGain": 500000}},
-      "post": {"L": 6450000, "Rest": 0, "OffBudget": 0, "Op": 0, "Vault": 1000000, "U": 5450000, "D": 0, "NW": 6450000, "nw_incomplete": false}
+      "post": {"L": 6450000, "Rest": 0, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 1000000, "U": 5450000, "D": 0, "unknown_count": 0, "NW": 6450000, "nw_incomplete": false}
     },
     {
       "id": "V-B06-05f",
       "group": "group_5_restricted_and_offbudget_nw",
-      "rule": "F32c_OFFBUDGET_UNKNOWN_VALUATION_TRANSITION",
+      "rule": "F32c_OFFBUDGET_SINGLE_UNKNOWN_VALUATION_TRANSITION",
       "cases": [
         {
           "case_id": "known_carrying_unknown_valuation",
-          "pre": {"L": 1000000, "Rest": 0, "OffBudget": null, "carrying": 5000000, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "NW": 1000000, "nw_incomplete": true},
-          "event": {"type": "F32c", "gross_proceeds": 5300000, "fee": 30000, "net_proceeds": 5270000},
+          "pre": {"L": 1000000, "Rest": 0, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "unknown_count": 1, "NW": 1000000, "nw_incomplete": true},
+          "event": {"type": "F32c", "item_prior_valuation": null, "carrying": 5000000, "gross_proceeds": 5300000, "fee": 30000, "net_proceeds": 5270000},
           "journal": {"dr": {"Account_Eligible": 5270000, "Expense_Fee": 30000}, "cr": {"Account_OffBudget": 5000000, "Income_RealizedGain": 300000}},
-          "post": {"L": 6270000, "Rest": 0, "OffBudget": 0, "Op": 0, "Vault": 1000000, "U": 5270000, "D": 0, "NW": 6270000, "nw_incomplete": false}
+          "post": {"L": 6270000, "Rest": 0, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 1000000, "U": 5270000, "D": 0, "unknown_count": 0, "NW": 6270000, "nw_incomplete": false}
         },
         {
           "case_id": "unknown_carrying_and_unknown_valuation",
-          "pre": {"L": 1000000, "Rest": 0, "OffBudget": null, "carrying": null, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "NW": 1000000, "nw_incomplete": true},
-          "event": {"type": "F32c", "gross_proceeds": 5300000, "fee": 30000, "net_proceeds": 5270000},
+          "pre": {"L": 1000000, "Rest": 0, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "unknown_count": 1, "NW": 1000000, "nw_incomplete": true},
+          "event": {"type": "F32c", "item_prior_valuation": null, "carrying": null, "gross_proceeds": 5300000, "fee": 30000, "net_proceeds": 5270000},
           "journal": {"dr": {"Account_Eligible": 5270000, "Expense_Fee": 30000}, "cr": {"Equity_PriorUnvaluedRealization": 5300000}},
-          "post": {"L": 6270000, "Rest": 0, "OffBudget": 0, "Op": 0, "Vault": 1000000, "U": 5270000, "D": 0, "NW": 6270000, "nw_incomplete": false}
+          "post": {"L": 6270000, "Rest": 0, "OffBudget": 0, "Recv": 0, "IC": 0, "Liab": 0, "Op": 0, "Vault": 1000000, "U": 5270000, "D": 0, "unknown_count": 0, "NW": 6270000, "nw_incomplete": false}
+        }
+      ]
+    },
+    {
+      "id": "V-B06-05g",
+      "group": "group_5_restricted_and_offbudget_nw",
+      "rule": "F32c_AGGREGATE_TWO_UNKNOWN_HOLDINGS_KNOWN_HOLDINGS_RESTRICTED_AND_LIABILITIES",
+      "pre": {"L": 1000000, "Rest": 2000000, "OffBudget": 4000000, "Recv": 500000, "IC": 0, "Liab": 1500000, "Op": 0, "Vault": 1000000, "U": 0, "D": 0, "unknown_count": 2, "NW": 6000000, "nw_incomplete": true},
+      "steps": [
+        {
+          "step_id": "convert_first_unknown_holding_keeps_scope_incomplete",
+          "event": {"type": "F32c", "holding_id": "H_unk_1", "item_prior_valuation": null, "carrying": 4000000, "gross_proceeds": 4300000, "fee": 50000, "net_proceeds": 4250000},
+          "journal": {"dr": {"Account_Eligible": 4250000, "Expense_Fee": 50000}, "cr": {"Account_OffBudget": 4000000, "Income_RealizedGain": 300000}},
+          "post": {"L": 5250000, "Rest": 2000000, "OffBudget": 4000000, "Recv": 500000, "IC": 0, "Liab": 1500000, "Op": 0, "Vault": 1000000, "U": 4250000, "D": 0, "unknown_count": 1, "NW": 10250000, "nw_incomplete": true}
+        },
+        {
+          "step_id": "convert_known_holding_retains_remaining_known_and_unknown_flag",
+          "event": {"type": "F32c", "holding_id": "H_known_1", "item_prior_valuation": 3000000, "carrying": 3300000, "gross_proceeds": 3200000, "fee": 50000, "net_proceeds": 3150000},
+          "journal": {"dr": {"Account_Eligible": 3150000, "Expense_Fee": 50000, "Expense_RealizedLoss": 100000}, "cr": {"Account_OffBudget": 3300000}},
+          "post": {"L": 8400000, "Rest": 2000000, "OffBudget": 1000000, "Recv": 500000, "IC": 0, "Liab": 1500000, "Op": 0, "Vault": 1000000, "U": 7400000, "D": 0, "unknown_count": 1, "NW": 10400000, "nw_incomplete": true}
+        },
+        {
+          "step_id": "convert_final_unknown_holding_clears_scope_incomplete",
+          "event": {"type": "F32c", "holding_id": "H_unk_2", "item_prior_valuation": null, "carrying": null, "gross_proceeds": 1100000, "fee": 20000, "net_proceeds": 1080000},
+          "journal": {"dr": {"Account_Eligible": 1080000, "Expense_Fee": 20000}, "cr": {"Equity_PriorUnvaluedRealization": 1100000}},
+          "post": {"L": 9480000, "Rest": 2000000, "OffBudget": 1000000, "Recv": 500000, "IC": 0, "Liab": 1500000, "Op": 0, "Vault": 1000000, "U": 8480000, "D": 0, "unknown_count": 0, "NW": 11480000, "nw_incomplete": false}
         }
       ]
     }

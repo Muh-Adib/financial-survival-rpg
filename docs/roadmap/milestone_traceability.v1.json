@@ -5092,7 +5092,7 @@
         "runtime_verified": false,
         "spec_status": "STATIC_SPEC_IN_REVIEW_W0_01",
         "spec_artifact_refs": [
-          "docs/wp0/w0_01_b06_vectors.v1.json#V-B06-05d..05f"
+          "docs/wp0/w0_01_b06_vectors.v1.json#V-B06-05d..05g"
         ],
         "actual_runtime_evidence_refs": []
       },
@@ -5224,7 +5224,7 @@
           "cap_id": "D51.C3",
           "statement": "Source-specific conversions: `F32` (`RESTRICTED -> ELIGIBLE`), `F32b` (`ELIGIBLE -> RESTRICTED`), and `F32c` (`OFF_BUDGET -> ELIGIBLE` without touching `Restricted_Cash`)",
           "planned_test_suite": "rust_pg16_domain_ledger_test (backend/crates/domain_ledger + W1-04 corpus / v0.0.4..v0.1.x)",
-          "planned_negative_case": "Forbid F32c off-budget conversion from debiting Restricted_Cash, enforce NW neutrality/gain-loss delta, and clear UNKNOWN flag cleanly"
+          "planned_negative_case": "Forbid F32c off-budget conversion from debiting Restricted_Cash, preserve other known/UNKNOWN positions in NW_known, and keep scope.nw_incomplete=true iff any remaining UNKNOWN position exists"
         }
       ],
       "req_ids": [
@@ -5254,7 +5254,7 @@
         "runtime_verified": false,
         "spec_status": "STATIC_SPEC_IN_REVIEW_W0_01",
         "spec_artifact_refs": [
-          "docs/wp0/w0_01_b06_vectors.v1.json#V-B06-05a..05f"
+          "docs/wp0/w0_01_b06_vectors.v1.json#V-B06-05a..05g"
         ],
         "actual_runtime_evidence_refs": []
       },
@@ -5267,7 +5267,7 @@
         "planned_test_suites": [
           "rust_pg16_domain_ledger_test (backend/crates/domain_ledger + W1-04 corpus / v0.0.4..v0.1.x)"
         ],
-        "planned_acceptance_cases": "Principal conversion != income, involuntary freeze (F32b) & zero double restriction tests",
+        "planned_acceptance_cases": "Principal conversion != income, involuntary freeze (F32b), multi-holding aggregate UNKNOWN/Restricted/Liabilities & zero double restriction tests",
         "exit_gate": "G2"
       },
       "prototype_pr13_reference": {
@@ -5278,7 +5278,7 @@
       "review_status": "PENDING_B06",
       "open_runtime_gaps": [
         "FSR-Q02: PR #13 main.rs uses in-memory ScopeLedger & HTTP POST /v1/commands returns 404 (PG16 not wired to HTTP runtime)",
-        "B06#4881212202 / #7608051335: F32 (Restricted_Cash) vs F32c (OffBudget_Assets_Valuation + UNKNOWN) specified in W0-01; must match HTTP snapshot projection in v0.0.4"
+        "B06#4881212202 / #7608051335 / #7615161624: F32 (Restricted_Cash) vs F32c (OffBudget_Assets_Valuation_Known + aggregate scope.nw_incomplete) specified in W0-01; must match HTTP snapshot projection in v0.0.4"
       ]
     },
     {

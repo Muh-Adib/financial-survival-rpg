@@ -125,7 +125,7 @@ Verifiable GitHub Control Issue Records:
 - Supervisor Relay of Owner Direction (v0.0.1 Adaptive Roadmap & :20 WIB Automation in Principle): https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7607571582
 (Note: No separate per-OD GitHub comment exists; Option A / Recommended defaults below serve as the reconciled WP0 specification baseline under the general mandate above without requesting redundant general GO.)
 Baseline PR #6 SHA: db3eaf29b169fe85bf25b1827f9508c4157efdad | PR #10 Base SHA: ee5267b751aaeeee15eb04c89d815eae933dc4bb
-- OD-01 (Overdraft F16/F16b/F16c): A adopted (OVERDRAFT_RESERVE + deposit/transfer sweep; V-B06-01a..01i)
+- OD-01 (Overdraft F16/F16b/F16c): A adopted (OVERDRAFT_RESERVE + initial capped reserve + deposit/transfer sweep; V-B06-01a..01m)
 - OD-02 (Vault Reversal F30): A adopted (PENDING_CORRECTION until explicit release)
 - OD-03 (Positive Recon F29): A adopted (UNCLASSIFIED_REVIEW non-spendable hold)
 - OD-04 (Acq Fee / R_c Cap / Payday Flag): 04a: A / 04b: A / 04c: A adopted
