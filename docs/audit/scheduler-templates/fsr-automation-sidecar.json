@@ -1,13 +1,13 @@
 {
   "display_name": "Financial Survival RPG Local Engineer (:20 WIB)",
-  "description": "Hourly adaptive engineering check at :20 Asia/Jakarta (staggered +10m after ChatGPT Supervisor at :10 WIB). Executes bounded roadmap slices ONLY when eligible and after required independent gates pass; no deploy, merge, VPS provisioning, or paid service.",
+  "description": "Hourly adaptive engineering check at :20 Asia/Jakarta (staggered +10m after ChatGPT Supervisor at :10 WIB). Least-privilege read-only automatic access_grants restricted to Muh-Adib/financial-survival-rpg; all mutating Git/GitHub actions (git push, gh issue comment, gh pr create, gh api, python3/test execution) remain interactive / human-approved because prefix grants cannot enforce --no-force or endpoint/ref rules.",
   "builtin": "schedule",
   "args": [
     "CRON_TZ=Asia/Jakarta 20 * * * *",
     "agentapi",
     "new-conversation",
     "--",
-    "In ${repo_dir}, read AGENTS.md, GitHub Control Issue #7, and docs/ROADMAP.md, plus check ~/.local/state/fsr-automation/state/cursor.json and runner.log. Acquire the single-instance lock cleanly; if no actionable change exists beyond our <!-- fsr-local-automation --> self-report, record NO_CHANGE in cursor.json and exit silently without posting to GitHub. Never bypass B06/G0, never activate paid services or deploy/provisioning/merge/force-push, and execute only one bounded eligible slice per iteration, posting one consolidated <!-- fsr-local-automation --> [AGENT REPORT] to #7 only when material changes or evidence occur."
+    "In ${repo_dir}, read AGENTS.md, Control Issue #7 (gh issue view 7 -R Muh-Adib/financial-survival-rpg), open PRs (gh pr list -R Muh-Adib/financial-survival-rpg), and docs/ROADMAP.md (on current approved spec branch if unmerged on main). Treat GitHub Control Issue #7 + PR head SHAs as authoritative cross-session cursor on ephemeral Remote DevBox VMs; also check ~/.local/state/fsr-automation/state/cursor.json when running on a persistent host. If no actionable change exists beyond our <!-- fsr-local-automation --> self-report, record NO_CHANGE (where local state persists) and exit cleanly without posting to GitHub. Never bypass B06/G0, never merge/deploy/tag/provision/incur cost/force-push, and keep mutating git/gh/test actions interactive unless separately approved."
   ],
   "arguments": [
     {
@@ -21,14 +21,18 @@
       "${repo_dir}"
     ],
     "access_grants": [
-      "command(gh issue view)",
-      "command(gh issue comment)",
-      "command(gh pr list)",
+      "command(gh issue view 7 -R Muh-Adib/financial-survival-rpg)",
+      "command(gh pr list -R Muh-Adib/financial-survival-rpg)",
       "command(gh pr view)",
-      "command(gh pr create)",
-      "command(gh api)",
       "command(git status)",
       "command(git diff)",
+      "command(git log)",
+      "command(git fetch origin)"
+    ],
+    "interactive_only_excluded": [
+      "command(gh api)",
+      "command(gh issue comment)",
+      "command(gh pr create)",
       "command(git checkout)",
       "command(git add)",
       "command(git commit)",

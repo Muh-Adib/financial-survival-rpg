@@ -1,7 +1,7 @@
 # Consolidated Owner Decision Packet (`OD-01`–`OD-10`)
 
 - **Purpose:** Resolve the remaining material policy, scope, platform, and operational decisions identified by the independent WP0 review of SHA `db3eaf29b169fe85bf25b1827f9508c4157efdad` (PR #6) **without reopening D01–D60** or duplicating technical specs.
-- **Status:** `OWNER_POLICY_APPROVED / B06_REVIEW_REQUIRED` — Product Owner (`Muh-Adib`) confirmed immediate execution of Option A / Recommended policy defaults (`#7#issuecomment-7605515228` `"go dan jalankan"`, relayed Owner Decision `2026-12-11` `#7#issuecomment-7607571582`, and User Request `OWNER DECISION — APPROVED`: Adaptive Roadmap starting `v0.0.1`, full `D01`–`D60` + 15 subdecisions target, Antigravity Native Persistent `/automation` `:20` WIB). **However, independent exact-SHA review (`B06` / Gate `G0`) remains mandatory before application implementation (`v0.0.2+`).**
+- **Status:** `WP0_BASELINE_ADOPTED / B06_REVIEW_REQUIRED` — Owner general execution GO ([`#7#issuecomment-7605515228`](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7605515228) `"go dan jalankan"`) and Supervisor relay of Owner direction ([`#7#issuecomment-7607571582`](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7607571582): Adaptive Roadmap starting `v0.0.1`, full `D01`–`D60` + 15 scope, native `:20 WIB` automation in principle) establish the general mandate without waiving `B06` or separately enumerating each `OD` on GitHub. Accordingly, Option A / Recommended defaults for `OD-01`–`OD-08` are adopted as the WP0 baseline subject to independent exact-SHA review (`B06` / Gate `G0`) prior to application implementation (`v0.0.1` code / `v0.0.2+`).
 - **Cross-References:** WP0 `B06` defect resolutions & reviewed balanced vectors live in `DOMAIN-AND-POSTING.md`, `GAME-UX-COMPANION.md`, and [`W0-01-B06-REVIEWED-VECTORS.md`](W0-01-B06-REVIEWED-VECTORS.md). PR `#13` (`5b6f0c36`) is retained solely as an archived prototype candidate, NOT an approved release.
 
 ---
@@ -116,24 +116,24 @@
 
 ---
 
-## Owner Policy Record & Gate Status (`2026-12-11`)
+## Owner Policy Baseline & Gate Status (`2026-12-11`)
 
 ```text
-[OWNER POLICY DECISIONS CONFIRMED — REQUIRES INDEPENDENT B06 CLEARANCE BEFORE APP IMPLEMENTATION]
-Control Issue Permalinks:
-- Owner GO intent: https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7605515228 ("go dan jalankan")
-- Supervisor / Owner Relay (v0.0.1 Adaptive Roadmap): https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7607571582
-- Owner Prompt (2026-12-11): OWNER DECISION — APPROVED (Native /automation :20 WIB, v0.0.1 adaptive versioning, full D01-D60+15 scope)
+[WP0 POLICY BASELINE RECONCILED — REQUIRES INDEPENDENT B06 CLEARANCE BEFORE APP IMPLEMENTATION]
+Verifiable GitHub Control Issue Records:
+- Owner General GO Intent: https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7605515228 ("go dan jalankan")
+- Supervisor Relay of Owner Direction (v0.0.1 Adaptive Roadmap & :20 WIB Automation in Principle): https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7607571582
+(Note: No separate per-OD GitHub comment exists; Option A / Recommended defaults below serve as the reconciled WP0 specification baseline under the general mandate above without requesting redundant general GO.)
 Baseline PR #6 SHA: db3eaf29b169fe85bf25b1827f9508c4157efdad | PR #10 Base SHA: ee5267b751aaeeee15eb04c89d815eae933dc4bb
-- OD-01 (Overdraft F16/F16b/F16c): A (OVERDRAFT_RESERVE + closed-form deposit/transfer sweep; B06 vectors added)
-- OD-02 (Vault Reversal F30): A (PENDING_CORRECTION until explicit release)
-- OD-03 (Positive Recon F29): A (UNCLASSIFIED_REVIEW non-spendable hold)
-- OD-04 (Acq Fee / R_c Cap / Payday Flag): 04a: A / 04b: A / 04c: A
-- OD-05 (Late Actual / Life Rhythm / Carry-Forward / D16 XP): 05a: A / 05b: A / 05c: A / 05d: A
-- OD-06 (D11 vs D19B/D21A Free Sync): A (Mandatory free core sync w/ EA cohort/device cap)
-- OD-07 (Platform / P0 Staging / Prologue Gate / Asset Budget): 07a: A / 07b: A / 07c: A / 07d: A
-- OD-08 (Identity / 30d Offline / 30d Backup Erasure / W1-02 Scope): Approved Recommended
-- OD-09 (Hosting/Cost/Backup/RPO-RTO for W9): Local synthetic dev approved; live VPS/paid infra strictly gated on separate approval
-- OD-10 / Gate Status: Adaptive Roadmap v0.0.1+ & Antigravity Native /automation (:20 WIB) approved in principle;
+- OD-01 (Overdraft F16/F16b/F16c): A adopted (OVERDRAFT_RESERVE + deposit/transfer sweep; V-B06-01a..01i)
+- OD-02 (Vault Reversal F30): A adopted (PENDING_CORRECTION until explicit release)
+- OD-03 (Positive Recon F29): A adopted (UNCLASSIFIED_REVIEW non-spendable hold)
+- OD-04 (Acq Fee / R_c Cap / Payday Flag): 04a: A / 04b: A / 04c: A adopted
+- OD-05 (Late Actual / Life Rhythm / Carry-Forward / D16 XP): 05a: A / 05b: A / 05c: A / 05d: A adopted
+- OD-06 (D11 vs D19B/D21A Free Sync): A adopted (Mandatory free core sync w/ EA cohort/device cap)
+- OD-07 (Platform / P0 Staging / Prologue Gate / Asset Budget): 07a: A / 07b: A / 07c: A / 07d: A adopted
+- OD-08 (Identity / 30d Offline / 30d Backup Erasure / W1-02 Scope): Recommended defaults adopted
+- OD-09 (Hosting/Cost/Backup/RPO-RTO for W9): Local synthetic dev only; live VPS/paid infra strictly gated on separate approval
+- OD-10 / Gate Status: Adaptive Roadmap v0.0.1+ & Antigravity Native /automation (:20 WIB) authorized in principle (subject to least-privilege read-only grants);
   B06 INDEPENDENT EXACT-SHA REVIEW STILL REQUIRED BEFORE APPLICATION CODE IMPLEMENTATION.
 ```

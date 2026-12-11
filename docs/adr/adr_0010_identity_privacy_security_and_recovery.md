@@ -1,6 +1,6 @@
 # ADR-0010: Identity, Privacy-Minimized Server, Encryption, Recovery & UU PDP Compliance
 
-- **Status:** Accepted (Owner `OD-01`–`OD-10` Sign-Off 2026-12-10)
+- **Status:** Adopted WP0 Baseline (Owner general GO `#7#issuecomment-7605515228` & Supervisor relay `#7#issuecomment-7607571582`; Subject to `B06` Exact-SHA Clearance)
 - **Date:** 2026-12-10
 - **Supersedes / Extends:** `ADR-0007` (retains native SQLCipher/fail-closed guarantees while replacing local authority with server authority + mandatory account)
 - **Authority Decisions:** `D19`, `D22`, `D23`, `D28`

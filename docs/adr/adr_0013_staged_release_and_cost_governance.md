@@ -1,6 +1,6 @@
 # ADR-0013: Staged Early Access, Complete-Product Closure, Minimum Cost & Risk Gates
 
-- **Status:** Accepted (Owner `OD-01`–`OD-10` Sign-Off 2026-12-10)
+- **Status:** Adopted WP0 Baseline (Owner general GO `#7#issuecomment-7605515228` & Supervisor relay `#7#issuecomment-7607571582`; Subject to `B06` Exact-SHA Clearance)
 - **Date:** 2026-12-10
 - **Supersedes / Extends:** PRD §1.3 release staging; reconciles `D11`, `D12`, `D20`, `D24.3`, `D32`, `D57`, `D58`, `D59`, `D60`
 - **Authority Decisions:** `D11`, `D12`, `D20`, `D24.3`, `D32`, `D57`, `D58`, `D59`, `D60`

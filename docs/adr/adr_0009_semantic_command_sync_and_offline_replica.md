@@ -1,6 +1,6 @@
 # ADR-0009: Semantic Command Synchronization & Encrypted Offline Replica
 
-- **Status:** Accepted (Owner `OD-01`–`OD-10` Sign-Off 2026-12-10)
+- **Status:** Adopted WP0 Baseline (Owner general GO `#7#issuecomment-7605515228` & Supervisor relay `#7#issuecomment-7607571582`; Subject to `B06` Exact-SHA Clearance)
 - **Date:** 2026-12-10
 - **Supersedes / Extends:** Local-authoritative sync drafts in `ADR-0005`/`ADR-0007`; formalizes `D21 A`, `D25`, `D56`
 - **Authority Decisions:** `D19.1`, `D21`, `D25`, `D53`, `D56`

@@ -1,6 +1,6 @@
 # ADR-0012: Consent-Scoped Personal Financial Companion & Secure Hybrid MCP
 
-- **Status:** Accepted (Owner `OD-01`–`OD-10` Sign-Off 2026-12-10)
+- **Status:** Adopted WP0 Baseline (Owner general GO `#7#issuecomment-7605515228` & Supervisor relay `#7#issuecomment-7607571582`; Subject to `B06` Exact-SHA Clearance)
 - **Date:** 2026-12-10
 - **Authority Decisions:** `D01 Addendum`, `D09`, `D09.1`, `D17`, `D27`, `D27.1`, `D27.2`
 

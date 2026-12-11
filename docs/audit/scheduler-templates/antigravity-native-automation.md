@@ -1,23 +1,27 @@
 # Antigravity Native Persistent `/automation` Guide (:20 WIB)
 
-- **Owner Authorization (`2026-12-11`):** Approved activation of **Antigravity Native Persistent Automation** every hour at **minute `:20` WIB (`Asia/Jakarta`)**, scoped strictly to `Financial Survival RPG` (no merge, no production deploy, no paid services, no VPS provisioning, no external pilot, no force push).
-- **Verified Official Surfaces (`antigravity.google/docs/commands/automation.md` & `docs/sidecars.md`):**
-  1. **Antigravity App** (local always-on computer -> `~/.gemini/config/sidecars/<id>/sidecar.json`) OR **Antigravity Web** (**Remote Agents -> Automations tab**, cloud-scheduled even when laptop sleeps).
-  2. **Important Honest Environment Fact:** This remote DevBox container (`devbox`) has no `~/.gemini/config/sidecars/` daemon or `agy` CLI (`command -v agy` = `NOT_FOUND`). Attempting to write a fake sidecar file inside `/home/antigravity/.gemini/` on this ephemeral DevBox will NOT schedule cloud runs — Antigravity's Automations scheduler registers new automations via the **Antigravity Web Automations UI** or **Antigravity App `/automation` command** as an Owner UI step!
+- **Owner Authorization (`#7#issuecomment-7607571582` Relay, `2026-12-11`):** Approved activation in principle of **Antigravity Native Persistent Automation** every hour at **minute `:20` WIB (`Asia/Jakarta`)**, scoped strictly to `Financial Survival RPG` (no merge, no production deploy, no paid services, no VPS provisioning, no external pilot, no force push).
+- **Security Gate (`ENV-SCHED-01` / Review `#7608051335`):**
+  - Antigravity `sidecars.md` `access_grants` performs command-prefix matching (`command(<prefix>)`), which **cannot** enforce `--no-force`, branch-not-`main`, or HTTP-method/endpoint policies inside broad commands like `command(git push)`, `command(gh api)`, `command(git checkout)`, or `command(python3)`.
+  - Therefore, [`fsr-automation-sidecar.json`](./fsr-automation-sidecar.json) restricts `access_grants` **exclusively to read-only exact-repo / read commands** (`gh issue view 7 -R Muh-Adib/financial-survival-rpg`, `gh pr list -R Muh-Adib/financial-survival-rpg`, `gh pr view`, `git status`, `git diff`, `git log`, `git fetch origin`). All write/code/test actions remain **interactive / explicit user confirmation** (`interactive_only_excluded`).
+  - Note on enforcement boundary: on **Antigravity Remote Agents**, GitHub/git credentials are further sandboxed by the platform to `<project_resources>` (`Muh-Adib/financial-survival-rpg`) and forbid `main` policy updates unless separately allowed; on a **Local Antigravity App** host, OS permissions are user-wide, making strict read-only `access_grants` mandatory.
+- **Verified Environment Reality (Observed Live on `2026-12-11` Remote Run):**
+  1. **Antigravity Web Remote Agents** spin up a fresh **ephemeral DevBox VM** per `/automation` conversation cloned from `main`. Because `PR #15` is not merged (`merge` forbidden), `main` does not yet contain `docs/ROADMAP.md` or `fsr_automation.py`, and `~/.local/state/fsr-automation/` does **NOT** persist across separate Remote Agent conversations.
+  2. Consequently, on Remote Agents, **GitHub Control Issue `#7` comments (`<!-- fsr-local-automation -->` cursor) + PR head SHAs** act as the durable cross-session state, while local `repo.lock.json` / `cursor.json` persistence and `NO_CHANGE` filesystem skipping require a **persistent always-on local host** (e.g., Antigravity App on the Owner's computer) and remain **`ENV-SCHED-01 OPEN / PARTIAL`** until proven across consecutive scheduled `:20 WIB` ticks.
 
 ---
 
-## Owner 2-Step Activation Instructions (Prove Live Scheduled Run)
+## Owner 2-Step Activation Instructions (Read-Only Safe Baseline)
 
 ### Step 1 — Create the Automation in Antigravity Web / App
-Paste this exact `/automation` command in your Antigravity App or Remote Agents chat (referencing [`fsr-automation-sidecar.json`](./fsr-automation-sidecar.json)):
+Paste this exact `/automation` prompt (matching [`fsr-automation-sidecar.json`](./fsr-automation-sidecar.json) read-only posture):
 
 ```prompt
-/automation every hour at minute 20 in Asia/Jakarta (CRON_TZ=Asia/Jakarta 20 * * * *), open Financial Survival RPG (${repo_dir}), read AGENTS.md, Control Issue #7, docs/ROADMAP.md, and ~/.local/state/fsr-automation/state/cursor.json. Check GitHub state with gh and fsr_automation.py: if NO_CHANGE, exit cleanly without posting on GitHub; otherwise execute one bounded eligible roadmap slice matching current gate status, verify with real tests, and post one concise <!-- fsr-local-automation --> [AGENT REPORT] on Issue #7. Strictly forbid merge, deploy, tag/release, VPS provisioning, paid services, real data, pilot, or force push.
+/automation every hour at minute 20 in Asia/Jakarta (CRON_TZ=Asia/Jakarta 20 * * * *), open Financial Survival RPG (${repo_dir}), read AGENTS.md, Control Issue #7 (gh issue view 7 -R Muh-Adib/financial-survival-rpg), open PRs, and docs/ROADMAP.md (fetching PR #15 if not yet merged on main). Check GitHub state with gh (and ~/.local/state/fsr-automation/state/cursor.json + fsr_automation.py if present on a persistent host): if NO_CHANGE beyond our <!-- fsr-local-automation --> report, exit cleanly without posting on GitHub; otherwise execute one bounded eligible roadmap slice matching current gate status, verify with real commands, and post one concise <!-- fsr-local-automation --> [AGENT REPORT] on Issue #7. Strictly forbid merge, deploy, tag/release, VPS provisioning, paid services, real data, pilot, or force push.
 ```
 
-### Step 2 — Review Scoped Grants & Run First Verification Execution
-1. Open the **Automations** dashboard tab (automation initializes in **Paused** state per official docs).
-2. Confirm workspace access is limited strictly to **Financial Survival RPG** (`workspace_uris`) and permissions match the least-privilege list in [`fsr-automation-sidecar.json`](./fsr-automation-sidecar.json) (no destructive OS/deploy grants, no fallback model).
-3. Switch the automation **ON** and click **Run Now** once (or wait for the next `:20 WIB` tick).
-4. **Proof Collected Automatically Once Fired:** The scheduled conversation will execute `run-once`, verify single-instance lock + `cursor.json` persistence, test `NO_CHANGE` anti-loop, and log the live scheduled run ID + timestamp back to Issue `#7` if any actionable delta exists (or cleanly in `runner.log` if `NO_CHANGE`).
+### Step 2 — Verify Least-Privilege Permissions Before Enabling
+1. Open the **Automations** dashboard tab (initializes **Paused**).
+2. Confirm workspace scope is strictly **Financial Survival RPG** (`workspace_uris`) and **DO NOT** pre-approve broad `git push`, `gh api`, `git checkout`, or `python3` grants (`interactive_only_excluded`).
+3. Keep `access_grants` limited to read-only inspection; approve any specific commit/PR update/comment interactively or only after a dedicated audited wrapper exists on `main`.
+4. To complete **`ENV-SCHED-01`** closure, collect live proof of: (a) an automatic `:20 WIB` scheduled tick, (b) cross-session lock/cursor persistence across two runs on a persistent host, (c) `NO_CHANGE` silent exit, and (d) single-scheduler non-duplication.

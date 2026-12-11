@@ -1,6 +1,6 @@
 # ADR-0011: Deterministic Meaningful Progression, Life Rhythm & Isolated Simulation
 
-- **Status:** Accepted (Owner `OD-01`–`OD-10` Sign-Off 2026-12-10)
+- **Status:** Adopted WP0 Baseline (Owner general GO `#7#issuecomment-7605515228` & Supervisor relay `#7#issuecomment-7607571582`; Subject to `B06` Exact-SHA Clearance)
 - **Date:** 2026-12-10
 - **Supersedes / Extends:** PRD §6.2 & `ADR-0002` `Survival Streak` mechanics; formalizes `D08`, `D16`, `D40–D43`
 - **Authority Decisions:** `D04`, `D04.1`, `D08`, `D08.1`, `D10.1`, `D16`, `D31`, `D34`, `D35`, `D40–D43`

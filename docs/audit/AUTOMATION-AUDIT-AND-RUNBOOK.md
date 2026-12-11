@@ -49,17 +49,24 @@ Zero unverified or fabricated flags are used. `fsr_automation.py` refuses `--inv
 
 ## 4. Owner-Authorized Native Automation Package (`2026-12-11` — `:20 WIB`)
 
-- **Owner Decision (`#7#issuecomment-7607571582` & `2026-12-11`):** Approved activation of **Antigravity Native Persistent Automation** every hour at **minute `:20` Asia/Jakarta** (`CRON_TZ=Asia/Jakarta 20 * * * *`), staggered **+10 minutes** after ChatGPT Senior Supervisor (`:10` WIB), with project-scoped permissions only.
+- **Owner Authorization Relay (`#7#issuecomment-7607571582`):** Relays Owner approval in principle for **Antigravity Native Persistent Automation** every hour at **minute `:20` Asia/Jakarta** (`CRON_TZ=Asia/Jakarta 20 * * * *`), staggered **+10 minutes** after ChatGPT Senior Supervisor (`:10` WIB), subject to scoped permissions and no new paid service/provisioning.
+- **Actual Permission Enforcement & Hardening (`ENV-SCHED-01` / `#7608051335`):**
+  - Antigravity `sidecars.md` `access_grants` performs command-prefix matching (`command(<prefix>)`), which **cannot** enforce negative argument guards (e.g., forbidding `--force` or `main` inside `git push`, forbidding `PUT .../merge` inside `gh api`, or restricting arbitrary `python3` code).
+  - Accordingly, [`fsr-automation-sidecar.json`](./scheduler-templates/fsr-automation-sidecar.json) restricts automatic `access_grants` **strictly to read-only commands** (`command(gh issue view 7 -R Muh-Adib/financial-survival-rpg)`, `command(gh pr list -R Muh-Adib/financial-survival-rpg)`, `command(gh pr view)`, `command(git status)`, `command(git diff)`, `command(git log)`, `command(git fetch origin)`). All mutating/execution commands (`gh api`, `gh issue comment`, `gh pr create`, `git checkout`, `git add`, `git commit`, `git push`, `python3`, `cargo test`, `flutter test`, `flutter analyze`) are listed under `interactive_only_excluded` and stay interactive / human-approved.
+  - On **Remote Agents**, GitHub/git credentials are further bounded by platform project attachment (`<project_resources>` = `Muh-Adib/financial-survival-rpg`) and policy restrictions on `main`; on a **Local App** workstation, OS permissions are user-wide, making strict read-only `access_grants` essential.
+- **Live Remote DevBox Observation (`2026-12-11T06:47Z` / `13:47 WIB`):**
+  - A live `/automation` invocation in Remote Agents booted a **fresh ephemeral DevBox VM** cloned from `main` (`3e624ac`). Neither unmerged `docs/ROADMAP.md` nor out-of-tree `~/.local/state/fsr-automation/` persisted from the earlier DevBox conversation (`ls ~/.local/state/` showed only `gh/`).
+  - **Consequence:** On Remote Agents, durable cross-session cursor state MUST be derived from **GitHub Control Issue `#7` + open PR head SHAs** (never assuming `~/.local/state/` survives across ephemeral VMs), while cross-session filesystem `repo.lock.json` / `cursor.json` persistence, automatic `:20 WIB` scheduled tick proof, `NO_CHANGE` skip proof, and single-scheduler verification remain **`ENV-SCHED-01 OPEN / PARTIAL`** until proven across consecutive scheduled runs on a persistent host (or merged GitHub-cursor harness).
 - **Verified Official Package (`docs/audit/scheduler-templates/`):**
-  - [`fsr-automation-sidecar.json`](./scheduler-templates/fsr-automation-sidecar.json) — Exact official `sidecars.md` `builtin: "schedule"` + `agentapi new-conversation` schema with project-scoped `workspace_uris` (`${repo_dir}`) and least-privilege `access_grants` (excluding merge/deploy/provisioning/paid services/force push).
-  - [`antigravity-native-automation.md`](./scheduler-templates/antigravity-native-automation.md) — **Exact 2-step Owner UI activation flow** for Antigravity Web (**Remote Agents -> Automations**) or Antigravity App **`/automation`** (required because this remote DevBox VM pauses between turns and has neither `agy` CLI nor Antigravity's host sidecar control-plane socket; we do NOT fake DevBox daemon activation).
+  - [`fsr-automation-sidecar.json`](./scheduler-templates/fsr-automation-sidecar.json) — `sidecars.md` `builtin: "schedule"` + `agentapi new-conversation` schema with project-scoped `workspace_uris` (`${repo_dir}`) and read-only `access_grants`.
+  - [`antigravity-native-automation.md`](./scheduler-templates/antigravity-native-automation.md) — **Exact 2-step Owner UI activation flow** for Antigravity Web (**Remote Agents -> Automations**) or Antigravity App **`/automation`**.
   - Fallback workstation templates (for local always-on hosts with `agy -p`): `com.muhadib.fsr.local-agent.plist` (macOS), `fsr-local-agent.{service,timer}` (Linux), `fsr-local-agent-windows-task.ps1`, and `crontab.example`.
 
 ---
 
-## 5. Lock, Durable Cursor, Backoff & Anti-Loop Design (Deliverable #5)
+## 5. Lock, Durable Cursor, Backoff & Anti-Loop Design (Persistent Workstation Harness — Out-of-Tree Reference)
 
-Implemented out-of-tree in `/home/antigravity/.local/state/fsr-automation/fsr_automation.py` (`v2.0.0`):
+*(Note: `~/.local/state/fsr-automation/fsr_automation.py` is an out-of-tree local workstation script created in the earlier conversation VM; it is NOT stored in this ephemeral DevBox VM across sessions and is NOT present in `main`.)*
 
 1. **Atomic Single-Instance Lock (`state/repo.lock.json` via `O_CREAT | O_EXCL`):**
    - Stores `pid`, `hostname`, `execution_id`, `repo_path`, `mode`, `acquired_at`, `heartbeat_at`, `lease_expires_at`.
