@@ -8,6 +8,7 @@
 - Every entry in `outputFiles` MUST specify `{ "path", "sha256" }`, where each `sha256` matches the actual committed binary file in `assets/` (validated by CI/pre-release gate `W5-03`/`W8-03`).
 - `sourceFile` MUST reference the editable source (`.blend`, `.svg`, or `.kra`) or recorded upstream pack provenance (e.g., exact verified Kenney CC0 ZIP + file path).
 - `license` MUST be verified (`ORIGINAL-PROPRIETARY`, `CC0-1.0`, etc.); `unverified` or `unknown` blocks release.
+- `atlasRect` (`{ "x", "y", "w", "h" }`) and `extrudePx` (`>= 1`) are mandatory for every sprite packed into a texture atlas (`atlasGroup != null`) so Flutter / Flame renders sub-rects without texture bleeding or unused dead-weight atlases (`FSR-Q04`).
 - `reducedMotionVariant` is mandatory for animated assets (`null` allowed only when `animated == false`).
 - `unlockPolicy` separates free starter items (`FREE_STARTER`), deterministic earned milestones (`EARNED_MILESTONE` linked to `ruleVersion` + `achievementId`), and deferred optional P2 cosmetics (`P2_OPTIONAL_COSMETIC` — never conferring HP, XP, or liquidity).
 
@@ -37,6 +38,8 @@
       "pivotPx": { "x": 256, "y": 448 },
       "gridFootprint": { "tilesX": 2, "tilesY": 2 },
       "atlasGroup": "p0_living_world_zones",
+      "atlasRect": { "x": 1, "y": 1, "w": 512, "h": 512 },
+      "extrudePx": 1,
       "animated": false,
       "reducedMotionVariant": "assets/world/zone_shield_01.png",
       "accessibilityLabelId": "Pos Perisai Darurat — Melambangkan ketahanan dana daruratmu saat ini",
