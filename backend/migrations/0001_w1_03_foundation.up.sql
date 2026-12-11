@@ -1,20 +1,91 @@
 -- W1-03 PostgreSQL 16 Foundation Migration (ADR-0004, ADR-0008, FND-10, FND-15)
 -- Isolated schema fsr_core + non-superuser fsr_app role + FORCE ROW LEVEL SECURITY + append-only guards.
+--
+-- TRUST BOUNDARY (W1-03 vs W3-01):
+--   app.owner_scope_id is a transaction-local (SET LOCAL / set_config(..., true)) GUC set by the
+--   trusted server-side storage_pg boundary. FORCE ROW LEVEL SECURITY proves defense-in-depth scope
+--   isolation under trusted scope selection (guarding against missing WHERE clauses, ORM bugs, and
+--   pooled connection bleed), NOT authenticated tenant identity or hostile-SQL/untrusted-DB-client
+--   isolation. Downstream W3-01 binds verified OIDC/session principals to server-derived owner_scope_id.
 
-CREATE SCHEMA fsr_core;
-
+-- Fail closed if fsr_app already exists with unsafe attributes, inherited/granted role memberships,
+-- or schema/object creation privileges. Never silently accept or alter pre-existing cluster roles.
 DO $$
+DECLARE
+    v_role RECORD;
+    v_member_roles TEXT;
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'fsr_app') THEN
+    SELECT
+        oid,
+        rolsuper,
+        rolinherit,
+        rolcreaterole,
+        rolcreatedb,
+        rolreplication,
+        rolbypassrls
+    INTO v_role
+    FROM pg_catalog.pg_roles
+    WHERE rolname = 'fsr_app';
+
+    IF NOT FOUND THEN
         CREATE ROLE fsr_app NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+    ELSE
+        IF v_role.rolsuper
+            OR v_role.rolbypassrls
+            OR v_role.rolcreatedb
+            OR v_role.rolcreaterole
+            OR v_role.rolreplication
+            OR v_role.rolinherit
+        THEN
+            RAISE EXCEPTION
+                'pre-existing role fsr_app fails least-privilege attributes (super=%, bypassrls=%, createdb=%, createrole=%, replication=%, inherit=%)',
+                v_role.rolsuper,
+                v_role.rolbypassrls,
+                v_role.rolcreatedb,
+                v_role.rolcreaterole,
+                v_role.rolreplication,
+                v_role.rolinherit
+                USING ERRCODE = '42501';
+        END IF;
+
+        WITH RECURSIVE role_graph AS (
+            SELECT m.roleid
+            FROM pg_catalog.pg_auth_members m
+            WHERE m.member = v_role.oid
+            UNION
+            SELECT m.roleid
+            FROM pg_catalog.pg_auth_members m
+            JOIN role_graph rg ON rg.roleid = m.member
+        )
+        SELECT pg_catalog.string_agg(r.rolname, ', ' ORDER BY r.rolname)
+        INTO v_member_roles
+        FROM role_graph rg
+        JOIN pg_catalog.pg_roles r ON r.oid = rg.roleid;
+
+        IF v_member_roles IS NOT NULL THEN
+            RAISE EXCEPTION
+                'pre-existing role fsr_app holds unsafe role memberships: %',
+                v_member_roles
+                USING ERRCODE = '42501';
+        END IF;
+
+        IF pg_catalog.has_database_privilege(v_role.oid, pg_catalog.current_database(), 'CREATE') THEN
+            RAISE EXCEPTION
+                'pre-existing role fsr_app must not hold CREATE privilege on database %',
+                pg_catalog.current_database()
+                USING ERRCODE = '42501';
+        END IF;
     END IF;
 END
 $$;
+
+CREATE SCHEMA fsr_core;
 
 REVOKE ALL ON SCHEMA fsr_core FROM PUBLIC;
 GRANT USAGE ON SCHEMA fsr_core TO fsr_app;
 
 -- Safe transaction-scoped owner_scope_id parser: empty, unset, or malformed values return NULL (fail closed).
+-- Must ONLY be driven by trusted server-side SET LOCAL app.owner_scope_id inside storage_pg transactions.
 CREATE OR REPLACE FUNCTION fsr_core.fn_current_owner_scope_id()
 RETURNS UUID
 LANGUAGE plpgsql
@@ -291,6 +362,13 @@ BEGIN
         RAISE EXCEPTION 'closed cycle % is immutable', OLD.id
             USING ERRCODE = 'P0001', DETAIL = 'CYCLE_CLOSED';
     END IF;
+    IF TG_OP = 'UPDATE' AND OLD.status = 'DRAFT' AND NEW.status = 'CLOSED' THEN
+        RAISE EXCEPTION 'draft cycle % cannot transition directly to CLOSED', OLD.id
+            USING ERRCODE = 'P0001', DETAIL = 'CYCLE_DRAFT_NOT_OPEN';
+    END IF;
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
     RETURN NEW;
 END;
 $$;
@@ -320,6 +398,12 @@ BEGIN
     IF cyc_status = 'CLOSED' THEN
         RAISE EXCEPTION 'closed cycle % cannot accept postings', target_cycle_id
             USING ERRCODE = 'P0001', DETAIL = 'CYCLE_CLOSED';
+    ELSIF cyc_status = 'DRAFT' THEN
+        RAISE EXCEPTION 'draft cycle % cannot accept financial postings', target_cycle_id
+            USING ERRCODE = 'P0001', DETAIL = 'CYCLE_DRAFT_NOT_OPEN';
+    ELSIF cyc_status IS NULL OR cyc_status NOT IN ('ACTIVE', 'OVERTIME') THEN
+        RAISE EXCEPTION 'cycle % is not open for postings (status=%)', target_cycle_id, cyc_status
+            USING ERRCODE = 'P0001', DETAIL = 'CYCLE_NOT_OPEN';
     END IF;
     RETURN NEW;
 END;

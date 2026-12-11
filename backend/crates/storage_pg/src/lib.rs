@@ -1,3 +1,17 @@
+//! PostgreSQL 16 storage foundation (`W1-03`, `ADR-0004`, `ADR-0008`).
+//!
+//! ## Trust Boundary (`W1-03` vs `W2-01` vs `W3-01`)
+//! - `set_scope_context` binds the transaction-local GUC `app.owner_scope_id` (`is_local = true`).
+//!   PostgreSQL `FORCE ROW LEVEL SECURITY` proves tenant isolation under trusted server-side scope
+//!   selection (preventing missing `WHERE` clauses, query bugs, and pooled connection leakage),
+//!   **not** authenticated tenant identity or hostile-SQL/untrusted-DB-client isolation.
+//! - Downstream **`W3-01`** MUST authenticate OIDC/session principals and derive `owner_scope_id`
+//!   strictly server-side without arbitrary SQL or client-trusted scope selection.
+//! - Downstream **`W2-01`** owns typed `F01–F40` command validation and deterministic derivation of
+//!   `ledger_lines`/`pocket_lines` from typed domain commands. In `W1-03`, [`CommitTransactionRequest`]
+//!   hashes ALL authoritative command inputs alongside `payload_canonical` internally so no caller
+//!   can reuse an `idempotency_key` with altered postings or cycle metadata.
+
 use chrono::{DateTime, NaiveDate, Utc};
 use domain_ledger::{
     checked_add_i64, parse_pg_numeric_sum_to_i64, validate_balanced_atomic_commit,
@@ -17,12 +31,18 @@ pub enum StorageError {
     Domain(#[from] DomainError),
     #[error("scope lock timed out")]
     LockTimeout,
+    #[error("lock_timeout_ms must be greater than zero")]
+    InvalidLockTimeout,
     #[error("idempotency payload mismatch")]
     IdempotencyPayloadMismatch,
     #[error("open cycle already exists for owner scope")]
     OpenCycleExists,
+    #[error("draft cycle cannot accept financial postings or close directly")]
+    CycleDraftNotOpen,
     #[error("cycle is closed and immutable")]
     CycleClosed,
+    #[error("stale cycle snapshot: expected ledger_version={expected}, actual={actual}")]
+    StaleCycleSnapshot { expected: i64, actual: i64 },
     #[error("cross-scope or RLS policy violation")]
     UnauthorizedOrCrossScope,
     #[error("append-only mutation denied")]
@@ -35,6 +55,9 @@ pub enum StorageError {
     Migration(#[from] sqlx::migrate::MigrateError),
 }
 
+/// Low-level W1-03 foundation transaction input (internal server boundary; never exposed as raw
+/// HTTP DTO). In `W2-01`+, typed command handlers derive `ledger_lines` and `pocket_lines`
+/// deterministically from validated `F01–F40` payloads.
 #[derive(Debug, Clone)]
 pub struct CommitTransactionRequest {
     pub owner_scope_id: Uuid,
@@ -44,6 +67,7 @@ pub struct CommitTransactionRequest {
     pub command_type: String,
     pub tx_type: String,
     pub damage_type: String,
+    /// Optional command metadata JSON; hashed together with all authoritative command fields below.
     pub payload_canonical: serde_json::Value,
     pub effective_at: DateTime<Utc>,
     pub recorded_at: DateTime<Utc>,
@@ -59,6 +83,13 @@ pub struct CommitTransactionAck {
     pub ledger_version: i64,
     pub feed_sequence: i64,
     pub idempotent_replay: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CloseCycleAck {
+    pub cycle_id: Uuid,
+    pub committed_ledger_version: i64,
+    pub feed_sequence: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -120,11 +151,77 @@ fn hash_canonical_json(value: &serde_json::Value) -> String {
     hex::encode(hasher.finalize())
 }
 
+/// Non-bypassable canonical hash binding ALL authoritative command fields (scope, cycle, command_id,
+/// command/tx/damage types, effective_at, ledger_lines, pocket_lines incl. explicit_consent, and
+/// caller metadata) so an identical idempotency_key with any altered posting or target rejects 409.
+/// Excludes retry-ephemeral `recorded_at` and `lock_timeout_ms` to preserve legitimate retries.
+fn hash_authoritative_command(req: &CommitTransactionRequest) -> String {
+    let ledger_json: Vec<serde_json::Value> = req
+        .ledger_lines
+        .iter()
+        .map(|line| {
+            serde_json::json!({
+                "owner_scope_id": line.owner_scope_id.to_string(),
+                "account_ref_type": line.account_ref_type.as_str(),
+                "account_ref_id": &line.account_ref_id,
+                "financial_account_id": line.financial_account_id.map(|id| id.to_string()),
+                "direction": line.direction.as_str(),
+                "amount_minor": line.amount_minor.to_string(),
+                "currency_code": &line.currency_code,
+            })
+        })
+        .collect();
+
+    let pocket_json: Vec<serde_json::Value> = req
+        .pocket_lines
+        .iter()
+        .map(|pline| match pline.target {
+            PocketTarget::VirtualPocket {
+                pocket_id,
+                explicit_consent,
+                ..
+            } => serde_json::json!({
+                "owner_scope_id": pline.owner_scope_id.to_string(),
+                "target_type": "VIRTUAL_POCKET",
+                "pocket_id": pocket_id.to_string(),
+                "explicit_consent": explicit_consent,
+                "delta_minor": pline.delta_minor.to_string(),
+            }),
+            PocketTarget::UnfundedDeficit => serde_json::json!({
+                "owner_scope_id": pline.owner_scope_id.to_string(),
+                "target_type": "UNFUNDED_DEFICIT",
+                "pocket_id": serde_json::Value::Null,
+                "explicit_consent": false,
+                "delta_minor": pline.delta_minor.to_string(),
+            }),
+        })
+        .collect();
+
+    let authoritative_payload = serde_json::json!({
+        "owner_scope_id": req.owner_scope_id.to_string(),
+        "cycle_id": req.cycle_id.to_string(),
+        "command_id": req.command_id.to_string(),
+        "command_type": &req.command_type,
+        "tx_type": &req.tx_type,
+        "damage_type": &req.damage_type,
+        "effective_at_ns": req.effective_at.timestamp_nanos_opt(),
+        "effective_at_rfc3339": req.effective_at.to_rfc3339(),
+        "ledger_lines": ledger_json,
+        "pocket_lines": pocket_json,
+        "payload_canonical": &req.payload_canonical,
+    });
+    hash_canonical_json(&authoritative_payload)
+}
+
 fn map_pg_error(err: sqlx::Error) -> StorageError {
     if let Some(db_err) = err.as_database_error() {
         let code_cow = db_err.code();
         let code = code_cow.as_deref().unwrap_or("");
         let msg = db_err.message();
+        let detail = db_err
+            .try_downcast_ref::<sqlx::postgres::PgDatabaseError>()
+            .and_then(|pg| pg.detail())
+            .unwrap_or("");
         match code {
             "55P03" => return StorageError::LockTimeout,
             "42501" => {
@@ -141,8 +238,11 @@ fn map_pg_error(err: sqlx::Error) -> StorageError {
                     return StorageError::IdempotencyPayloadMismatch;
                 }
             }
-            "P0001" if msg.contains("closed cycle") => {
+            "P0001" if detail == "CYCLE_CLOSED" || msg.contains("closed cycle") => {
                 return StorageError::CycleClosed;
+            }
+            "P0001" if detail == "CYCLE_DRAFT_NOT_OPEN" || msg.contains("draft cycle") => {
+                return StorageError::CycleDraftNotOpen;
             }
             _ => {}
         }
@@ -150,6 +250,9 @@ fn map_pg_error(err: sqlx::Error) -> StorageError {
     StorageError::Database(err)
 }
 
+/// Sets the transaction-local scope GUC (`is_local = true`).
+/// Trust boundary: must only be called server-side for an authenticated/authorized `owner_scope_id`
+/// (bound by `W3-01` principal verification); PostgreSQL automatically resets it at COMMIT/ROLLBACK.
 async fn set_scope_context(
     tx: &mut Transaction<'_, Postgres>,
     owner_scope_id: Uuid,
@@ -286,42 +389,138 @@ impl PgLedgerFoundationStore {
         Ok(())
     }
 
+    /// Constrained foundation cycle close (`F38`, `ADR-0008`; full cycle lifecycle remains `W2-06` gated):
+    /// Shares the deterministic `owner_scopes FOR UPDATE` lock + `lock_timeout` with
+    /// [`commit_atomic_transaction`], rejects `DRAFT`/`CLOSED` cycles, and rejects stale
+    /// `expected_ledger_version` so concurrent posts/closes can never produce a stale closed snapshot.
     pub async fn close_cycle(
         &self,
         owner_scope_id: Uuid,
         cycle_id: Uuid,
+        expected_ledger_version: i64,
         snapshot_json: serde_json::Value,
-    ) -> Result<(), StorageError> {
+        lock_timeout_ms: u64,
+    ) -> Result<CloseCycleAck, StorageError> {
+        if lock_timeout_ms == 0 {
+            return Err(StorageError::InvalidLockTimeout);
+        }
         let mut tx = self.pool.begin().await?;
+        sqlx::query("SELECT set_config('lock_timeout', $1, true)")
+            .bind(format!("{}ms", lock_timeout_ms))
+            .execute(&mut *tx)
+            .await
+            .map_err(map_pg_error)?;
         set_scope_context(&mut tx, owner_scope_id).await?;
-        let res = sqlx::query(
+
+        // Step 1: Acquire shared ADR-0008 scope lock first
+        let scope_row = sqlx::query(
+            "SELECT ledger_version, feed_sequence \
+             FROM fsr_core.owner_scopes \
+             WHERE id = $1 FOR UPDATE",
+        )
+        .bind(owner_scope_id)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(map_pg_error)?;
+        let Some(scope_row) = scope_row else {
+            return Err(StorageError::NotFound);
+        };
+        let ledger_version: i64 = scope_row.get("ledger_version");
+        let feed_sequence: i64 = scope_row.get("feed_sequence");
+
+        // Step 2: Lock target cycle row in same scope
+        let cycle_status: Option<String> = sqlx::query_scalar(
+            "SELECT status FROM fsr_core.financial_cycles \
+             WHERE owner_scope_id = $1 AND id = $2 FOR UPDATE",
+        )
+        .bind(owner_scope_id)
+        .bind(cycle_id)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(map_pg_error)?;
+
+        match cycle_status.as_deref() {
+            None => return Err(StorageError::UnauthorizedOrCrossScope),
+            Some("CLOSED") => return Err(StorageError::CycleClosed),
+            Some("DRAFT") => return Err(StorageError::CycleDraftNotOpen),
+            Some("ACTIVE") | Some("OVERTIME") => {}
+            Some(_) => return Err(StorageError::UnauthorizedOrCrossScope),
+        }
+
+        // Step 3: Reject stale snapshot close if scope advanced concurrently
+        if ledger_version != expected_ledger_version {
+            return Err(StorageError::StaleCycleSnapshot {
+                expected: expected_ledger_version,
+                actual: ledger_version,
+            });
+        }
+
+        let mut persisted_snapshot = match snapshot_json {
+            serde_json::Value::Object(map) => map,
+            other => {
+                let mut map = serde_json::Map::new();
+                map.insert("payload".to_string(), other);
+                map
+            }
+        };
+        if let Some(existing_ver) = persisted_snapshot.get("committed_ledger_version") {
+            if existing_ver.as_i64() != Some(ledger_version) {
+                return Err(StorageError::StaleCycleSnapshot {
+                    expected: existing_ver.as_i64().unwrap_or(-1),
+                    actual: ledger_version,
+                });
+            }
+        }
+        persisted_snapshot.insert(
+            "committed_ledger_version".to_string(),
+            serde_json::json!(ledger_version),
+        );
+
+        let new_feed_sequence = checked_add_i64(feed_sequence, 1)?;
+        sqlx::query(
             "UPDATE fsr_core.financial_cycles \
              SET status = 'CLOSED', closed_snapshot_json = $3 \
              WHERE owner_scope_id = $1 AND id = $2",
         )
         .bind(owner_scope_id)
         .bind(cycle_id)
-        .bind(snapshot_json)
+        .bind(serde_json::Value::Object(persisted_snapshot))
         .execute(&mut *tx)
         .await
         .map_err(map_pg_error)?;
-        if res.rows_affected() == 0 {
-            return Err(StorageError::NotFound);
-        }
+
+        sqlx::query(
+            "UPDATE fsr_core.owner_scopes \
+             SET feed_sequence = $2 \
+             WHERE id = $1",
+        )
+        .bind(owner_scope_id)
+        .bind(new_feed_sequence)
+        .execute(&mut *tx)
+        .await
+        .map_err(map_pg_error)?;
+
         tx.commit().await.map_err(map_pg_error)?;
-        Ok(())
+        Ok(CloseCycleAck {
+            cycle_id,
+            committed_ledger_version: ledger_version,
+            feed_sequence: new_feed_sequence,
+        })
     }
 
     /// Deterministic ADR-0008 lock order:
     /// 1) SET LOCAL lock_timeout & SET LOCAL app.owner_scope_id -> SELECT ... FROM owner_scopes FOR UPDATE
-    /// 2) Check permanent idempotency in command_requests (never before scope lock)
-    /// 3) Hydrate live DB account/pocket/cycle state & validate domain invariants
+    /// 2) Check permanent idempotency in command_requests against canonical authoritative inputs (never before scope lock)
+    /// 3) Verify cycle is open (`ACTIVE` or `OVERTIME`, rejecting `DRAFT` and `CLOSED`) & hydrate live DB state
     /// 4) Insert command_requests + transactions + ledger_postings + pocket_postings + update balances/versions
     /// 5) Verify PG NUMERIC SUM(DEBIT) == SUM(CREDIT) via checked i128 before atomic COMMIT
     pub async fn commit_atomic_transaction(
         &self,
         req: CommitTransactionRequest,
     ) -> Result<CommitTransactionAck, StorageError> {
+        if req.lock_timeout_ms == 0 {
+            return Err(StorageError::InvalidLockTimeout);
+        }
         let mut tx = self.pool.begin().await?;
 
         sqlx::query("SELECT set_config('lock_timeout', $1, true)")
@@ -355,7 +554,7 @@ impl PgLedgerFoundationStore {
         let unfunded_deficit_minor: i64 = scope_row.get("unfunded_deficit_minor");
 
         // Step 2: Check permanent idempotency key after acquiring scope lock
-        let payload_sha = hash_canonical_json(&req.payload_canonical);
+        let payload_sha = hash_authoritative_command(&req);
         let existing_cmd = sqlx::query(
             "SELECT payload_sha256, response_body_json \
              FROM fsr_core.command_requests \
@@ -380,7 +579,7 @@ impl PgLedgerFoundationStore {
             return Ok(ack);
         }
 
-        // Step 3: Validate cycle exists in this scope and is not CLOSED
+        // Step 3: Validate cycle exists in this scope and is open (`ACTIVE` or `OVERTIME`)
         let cycle_status: Option<String> = sqlx::query_scalar(
             "SELECT status FROM fsr_core.financial_cycles \
              WHERE owner_scope_id = $1 AND id = $2 FOR UPDATE",
@@ -393,8 +592,10 @@ impl PgLedgerFoundationStore {
 
         match cycle_status.as_deref() {
             None => return Err(StorageError::UnauthorizedOrCrossScope),
+            Some("ACTIVE") | Some("OVERTIME") => {}
+            Some("DRAFT") => return Err(StorageError::CycleDraftNotOpen),
             Some("CLOSED") => return Err(StorageError::CycleClosed),
-            Some(_) => {}
+            Some(_) => return Err(StorageError::UnauthorizedOrCrossScope),
         }
 
         // Hydrate live account classes for FINANCIAL_ACCOUNT postings (no trusting caller state)

@@ -1,3 +1,7 @@
+//! Minimal Axum entrypoint for W1-03 (`ADR-0008`).
+//! Only exposes `/healthz` (zero unauthenticated `/v1/*` data or arbitrary SQL endpoints).
+//! Authenticated principal -> server-derived `owner_scope_id` binding is gated on `W3-01`.
+
 use axum::{
     http::{header, HeaderValue, StatusCode},
     response::{IntoResponse, Response},
@@ -30,12 +34,18 @@ impl IntoResponse for AppError {
                 (StatusCode::CONFLICT, "IDEMPOTENCY_PAYLOAD_MISMATCH")
             }
             StorageError::OpenCycleExists => (StatusCode::CONFLICT, "OPEN_CYCLE_EXISTS"),
+            StorageError::CycleDraftNotOpen => (StatusCode::CONFLICT, "CYCLE_DRAFT_NOT_OPEN"),
             StorageError::CycleClosed => (StatusCode::CONFLICT, "CYCLE_CLOSED"),
+            StorageError::StaleCycleSnapshot { .. } => {
+                (StatusCode::CONFLICT, "STALE_CYCLE_SNAPSHOT")
+            }
             StorageError::UnauthorizedOrCrossScope | StorageError::AppendOnlyViolation => {
                 (StatusCode::FORBIDDEN, "FORBIDDEN")
             }
             StorageError::NotFound => (StatusCode::NOT_FOUND, "NOT_FOUND"),
-            StorageError::Domain(_) => (StatusCode::UNPROCESSABLE_ENTITY, "DOMAIN_INVARIANT_ERROR"),
+            StorageError::InvalidLockTimeout | StorageError::Domain(_) => {
+                (StatusCode::UNPROCESSABLE_ENTITY, "DOMAIN_INVARIANT_ERROR")
+            }
             StorageError::Database(_) | StorageError::Migration(_) => {
                 (StatusCode::INTERNAL_SERVER_ERROR, "INTERNAL_ERROR")
             }
@@ -91,7 +101,7 @@ mod tests {
     }
 
     #[test]
-    fn maps_protected_pocket_and_idempotency_errors() {
+    fn maps_protected_pocket_and_cycle_conflict_errors() {
         let resp = AppError(StorageError::Domain(
             DomainError::ProtectedPocketConsentRequired {
                 pocket_id: uuid::Uuid::nil(),
@@ -103,6 +113,19 @@ mod tests {
 
         let conflict = AppError(StorageError::IdempotencyPayloadMismatch).into_response();
         assert_eq!(conflict.status(), StatusCode::CONFLICT);
+
+        let draft_conflict = AppError(StorageError::CycleDraftNotOpen).into_response();
+        assert_eq!(draft_conflict.status(), StatusCode::CONFLICT);
+
+        let stale_conflict = AppError(StorageError::StaleCycleSnapshot {
+            expected: 1,
+            actual: 2,
+        })
+        .into_response();
+        assert_eq!(stale_conflict.status(), StatusCode::CONFLICT);
+
+        let bad_timeout = AppError(StorageError::InvalidLockTimeout).into_response();
+        assert_eq!(bad_timeout.status(), StatusCode::UNPROCESSABLE_ENTITY);
     }
 
     #[tokio::test]
