@@ -2868,7 +2868,7 @@
         "runtime_verified": false,
         "spec_status": "STATIC_SPEC_IN_REVIEW_W0_01",
         "spec_artifact_refs": [
-          "docs/wp0/w0_01_b06_vectors.v1.json#V-B06-01a..01i",
+          "docs/wp0/w0_01_b06_vectors.v1.json#V-B06-01a..01m",
           "docs/wp0/w0_01_b06_vectors.v1.json#V-B06-02a..02d"
         ],
         "actual_runtime_evidence_refs": []
@@ -5405,7 +5405,7 @@
         "runtime_verified": false,
         "spec_status": "STATIC_SPEC_IN_REVIEW_W0_01",
         "spec_artifact_refs": [
-          "docs/wp0/w0_01_b06_vectors.v1.json#V-B06-01a..01i"
+          "docs/wp0/w0_01_b06_vectors.v1.json#V-B06-01a..01m"
         ],
         "actual_runtime_evidence_refs": []
       },

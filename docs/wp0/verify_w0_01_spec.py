@@ -21,20 +21,34 @@ VECTORS_JSON = REPO_ROOT / "docs/wp0/w0_01_b06_vectors.v1.json"
 TRACE_JSON = REPO_ROOT / "docs/roadmap/milestone_traceability.v1.json"
 TRACE_MD = REPO_ROOT / "docs/wp0/TRACEABILITY-MATRIX.md"
 SIDECAR_JSON = REPO_ROOT / "docs/audit/scheduler-templates/fsr-automation-sidecar.json"
+README_MD = REPO_ROOT / "docs/wp0/README.md"
+ADR_AMEND_MD = REPO_ROOT / "docs/wp0/ADR-AMENDMENTS.md"
+DOMAIN_MD = REPO_ROOT / "docs/wp0/DOMAIN-AND-POSTING.md"
+LEDGER_SKILL_MD = REPO_ROOT / ".agents/skills/ledger-invariants/SKILL.md"
 
 FORBIDDEN_SIDECAR_GRANTS = {
     "command(gh api)",
     "command(gh issue comment)",
     "command(gh pr create)",
+    "command(gh pr view)",
     "command(git checkout)",
     "command(git add)",
     "command(git commit)",
     "command(git push)",
+    "command(git diff)",
+    "command(git log)",
+    "command(git fetch origin)",
     "command(python3)",
     "command(cargo test)",
     "command(flutter test)",
     "command(flutter analyze)",
 }
+
+ALLOWED_READONLY_SIDECAR_GRANTS = [
+    "command(gh issue view 7 -R Muh-Adib/financial-survival-rpg)",
+    "command(gh pr list -R Muh-Adib/financial-survival-rpg)",
+    "command(git status)",
+]
 
 APP_CODE_PREFIXES = ("src/", "tests/", "backend/", "mobile/", "spikes/", "apps/")
 
@@ -74,7 +88,9 @@ def verify_group_1(vec: dict) -> None:
     ev = vec["event"]
     _assert_balanced(vec["journal"]["dr"], vec["journal"]["cr"], vid)
     post = vec["post"]
-    if ev["type"] == "F16b":
+    if ev["type"] == "F16":
+        _verify_f16(pre, ev, vec["journal"], post, vid)
+    elif ev["type"] == "F16b":
         i_amt = ev["deposit_I"]
         sweep = min(i_amt, pre["C_od"])
         cash_delta = i_amt - sweep
@@ -95,6 +111,35 @@ def verify_group_1(vec: dict) -> None:
         _verify_f16c_actual(pre, ev, vec["journal"], post, vid)
     else:
         raise AssertionError(f"{vid}: unexpected event type {ev['type']}")
+
+
+def _verify_f16(pre: dict, ev: dict, journal: dict, post: dict, label: str) -> None:
+    _assert_balanced(journal["dr"], journal["cr"], label)
+    cash_out = ev["cash_out"]
+    od_amt = ev["overdraft_amount"]
+    assert cash_out >= 0 and od_amt > 0
+    assert pre["L"] >= cash_out, f"{label}: insufficient physical cash for F16"
+    src = ev["source_pocket"]
+    consented = ev.get("consented", False)
+    avail = 0 if (src in ("Vault", "Bills") and not consented) else pre[src]
+
+    cash_take = min(cash_out, avail)
+    cash_deficit = cash_out - cash_take
+    rem_avail = avail - cash_take
+    reserve_add = min(od_amt, rem_avail)
+
+    exp = dict(pre)
+    exp["A"] = pre["A"] - cash_out - od_amt
+    exp["L"] = pre["L"] - cash_out
+    exp[src] = pre[src] - cash_take - reserve_add
+    exp["R_od"] = pre["R_od"] + reserve_add
+    exp["D"] = pre["D"] - cash_deficit
+    exp["C_od"] = pre["C_od"] + od_amt
+
+    assert exp == post, f"{label}: mismatch exp={exp} got={post}"
+    assert post["Op"] >= 0 and post["Vault"] >= 0 and post["R_od"] >= 0 and post["C_od"] >= 0 and post["D"] <= 0
+    assert post["L"] >= 0
+    assert post["Op"] + post["Vault"] + post["R_od"] + post["U"] + post["D"] == post["L"]
 
 
 def _verify_f16c_actual(pre: dict, ev: dict, journal: dict, post: dict, label: str) -> None:
@@ -199,13 +244,20 @@ def verify_group_4(vec: dict) -> None:
 
     if vid == "V-B06-04f":
         for case in vec["cases"]:
+            cash = pre["A"]
             debt = pre["C_loan"] + pre["C_c"]
             start_debt = debt
+            assert cash >= 0 and debt >= 0
             for st in case["steps"]:
                 if st["op"] == "F14_BORROW":
+                    cash += st["amount"]
                     debt += st["amount"]
                 elif st["op"] == "F15_REPAY":
+                    assert cash >= st["amount"], f"{vid}/{case['case_id']}: negative cash on repay"
+                    assert debt >= st["amount"], f"{vid}/{case['case_id']}: over-repay debt"
+                    cash -= st["amount"]
                     debt -= st["amount"]
+                assert cash >= 0 and debt >= 0
             net_reduction = start_debt - debt
             cpost = case["post"]
             assert net_reduction == cpost["net_debt_reduction"] == 0
@@ -220,6 +272,8 @@ def verify_group_4(vec: dict) -> None:
     U = 0
     D = pre["D"]
     xp = pre["xp"]
+    assert L >= 0 and Op >= 0 and Vault >= 0 and U >= 0 and D <= 0
+    assert Op + Vault + U + D == L, f"{vid}: invalid pre L=P+D"
     triggers: dict[str, dict] = {}
     episodes: list[dict] = []
     active_ep = {"triggers": [], "peak_deficit": 0, "cycle": pre["cycle_id"]}
@@ -235,10 +289,11 @@ def verify_group_4(vec: dict) -> None:
         raw_sum = sum(max(0, t["deficit"] - t["refunded"]) for t in ep["triggers"])
         return min(ep["peak_deficit"], raw_sum)
 
-    for st in vec["steps"]:
+    for idx, st in enumerate(vec["steps"]):
         op = st["op"]
         if op == "F04":
             amt = st["amount"]
+            assert L >= amt, f"{vid} step {idx}: F04 cash {amt} exceeds physical liquidity L={L} (would require F17 NEEDS_RECONCILIATION)"
             cyc = st.get("cycle_id", current_cycle)
             take_op = min(Op, amt)
             Op -= take_op
@@ -312,6 +367,9 @@ def verify_group_4(vec: dict) -> None:
         else:
             raise AssertionError(f"{vid}: unknown step {op}")
 
+        assert L >= 0 and Op >= 0 and Vault >= 0 and U >= 0 and D <= 0, f"{vid} step {idx}: negative liquidity/pocket invariant broken"
+        assert Op + Vault + U + D == L, f"{vid} step {idx}: L=P+D broken ({Op}+{Vault}+{U}+{D} != {L})"
+
     if vid == "V-B06-04a":
         assert xp == post["xp"] == 100 and episode_granted == [0]
     elif vid == "V-B06-04b":
@@ -323,6 +381,14 @@ def verify_group_4(vec: dict) -> None:
         assert episode_granted == [post["episode_1_xp"], post["episode_2_xp"]] == [25, 0]
         assert xp == post["xp"] == 125
     elif vid == "V-B06-04d":
+        assert L == post["L"] == 270000
+        assert Op == post["Op"] == 70000
+        assert Vault == post["Vault"] == 200000
+        assert D == post["D"] == 0
+        t1, t2 = episodes[0]["triggers"]
+        assert max(0, t1["deficit"] - t1["refunded"]) == post["trigger_residual_1"] == 0
+        assert max(0, t2["deficit"] - t2["refunded"]) == post["trigger_residual_2"] == 30000
+        assert episode_net_unrefunded(episodes[0]) == post["net_unrefunded_trigger_deficit_minor"] == 30000
         assert xp == post["xp"] == 125 and episode_granted == [25]
     elif vid == "V-B06-04e":
         assert closed_snapshots["cyc_1"]["xp"] == post["cyc_1_closed_snapshot_xp"] == 105
@@ -380,8 +446,8 @@ def main() -> int:
     md_ids = re.findall(r"\*\*`(V-B06-\d{2}[a-z])`\*\*", VECTORS_MD.read_text())
     vdata = json.loads(VECTORS_JSON.read_text())
     json_ids = [v["id"] for v in vdata["vectors"]]
-    assert len(md_ids) == len(set(md_ids)) == 28, f"Expected 28 unique MD vectors, got {len(md_ids)}"
-    assert len(json_ids) == len(set(json_ids)) == 28, f"Expected 28 unique JSON vectors, got {len(json_ids)}"
+    assert len(md_ids) == len(set(md_ids)) == 32, f"Expected 32 unique MD vectors, got {len(md_ids)}"
+    assert len(json_ids) == len(set(json_ids)) == 32, f"Expected 32 unique JSON vectors, got {len(json_ids)}"
     assert md_ids == json_ids, f"MD vs JSON vector ID mismatch: {set(md_ids) ^ set(json_ids)}"
 
     verifiers = {
@@ -426,14 +492,26 @@ def main() -> int:
     matrix_ids = re.findall(r"^\| `(D\d+(?:\.\d+)?)` \|", TRACE_MD.read_text(), re.MULTILINE)
     assert len(matrix_ids) == 75 and set(matrix_ids) == set(dids)
 
-    # 3. Sidecar least-privilege check
+    # 3. Sidecar least-privilege check (exclude file-writing / exec / unpinned prefix grants)
     sdata = json.loads(SIDECAR_JSON.read_text())
     grants = sdata["agent_permissions"]["access_grants"]
     assert sdata["agent_permissions"]["workspace_uris"] == ["${repo_dir}"]
     bad_grants = [g for g in grants if g in FORBIDDEN_SIDECAR_GRANTS]
     assert not bad_grants, f"Unsafe sidecar grants found: {bad_grants}"
+    assert grants == ALLOWED_READONLY_SIDECAR_GRANTS, f"Expected exact safe read-only grants {ALLOWED_READONLY_SIDECAR_GRANTS}, got {grants}"
 
-    # 4. Zero app code modified check against PR #6 base SHA if available
+    # 4. WP0 Gate & Formula Consistency Checks
+    readme_txt = README_MD.read_text()
+    assert "B06_REVIEW_REQUIRED / WITHHOLD_APP_CODE" in readme_txt, "WP0 README must reflect B06 WITHHOLD gate"
+    assert "G0 IMPLEMENTATION GO" not in readme_txt and "WP0 OWNER SIGNED OFF" not in readme_txt
+    amend_txt = ADR_AMEND_MD.read_text()
+    assert "Accepted by Product Owner" not in amend_txt and "Sign-Off" not in amend_txt
+    domain_txt = DOMAIN_MD.read_text()
+    skill_txt = LEDGER_SKILL_MD.read_text()
+    assert "Unfunded_CC_Debt_c = max(C_c_total - R_c, 0)" in domain_txt
+    assert "Unfunded CC = sum max(C_c_total - R_c, 0)" in skill_txt
+
+    # 5. Zero app code modified check against PR #6 base SHA if available
     base_sha = "db3eaf29b169fe85bf25b1827f9508c4157efdad"
     res = subprocess.run(
         ["git", "rev-parse", "--verify", "--quiet", base_sha],
@@ -460,9 +538,9 @@ def main() -> int:
         assert not app_touched, f"Application code paths modified before B06: {app_touched}"
 
     print(
-        f"W0_01_SPEC_SELF_CHECK_PASS: 28/28 vectors (9+4+3+6+6) verified across 5 groups, "
+        f"W0_01_SPEC_SELF_CHECK_PASS: 32/32 vectors (13+4+3+6+6) verified across 5 groups, "
         f"75 unique decisions / {len(cap_ids)} split atomic capabilities (0/75 runtime_verified), "
-        f"{len(grants)} read-only sidecar grants, 0 app code files touched. "
+        f"{len(grants)} non-file-writing read-only sidecar grants, 0 app code files touched. "
         f"[Spec-only self-check; NOT independent runtime tests; W1-04 remains dependency.]"
     )
     return 0

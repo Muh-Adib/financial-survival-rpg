@@ -1,8 +1,8 @@
 # WP0 Master Specification — Closure Candidate
 - **Date:** 2026-12-10 | **Base PR #6 Candidate SHA:** `db3eaf29b169fe85bf25b1827f9508c4157efdad` | **Source Decision Checkpoint:** `0d361b545e20878cd4a7d10627aad67adfec02eb`
-- **Status:** `WP0 OWNER SIGNED OFF / G0 IMPLEMENTATION GO` — Product Owner (`Muh-Adib`, `2026-12-10`) approved all Recommended Defaults in [OWNER-DECISION-PACKET](OWNER-DECISION-PACKET.md) (`OD-01`–`OD-10`) and authorized full end-to-end engineering implementation (`W1`–`W10`).
+- **Status:** `B06_REVIEW_REQUIRED / WITHHOLD_APP_CODE` — Option A / Recommended defaults in [OWNER-DECISION-PACKET](OWNER-DECISION-PACKET.md) (`OD-01`–`OD-08`) are adopted as the WP0 baseline under Owner general GO ([`#7#issuecomment-7605515228`](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7605515228)) and Supervisor relay ([`#7#issuecomment-7607571582`](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7607571582)), subject to mandatory independent exact-SHA `B06` / `G0` clearance before any application implementation (`v0.0.1` code / `v0.0.2+` / `W1+`; see [REVIEW-AND-BLOCKERS](REVIEW-AND-BLOCKERS.md)).
 
-This package resolves `FND-01`–`FND-24` and locks `OD-01`–`OD-10` without editing historical baseline evidence ([Owner decisions](../discovery/PRODUCT-DISCOVERY.md), [PRD v1](../prd_technical_blueprint_v1.md), [Glossary](../GLOSSARY.md), `ADR-0001..0007`).
+This package resolves `FND-01`–`FND-24` and adopts Option A / Recommended defaults for `OD-01`–`OD-08` as WP0 baseline (subject to `B06` clearance) without editing historical baseline evidence ([Owner decisions](../discovery/PRODUCT-DISCOVERY.md), [PRD v1](../prd_technical_blueprint_v1.md), [Glossary](../GLOSSARY.md), `ADR-0001..0007`).
 
 | File | Responsibility |
 |---|---|

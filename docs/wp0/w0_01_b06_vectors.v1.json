@@ -9,11 +9,13 @@
     "4881212181",
     "4881212193",
     "4881212202",
-    "7608051335"
+    "7608051335",
+    "4884501260",
+    "4884501290"
   ],
-  "total_vectors": 28,
+  "total_vectors": 32,
   "group_counts": {
-    "group_1_overdraft_sweep": 9,
+    "group_1_overdraft_sweep": 13,
     "group_2_card_waterfall": 4,
     "group_3_cycle_uniqueness": 3,
     "group_4_recovery_xp": 6,
@@ -124,6 +126,42 @@
           "post": {"B": 80000, "A": 0, "L": 80000, "Op": 10000, "Vault": 70000, "R_od": 0, "U": 0, "D": 0, "C_od": 0}
         }
       ]
+    },
+    {
+      "id": "V-B06-01j",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16_INITIAL_OVERDRAFT_FULL_RESERVE",
+      "pre": {"B": 500000, "A": 100000, "L": 600000, "Op": 200000, "Vault": 400000, "R_od": 0, "U": 0, "D": 0, "C_od": 0},
+      "event": {"type": "F16", "cash_out": 100000, "overdraft_amount": 50000, "source_pocket": "Op", "consented": false},
+      "journal": {"dr": {"Expense": 150000}, "cr": {"A": 100000, "C_od": 50000}},
+      "post": {"B": 500000, "A": -50000, "L": 500000, "Op": 50000, "Vault": 400000, "R_od": 50000, "U": 0, "D": 0, "C_od": 50000}
+    },
+    {
+      "id": "V-B06-01k",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16_INITIAL_OVERDRAFT_PARTIAL_RESERVE_CAP",
+      "pre": {"B": 500000, "A": 100000, "L": 600000, "Op": 120000, "Vault": 480000, "R_od": 0, "U": 0, "D": 0, "C_od": 0},
+      "event": {"type": "F16", "cash_out": 100000, "overdraft_amount": 50000, "source_pocket": "Op", "consented": false},
+      "journal": {"dr": {"Expense": 150000}, "cr": {"A": 100000, "C_od": 50000}},
+      "post": {"B": 500000, "A": -50000, "L": 500000, "Op": 0, "Vault": 480000, "R_od": 20000, "U": 0, "D": 0, "C_od": 50000}
+    },
+    {
+      "id": "V-B06-01l",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16_INITIAL_OVERDRAFT_ZERO_RESERVE_EXACT_CASH",
+      "pre": {"B": 500000, "A": 100000, "L": 600000, "Op": 100000, "Vault": 500000, "R_od": 0, "U": 0, "D": 0, "C_od": 0},
+      "event": {"type": "F16", "cash_out": 100000, "overdraft_amount": 50000, "source_pocket": "Op", "consented": false},
+      "journal": {"dr": {"Expense": 150000}, "cr": {"A": 100000, "C_od": 50000}},
+      "post": {"B": 500000, "A": -50000, "L": 500000, "Op": 0, "Vault": 500000, "R_od": 0, "U": 0, "D": 0, "C_od": 50000}
+    },
+    {
+      "id": "V-B06-01m",
+      "group": "group_1_overdraft_sweep",
+      "rule": "F16_INITIAL_OVERDRAFT_CASH_SHORTFALL_TO_DEFICIT_ONLY",
+      "pre": {"B": 500000, "A": 100000, "L": 600000, "Op": 70000, "Vault": 530000, "R_od": 0, "U": 0, "D": 0, "C_od": 0},
+      "event": {"type": "F16", "cash_out": 100000, "overdraft_amount": 50000, "source_pocket": "Op", "consented": false},
+      "journal": {"dr": {"Expense": 150000}, "cr": {"A": 100000, "C_od": 50000}},
+      "post": {"B": 500000, "A": -50000, "L": 500000, "Op": 0, "Vault": 530000, "R_od": 0, "U": 0, "D": -30000, "C_od": 50000}
     },
     {
       "id": "V-B06-02a",
@@ -245,7 +283,7 @@
       "id": "V-B06-04d",
       "group": "group_4_recovery_xp",
       "rule": "MULTI_TRIGGER_PER_TRIGGER_RESIDUAL_AND_PARTIAL_REFUND",
-      "pre": {"L": 200000, "Op": 100000, "Vault": 100000, "D": 0, "xp": 100, "cycle_id": "cyc_1"},
+      "pre": {"L": 300000, "Op": 100000, "Vault": 200000, "D": 0, "xp": 100, "cycle_id": "cyc_1"},
       "steps": [
         {"op": "F04", "tx_id": "tx_1", "amount": 200000, "created_deficit": 100000},
         {"op": "F04", "tx_id": "tx_2", "amount": 50000, "created_deficit": 50000},
@@ -254,6 +292,9 @@
         {"op": "F07", "tx_id": "tx_5", "source": "Op", "amount": 150000}
       ],
       "post": {
+        "L": 270000,
+        "Op": 70000,
+        "Vault": 200000,
         "trigger_residual_1": 0,
         "trigger_residual_2": 30000,
         "net_unrefunded_trigger_deficit_minor": 30000,

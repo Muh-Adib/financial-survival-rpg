@@ -1,7 +1,7 @@
 # ADR and PRD Amendment Register — Consolidated Review Draft
 
 - **Source historical baseline preserved unmodified:** `docs/prd_technical_blueprint_v1.md`, `docs/GLOSSARY.md`, `docs/adr/adr_0001..0007` (inspected at `0d361b545e20878cd4a7d10627aad67adfec02eb` and verified unchanged at `db3eaf29b169fe85bf25b1827f9508c4157efdad`).
-- **Status:** Accepted by Product Owner (`2026-12-10`) alongside `OD-01`–`OD-10` Recommended Defaults. Historical `docs/adr/adr_0001..0007` files remain unmodified baseline evidence; superseding clauses live in `ADR-0008`–`0013`.
+- **Status:** Adopted WP0 Baseline (Owner general GO [`#7#issuecomment-7605515228`](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7605515228) & Supervisor relay [`#7#issuecomment-7607571582`](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7607571582); Subject to `B06` Exact-SHA Clearance). Historical `docs/adr/adr_0001..0007` files remain unmodified baseline evidence; superseding clauses live in `ADR-0008`–`0013`.
 
 ## 1. Existing ADRs & Explicit Clause Amendments
 
@@ -15,9 +15,9 @@
 | `ADR-0006` | Proposed Expo adapters | Retain permission boundaries, OTP/failed-payment exclusion, and physical device proof requirements. Replace Expo module targets with Flutter adapters + scoped Kotlin/Swift bridges (P0 manual Quick Log / Smart Repeat / basic import; P1 conditional OCR / Android `NotificationListenerService` / iOS Share & Shortcuts behind `W7-01`). | `D07.1, D18, D27.1, D28` (`FND-17`) |
 | `ADR-0007` | Proposed local SQLCipher authority | **Amended & Extended by `ADR-0009` & `ADR-0010`:** Replace local ledger authority with server-authoritative Rust/PostgreSQL (`D21 A`) and mandatory account (`D19 B`). Retain native encrypted SQLCipher cache/outbox, CSPRNG per-DB key in platform keystore (`ThisDeviceOnly` / backup-excluded), fail-closed startup, zero plaintext fallback, and explicit key-loss re-bootstrap UX (`FND-14`). Explicitly clarify server-readable ledger is privacy-minimized, NOT E2EE (`D22 C`). | `D19, D21, D22, D23, D28, D56` (`FND-14,17`) |
 
-## 2. Formalized & Accepted ADRs (`ADR-0008`–`ADR-0013`)
+## 2. Adopted Baseline ADRs (`ADR-0008`–`ADR-0013`)
 
-Each specification ADR under `docs/adr/` is now **Accepted (`2026-12-10` Owner `OD-01`–`OD-10` Sign-Off)**:
+Each specification ADR under `docs/adr/` is an **Adopted WP0 Baseline (Owner general GO `#7#issuecomment-7605515228` & Supervisor relay `#7#issuecomment-7607571582`; Subject to `B06` Exact-SHA Clearance)**:
 - [ADR-0008: Rust/Axum/PostgreSQL Modular Monolith & Scope Authority](../adr/adr_0008_rust_postgresql_modular_monolith.md) (`D24, D24.1, D24.2, D25, D55`) — locks non-superuser role, `FORCE ROW LEVEL SECURITY`, `REVOKE UPDATE/DELETE`, deterministic `owner_scopes FOR UPDATE` lock order, and `i128` checked math.
 - [ADR-0009: Semantic Command Sync & Encrypted Offline Replica](../adr/adr_0009_semantic_command_sync_and_offline_replica.md) (`D19.1, D21, D25, D53, D56`) — separates `baseScopeVersion` actual commands vs `409 STALE_PREVIEW` planned commands, separates `ledgerVersion` vs `feedSequence`, requires FIFO `dependsOnCommandId`, and prohibits pruning financial idempotency records.
 - [ADR-0010: Identity, Privacy-Minimized Server, Security & UU PDP Compliance](../adr/adr_0010_identity_privacy_security_and_recovery.md) (`D19, D22, D23, D28`) — locks OIDC + verified non-social auth, Apple Guideline 4.8 condition, refresh-token reuse revocation, `ThisDeviceOnly` local key storage, key-loss UX, and UU PDP erasure/30d backup purge window.
