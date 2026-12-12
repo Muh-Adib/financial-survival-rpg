@@ -719,5 +719,91 @@ void main() {
             .setMockMethodCallHandler(storageChannel, null);
       }
     });
+
+    test('ReplicaPathCoordinator rejects mismatched-key concurrent handles and invalidates all live stores on wipe', () async {
+      final tempDir = Directory.systemTemp.createTempSync(
+        'fsr_w1_02_store_registry_',
+      );
+      try {
+        final dbPath = p.join(tempDir.path, 'shared_store.db');
+        final driver = _FakeSqlCipherDriver();
+        final store1 = EncryptedReplicaStore(dbPath: dbPath, driver: driver);
+        final store2 = EncryptedReplicaStore(
+          dbPath: p.join(tempDir.path, '.', 'shared_store.db'),
+          driver: driver,
+        );
+        final storeWrongKey = EncryptedReplicaStore(
+          dbPath: dbPath,
+          driver: driver,
+        );
+
+        await store1.open(encryptionKeyHex: validKey);
+        await store2.open(encryptionKeyHex: validKey);
+        expect(store1.isOpen, isTrue);
+        expect(store2.isOpen, isTrue);
+
+        // Live handle on same canonical path with different key must fail closed.
+        await expectLater(
+          storeWrongKey.open(encryptionKeyHex: otherValidKey),
+          throwsA(isA<WrongKeyOrCorruptDatabaseException>()),
+        );
+        expect(storeWrongKey.isOpen, isFalse);
+
+        // Pre-wipe handle invalidation closes both live handles and blocks subsequent calls.
+        ReplicaPathCoordinator.beginWipeRequest(
+          ReplicaPathCoordinator.canonicalizeDbPath(dbPath),
+        );
+        await ReplicaPathCoordinator.invalidateAndCloseAllLiveStores(
+          ReplicaPathCoordinator.canonicalizeDbPath(dbPath),
+        );
+        ReplicaPathCoordinator.finishWipeRequest(
+          ReplicaPathCoordinator.canonicalizeDbPath(dbPath),
+          ReplicaPathCoordinator.currentWipeGeneration(
+            ReplicaPathCoordinator.canonicalizeDbPath(dbPath),
+          ),
+        );
+
+        expect(store1.isOpen, isFalse);
+        expect(store2.isOpen, isFalse);
+        expect(driver.openedHandles.every((h) => h.closed), isTrue);
+
+        for (final stale in <EncryptedReplicaStore>[store1, store2]) {
+          await expectLater(
+            stale.listPendingOutbox(ownerScopeId: 'scope-a'),
+            throwsA(isA<ReplicaHandleInvalidatedException>()),
+          );
+          await expectLater(
+            stale.enqueueOfflineDraft(
+              OfflineDraftCommand(
+                commandId: 'cmd-stale',
+                ownerScopeId: 'scope-a',
+                commandType: 'RECORD_EXPENSE',
+                canonicalPayloadJson: '{"amount":"100"}',
+                amountMinorStr: '100',
+              ),
+            ),
+            throwsA(isA<ReplicaHandleInvalidatedException>()),
+          );
+          await expectLater(
+            stale.recordSnapshotBootstrap(
+              ownerScopeId: 'scope-a',
+              ledgerVersion: 1,
+              feedSequence: 1,
+            ),
+            throwsA(isA<ReplicaHandleInvalidatedException>()),
+          );
+          await expectLater(
+            stale.readReplicaMeta(ownerScopeId: 'scope-a'),
+            throwsA(isA<ReplicaHandleInvalidatedException>()),
+          );
+          await expectLater(
+            stale.open(encryptionKeyHex: validKey),
+            throwsA(isA<ReplicaHandleInvalidatedException>()),
+          );
+        }
+      } finally {
+        tempDir.deleteSync(recursive: true);
+      }
+    });
   });
 }

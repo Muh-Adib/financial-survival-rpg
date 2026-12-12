@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:fsr_mobile/security/keystore_key_manager.dart';
+import 'package:path/path.dart' as p;
 import 'package:sqflite_sqlcipher/sqflite.dart' as sqlcipher;
 
 abstract interface class SqlCipherDatabaseHandle {
@@ -186,6 +187,14 @@ class WrongKeyOrCorruptDatabaseException implements Exception {
   String toString() => 'WrongKeyOrCorruptDatabaseException: $message';
 }
 
+class ReplicaHandleInvalidatedException
+    extends WrongKeyOrCorruptDatabaseException {
+  ReplicaHandleInvalidatedException(super.message);
+
+  @override
+  String toString() => 'ReplicaHandleInvalidatedException: $message';
+}
+
 class InvalidAmountFormatException implements Exception {
   InvalidAmountFormatException(this.message);
   final String message;
@@ -304,16 +313,133 @@ class _StoreAsyncMutex {
   }
 }
 
+class _PathStoreState {
+  int wipeGeneration = 0;
+  int activeOps = 0;
+  bool wipeRequested = false;
+  final Set<EncryptedReplicaStore> liveStores = <EncryptedReplicaStore>{};
+  final List<Completer<void>> _idleWaiters = <Completer<void>>[];
+
+  void notifyIfIdle() {
+    if (activeOps != 0 || _idleWaiters.isEmpty) {
+      return;
+    }
+    final waiters = List<Completer<void>>.from(_idleWaiters);
+    _idleWaiters.clear();
+    for (final waiter in waiters) {
+      if (!waiter.isCompleted) {
+        waiter.complete();
+      }
+    }
+  }
+
+  Future<void> waitForIdle() {
+    if (activeOps == 0) {
+      return Future<void>.value();
+    }
+    final completer = Completer<void>();
+    _idleWaiters.add(completer);
+    return completer.future;
+  }
+}
+
+/// Coordinates per-canonical-path live [EncryptedReplicaStore] handles,
+/// active query/transaction barriers, and pre-wipe handle invalidation.
+class ReplicaPathCoordinator {
+  static final Map<String, _PathStoreState> _pathStates =
+      <String, _PathStoreState>{};
+
+  static String canonicalizeDbPath(String rawPath) {
+    if (rawPath == ':memory:') {
+      return rawPath;
+    }
+    final absNormalized = p.normalize(p.absolute(rawPath));
+    try {
+      final file = File(absNormalized);
+      if (file.existsSync()) {
+        return p.normalize(file.resolveSymbolicLinksSync());
+      }
+      final parent = Directory(p.dirname(absNormalized));
+      if (parent.existsSync()) {
+        return p.normalize(
+          p.join(parent.resolveSymbolicLinksSync(), p.basename(absNormalized)),
+        );
+      }
+    } on FileSystemException {
+      // Fall back to normalized absolute path if symlink lookup fails.
+    }
+    return absNormalized;
+  }
+
+  static _PathStoreState _stateFor(String canonicalDbPath) {
+    return _pathStates.putIfAbsent(canonicalDbPath, _PathStoreState.new);
+  }
+
+  static int currentWipeGeneration(String canonicalDbPath) {
+    return _pathStates[canonicalDbPath]?.wipeGeneration ?? 0;
+  }
+
+  static bool hasLiveStoresOrOps(String canonicalDbPath) {
+    final state = _pathStates[canonicalDbPath];
+    if (state == null) {
+      return false;
+    }
+    return state.liveStores.isNotEmpty ||
+        state.activeOps > 0 ||
+        state.wipeRequested;
+  }
+
+  static int beginWipeRequest(String canonicalDbPath) {
+    final state = _stateFor(canonicalDbPath);
+    state.wipeGeneration += 1;
+    state.wipeRequested = true;
+    for (final store in state.liveStores) {
+      store._markClosingForWipe();
+    }
+    return state.wipeGeneration;
+  }
+
+  static Future<void> waitForActiveOpsToDrain(String canonicalDbPath) {
+    final state = _pathStates[canonicalDbPath];
+    if (state == null) {
+      return Future<void>.value();
+    }
+    return state.waitForIdle();
+  }
+
+  static Future<void> invalidateAndCloseAllLiveStores(
+    String canonicalDbPath,
+  ) async {
+    final state = _pathStates[canonicalDbPath];
+    if (state == null) {
+      return;
+    }
+    final stores = state.liveStores.toList(growable: false);
+    for (final store in stores) {
+      await store.invalidateAndCloseForWipe();
+    }
+  }
+
+  static void finishWipeRequest(String canonicalDbPath, int wipeGen) {
+    final state = _pathStates[canonicalDbPath];
+    if (state != null && state.wipeGeneration == wipeGen) {
+      state.wipeRequested = false;
+    }
+  }
+}
+
 /// Non-authoritative encrypted local SQLCipher replica + FIFO pending draft outbox
 /// (`D21 A` / `ADR-0009` / `ADR-0010` / `W1-02`).
 /// Never commits authoritative financial ledger balances locally.
 class EncryptedReplicaStore {
   EncryptedReplicaStore({required this.dbPath, SqlCipherDriver? driver})
-    : _driver = driver ?? const SqfliteSqlCipherDriver();
+    : _driver = driver ?? const SqfliteSqlCipherDriver(),
+      _canonicalDbPath = ReplicaPathCoordinator.canonicalizeDbPath(dbPath);
 
   static final RegExp _canonicalIntPattern = RegExp(r'^(0|-?[1-9][0-9]*)$');
 
   final String dbPath;
+  final String _canonicalDbPath;
   final SqlCipherDriver _driver;
   final _StoreAsyncMutex _lifecycleLock = _StoreAsyncMutex();
 
@@ -321,8 +447,12 @@ class EncryptedReplicaStore {
   String? _cipherVersion;
   String? _activeKeyHex;
   int _lifecycleEpoch = 0;
+  int _boundWipeGeneration = 0;
+  bool _closingForWipe = false;
+  bool _permanentlyInvalidated = false;
 
-  bool get isOpen => _db != null;
+  bool get isOpen =>
+      _db != null && !_closingForWipe && !_permanentlyInvalidated;
   String? get cipherVersion => _cipherVersion;
 
   static BigInt parseCanonicalMinorUnits(String raw) {
@@ -353,7 +483,41 @@ class EncryptedReplicaStore {
     return sha256.convert(utf8.encode(jsonEncode(canonicalTuple))).toString();
   }
 
-  Future<void> open({required String encryptionKeyHex}) async {
+  void _markClosingForWipe() {
+    _closingForWipe = true;
+    _permanentlyInvalidated = true;
+  }
+
+  Future<void> open({required String encryptionKeyHex}) {
+    return _openInternal(
+      encryptionKeyHex: encryptionKeyHex,
+      expectedWipeGeneration: null,
+      allowDuringActiveWipe: false,
+    );
+  }
+
+  Future<void> openForServiceLifecycle({
+    required String encryptionKeyHex,
+    required int expectedWipeGeneration,
+    required bool allowDuringActiveWipe,
+  }) {
+    return _openInternal(
+      encryptionKeyHex: encryptionKeyHex,
+      expectedWipeGeneration: expectedWipeGeneration,
+      allowDuringActiveWipe: allowDuringActiveWipe,
+    );
+  }
+
+  Future<void> _openInternal({
+    required String encryptionKeyHex,
+    required int? expectedWipeGeneration,
+    required bool allowDuringActiveWipe,
+  }) async {
+    if (_permanentlyInvalidated || _closingForWipe) {
+      throw ReplicaHandleInvalidatedException(
+        'Encrypted replica handle was invalidated by a wipe/rebootstrap.',
+      );
+    }
     if (!KeystoreKeyManager.isValidDbKeyHex(encryptionKeyHex)) {
       throw InvalidKeyMaterialException(
         'Refusing to open SQLCipher without a valid 256-bit key.',
@@ -362,6 +526,11 @@ class EncryptedReplicaStore {
 
     final myEpoch = _lifecycleEpoch;
     await _lifecycleLock.synchronized(() async {
+      if (_permanentlyInvalidated || _closingForWipe) {
+        throw ReplicaHandleInvalidatedException(
+          'Encrypted replica handle was invalidated by a wipe/rebootstrap.',
+        );
+      }
       if (_lifecycleEpoch != myEpoch) {
         return;
       }
@@ -375,10 +544,37 @@ class EncryptedReplicaStore {
         return;
       }
 
+      final pathState = _canonicalDbPath == ':memory:'
+          ? null
+          : ReplicaPathCoordinator._stateFor(_canonicalDbPath);
+      var openWipeGen = expectedWipeGeneration ?? 0;
+      if (pathState != null) {
+        if (!allowDuringActiveWipe && pathState.wipeRequested) {
+          throw ReplicaHandleInvalidatedException(
+            'Encrypted replica wipe in progress; refusing stale store open.',
+          );
+        }
+        if (expectedWipeGeneration != null &&
+            pathState.wipeGeneration != expectedWipeGeneration) {
+          throw ReplicaHandleInvalidatedException(
+            'Encrypted replica lifecycle was superseded by a newer wipe.',
+          );
+        }
+        for (final other in pathState.liveStores) {
+          if (other._activeKeyHex != null &&
+              other._activeKeyHex != encryptionKeyHex) {
+            throw WrongKeyOrCorruptDatabaseException(
+              'Another live encrypted replica store is open on this path with a different key.',
+            );
+          }
+        }
+        openWipeGen = expectedWipeGeneration ?? pathState.wipeGeneration;
+      }
+
       SqlCipherDatabaseHandle? handle;
       try {
         handle = await _driver.openEncryptedDatabase(
-          path: dbPath,
+          path: _canonicalDbPath,
           password: encryptionKeyHex,
           version: 1,
           onCreate: _createSchema,
@@ -395,6 +591,15 @@ class EncryptedReplicaStore {
         // Verify schema decryption immediately on open (fails closed on wrong key).
         await handle.rawQuery('SELECT count(*) AS cnt FROM sqlite_master;');
 
+        if (_permanentlyInvalidated ||
+            _closingForWipe ||
+            (pathState != null && pathState.wipeGeneration != openWipeGen)) {
+          await handle.close();
+          throw ReplicaHandleInvalidatedException(
+            'Encrypted replica open was superseded by a wipe/rebootstrap.',
+          );
+        }
+
         if (_lifecycleEpoch != myEpoch) {
           await handle.close();
           return;
@@ -403,9 +608,12 @@ class EncryptedReplicaStore {
         _db = handle;
         _cipherVersion = cipherVer;
         _activeKeyHex = encryptionKeyHex;
+        _boundWipeGeneration = openWipeGen;
+        pathState?.liveStores.add(this);
       } catch (err) {
         await handle?.close();
         if (_lifecycleEpoch == myEpoch) {
+          pathState?.liveStores.remove(this);
           _db = null;
           _cipherVersion = null;
           _activeKeyHex = null;
@@ -453,10 +661,60 @@ class EncryptedReplicaStore {
     ''');
   }
 
+  Future<T> _runScopedOperation<T>(
+    Future<T> Function(
+      SqlCipherDatabaseHandle db,
+      void Function() assertStillValid,
+    )
+    action,
+  ) async {
+    if (_permanentlyInvalidated || _closingForWipe) {
+      throw ReplicaHandleInvalidatedException(
+        'Encrypted replica handle was invalidated by a wipe/rebootstrap.',
+      );
+    }
+    final db = _requireOpenDb();
+    final pathState = _canonicalDbPath == ':memory:'
+        ? null
+        : ReplicaPathCoordinator._stateFor(_canonicalDbPath);
+    final opWipeGen = _boundWipeGeneration;
+    if (pathState != null &&
+        (pathState.wipeRequested || pathState.wipeGeneration != opWipeGen)) {
+      throw ReplicaHandleInvalidatedException(
+        'Encrypted replica handle was superseded by a wipe/rebootstrap.',
+      );
+    }
+
+    void assertStillValid() {
+      if (_permanentlyInvalidated || _closingForWipe || _db != db) {
+        throw ReplicaHandleInvalidatedException(
+          'Encrypted replica handle was invalidated during operation.',
+        );
+      }
+      if (pathState != null &&
+          (pathState.wipeRequested || pathState.wipeGeneration != opWipeGen)) {
+        throw ReplicaHandleInvalidatedException(
+          'Encrypted replica handle was superseded by wipe during operation.',
+        );
+      }
+    }
+
+    if (pathState != null) {
+      pathState.activeOps += 1;
+    }
+    try {
+      return await action(db, assertStillValid);
+    } finally {
+      if (pathState != null) {
+        pathState.activeOps -= 1;
+        pathState.notifyIfIdle();
+      }
+    }
+  }
+
   Future<OutboxEnqueueReceipt> enqueueOfflineDraft(
     OfflineDraftCommand cmd,
   ) async {
-    final db = _requireOpenDb();
     if (cmd.ownerScopeId.trim().isEmpty) {
       throw OutboxDependencyException('ownerScopeId must not be empty');
     }
@@ -474,88 +732,102 @@ class EncryptedReplicaStore {
     parseCanonicalMinorUnits(cmd.amountMinorStr);
     final payloadDigest = computePayloadSha256(cmd);
 
-    return db.transaction((txn) async {
-      final existing = await txn.rawQuery(
-        'SELECT command_id, depends_on_command_id, explicit_depends_on_command_id, '
-        'canonical_payload_sha256 '
-        'FROM pending_outbox WHERE command_id = ? AND owner_scope_id = ?',
-        <Object?>[cmd.commandId, cmd.ownerScopeId],
-      );
-      if (existing.isNotEmpty) {
-        final existingRow = existing.first;
-        final existingHash = existingRow['canonical_payload_sha256'] as String?;
-        final existingExplicitDep =
-            existingRow['explicit_depends_on_command_id'] as String?;
-        if (existingHash == payloadDigest &&
-            existingExplicitDep == cmd.dependsOnCommandId) {
-          return OutboxEnqueueReceipt(
-            commandId: cmd.commandId,
-            dependsOnCommandId: existingRow['depends_on_command_id'] as String?,
-            canonicalPayloadSha256: payloadDigest,
-            idempotentReplay: true,
+    return _runScopedOperation((db, assertStillValid) async {
+      final receipt = await db.transaction((txn) async {
+        assertStillValid();
+        final existing = await txn.rawQuery(
+          'SELECT command_id, depends_on_command_id, explicit_depends_on_command_id, '
+          'canonical_payload_sha256 '
+          'FROM pending_outbox WHERE command_id = ? AND owner_scope_id = ?',
+          <Object?>[cmd.commandId, cmd.ownerScopeId],
+        );
+        assertStillValid();
+        if (existing.isNotEmpty) {
+          final existingRow = existing.first;
+          final existingHash =
+              existingRow['canonical_payload_sha256'] as String?;
+          final existingExplicitDep =
+              existingRow['explicit_depends_on_command_id'] as String?;
+          if (existingHash == payloadDigest &&
+              existingExplicitDep == cmd.dependsOnCommandId) {
+            return OutboxEnqueueReceipt(
+              commandId: cmd.commandId,
+              dependsOnCommandId:
+                  existingRow['depends_on_command_id'] as String?,
+              canonicalPayloadSha256: payloadDigest,
+              idempotentReplay: true,
+            );
+          }
+          throw OutboxConflictException(
+            'Duplicate commandId "${cmd.commandId}" with mismatched payload or dependency intent.',
           );
         }
-        throw OutboxConflictException(
-          'Duplicate commandId "${cmd.commandId}" with mismatched payload or dependency intent.',
-        );
-      }
 
-      String? resolvedDependsOn = cmd.dependsOnCommandId;
-      if (resolvedDependsOn != null) {
-        if (resolvedDependsOn == cmd.commandId) {
-          throw OutboxDependencyException(
-            'dependsOnCommandId cannot reference itself.',
+        String? resolvedDependsOn = cmd.dependsOnCommandId;
+        if (resolvedDependsOn != null) {
+          if (resolvedDependsOn == cmd.commandId) {
+            throw OutboxDependencyException(
+              'dependsOnCommandId cannot reference itself.',
+            );
+          }
+          final parentRows = await txn.rawQuery(
+            'SELECT command_id FROM pending_outbox WHERE command_id = ? AND owner_scope_id = ?',
+            <Object?>[resolvedDependsOn, cmd.ownerScopeId],
           );
-        }
-        final parentRows = await txn.rawQuery(
-          'SELECT command_id FROM pending_outbox WHERE command_id = ? AND owner_scope_id = ?',
-          <Object?>[resolvedDependsOn, cmd.ownerScopeId],
-        );
-        if (parentRows.isEmpty) {
-          throw OutboxDependencyException(
-            'Referenced parent command "$resolvedDependsOn" was not found in scope.',
+          assertStillValid();
+          if (parentRows.isEmpty) {
+            throw OutboxDependencyException(
+              'Referenced parent command "$resolvedDependsOn" was not found in scope.',
+            );
+          }
+        } else {
+          final tailRows = await txn.rawQuery(
+            'SELECT command_id FROM pending_outbox WHERE owner_scope_id = ? '
+            'ORDER BY seq_no DESC LIMIT 1',
+            <Object?>[cmd.ownerScopeId],
           );
+          assertStillValid();
+          if (tailRows.isNotEmpty) {
+            resolvedDependsOn = tailRows.first['command_id'] as String?;
+          }
         }
-      } else {
-        final tailRows = await txn.rawQuery(
-          'SELECT command_id FROM pending_outbox WHERE owner_scope_id = ? '
-          'ORDER BY seq_no DESC LIMIT 1',
-          <Object?>[cmd.ownerScopeId],
+
+        await txn.rawInsert(
+          'INSERT INTO pending_outbox ('
+          'command_id, owner_scope_id, depends_on_command_id, explicit_depends_on_command_id, '
+          'command_type, canonical_payload_json, canonical_payload_sha256, base_scope_version, '
+          'expected_ledger_version, preview_hash, amount_minor_str, status, created_at_utc'
+          ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          <Object?>[
+            cmd.commandId,
+            cmd.ownerScopeId,
+            resolvedDependsOn,
+            cmd.dependsOnCommandId,
+            cmd.commandType,
+            cmd.canonicalPayloadJson,
+            payloadDigest,
+            cmd.baseScopeVersion,
+            cmd.expectedLedgerVersion,
+            cmd.previewHash,
+            cmd.amountMinorStr,
+            'QUEUED',
+            cmd.createdAtUtc.toIso8601String(),
+          ],
         );
-        if (tailRows.isNotEmpty) {
-          resolvedDependsOn = tailRows.first['command_id'] as String?;
-        }
-      }
 
-      await txn.rawInsert(
-        'INSERT INTO pending_outbox ('
-        'command_id, owner_scope_id, depends_on_command_id, explicit_depends_on_command_id, '
-        'command_type, canonical_payload_json, canonical_payload_sha256, base_scope_version, '
-        'expected_ledger_version, preview_hash, amount_minor_str, status, created_at_utc'
-        ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        <Object?>[
-          cmd.commandId,
-          cmd.ownerScopeId,
-          resolvedDependsOn,
-          cmd.dependsOnCommandId,
-          cmd.commandType,
-          cmd.canonicalPayloadJson,
-          payloadDigest,
-          cmd.baseScopeVersion,
-          cmd.expectedLedgerVersion,
-          cmd.previewHash,
-          cmd.amountMinorStr,
-          'QUEUED',
-          cmd.createdAtUtc.toIso8601String(),
-        ],
-      );
+        // Must check BEFORE transaction commit so an invalidated/superseded
+        // write rolls back rather than committing against a wiped database.
+        assertStillValid();
 
-      return OutboxEnqueueReceipt(
-        commandId: cmd.commandId,
-        dependsOnCommandId: resolvedDependsOn,
-        canonicalPayloadSha256: payloadDigest,
-        idempotentReplay: false,
-      );
+        return OutboxEnqueueReceipt(
+          commandId: cmd.commandId,
+          dependsOnCommandId: resolvedDependsOn,
+          canonicalPayloadSha256: payloadDigest,
+          idempotentReplay: false,
+        );
+      });
+      assertStillValid();
+      return receipt;
     });
   }
 
@@ -565,29 +837,31 @@ class EncryptedReplicaStore {
     if (ownerScopeId.trim().isEmpty) {
       throw OutboxDependencyException('ownerScopeId must not be empty');
     }
-    final db = _requireOpenDb();
-    final rows = await db.rawQuery(
-      'SELECT seq_no, command_id, owner_scope_id, depends_on_command_id, '
-      'command_type, canonical_payload_json, canonical_payload_sha256, '
-      'amount_minor_str, status '
-      'FROM pending_outbox WHERE owner_scope_id = ? ORDER BY seq_no ASC',
-      <Object?>[ownerScopeId],
-    );
-    return rows
-        .map(
-          (r) => QueuedOutboxEntry(
-            seqNo: r['seq_no'] as int,
-            commandId: r['command_id'] as String,
-            ownerScopeId: r['owner_scope_id'] as String,
-            dependsOnCommandId: r['depends_on_command_id'] as String?,
-            commandType: r['command_type'] as String,
-            canonicalPayloadJson: r['canonical_payload_json'] as String,
-            canonicalPayloadSha256: r['canonical_payload_sha256'] as String,
-            amountMinorStr: r['amount_minor_str'] as String,
-            status: r['status'] as String,
-          ),
-        )
-        .toList(growable: false);
+    return _runScopedOperation((db, assertStillValid) async {
+      final rows = await db.rawQuery(
+        'SELECT seq_no, command_id, owner_scope_id, depends_on_command_id, '
+        'command_type, canonical_payload_json, canonical_payload_sha256, '
+        'amount_minor_str, status '
+        'FROM pending_outbox WHERE owner_scope_id = ? ORDER BY seq_no ASC',
+        <Object?>[ownerScopeId],
+      );
+      assertStillValid();
+      return rows
+          .map(
+            (r) => QueuedOutboxEntry(
+              seqNo: r['seq_no'] as int,
+              commandId: r['command_id'] as String,
+              ownerScopeId: r['owner_scope_id'] as String,
+              dependsOnCommandId: r['depends_on_command_id'] as String?,
+              commandType: r['command_type'] as String,
+              canonicalPayloadJson: r['canonical_payload_json'] as String,
+              canonicalPayloadSha256: r['canonical_payload_sha256'] as String,
+              amountMinorStr: r['amount_minor_str'] as String,
+              status: r['status'] as String,
+            ),
+          )
+          .toList(growable: false);
+    });
   }
 
   /// Updates replica sequence watermark on cursor bootstrap while explicitly
@@ -601,18 +875,22 @@ class EncryptedReplicaStore {
     if (ownerScopeId.trim().isEmpty) {
       throw OutboxDependencyException('ownerScopeId must not be empty');
     }
-    final db = _requireOpenDb();
     final ts = (updatedAtUtc ?? DateTime.now().toUtc()).toIso8601String();
-    await db.transaction((txn) async {
-      await txn.rawInsert(
-        'INSERT INTO replica_meta (owner_scope_id, ledger_version, feed_sequence, updated_at_utc) '
-        'VALUES (?, ?, ?, ?) '
-        'ON CONFLICT(owner_scope_id) DO UPDATE SET '
-        'ledger_version = excluded.ledger_version, '
-        'feed_sequence = excluded.feed_sequence, '
-        'updated_at_utc = excluded.updated_at_utc',
-        <Object?>[ownerScopeId, ledgerVersion, feedSequence, ts],
-      );
+    await _runScopedOperation((db, assertStillValid) async {
+      await db.transaction((txn) async {
+        assertStillValid();
+        await txn.rawInsert(
+          'INSERT INTO replica_meta (owner_scope_id, ledger_version, feed_sequence, updated_at_utc) '
+          'VALUES (?, ?, ?, ?) '
+          'ON CONFLICT(owner_scope_id) DO UPDATE SET '
+          'ledger_version = excluded.ledger_version, '
+          'feed_sequence = excluded.feed_sequence, '
+          'updated_at_utc = excluded.updated_at_utc',
+          <Object?>[ownerScopeId, ledgerVersion, feedSequence, ts],
+        );
+        assertStillValid();
+      });
+      assertStillValid();
     });
   }
 
@@ -622,22 +900,24 @@ class EncryptedReplicaStore {
     if (ownerScopeId.trim().isEmpty) {
       throw OutboxDependencyException('ownerScopeId must not be empty');
     }
-    final db = _requireOpenDb();
-    final rows = await db.rawQuery(
-      'SELECT owner_scope_id, ledger_version, feed_sequence, updated_at_utc '
-      'FROM replica_meta WHERE owner_scope_id = ?',
-      <Object?>[ownerScopeId],
-    );
-    if (rows.isEmpty) {
-      return null;
-    }
-    final r = rows.first;
-    return ReplicaMetaState(
-      ownerScopeId: r['owner_scope_id'] as String,
-      ledgerVersion: r['ledger_version'] as int,
-      feedSequence: r['feed_sequence'] as int,
-      updatedAtUtc: r['updated_at_utc'] as String,
-    );
+    return _runScopedOperation((db, assertStillValid) async {
+      final rows = await db.rawQuery(
+        'SELECT owner_scope_id, ledger_version, feed_sequence, updated_at_utc '
+        'FROM replica_meta WHERE owner_scope_id = ?',
+        <Object?>[ownerScopeId],
+      );
+      assertStillValid();
+      if (rows.isEmpty) {
+        return null;
+      }
+      final r = rows.first;
+      return ReplicaMetaState(
+        ownerScopeId: r['owner_scope_id'] as String,
+        ledgerVersion: r['ledger_version'] as int,
+        feedSequence: r['feed_sequence'] as int,
+        updatedAtUtc: r['updated_at_utc'] as String,
+      );
+    });
   }
 
   SqlCipherDatabaseHandle _requireOpenDb() {
@@ -650,9 +930,30 @@ class EncryptedReplicaStore {
     return db;
   }
 
+  Future<void> invalidateAndCloseForWipe() async {
+    _closingForWipe = true;
+    _permanentlyInvalidated = true;
+    _lifecycleEpoch += 1;
+    await _lifecycleLock.synchronized(() async {
+      final pathState = _canonicalDbPath == ':memory:'
+          ? null
+          : ReplicaPathCoordinator._pathStates[_canonicalDbPath];
+      pathState?.liveStores.remove(this);
+      final db = _db;
+      _db = null;
+      _cipherVersion = null;
+      _activeKeyHex = null;
+      await db?.close();
+    });
+  }
+
   Future<void> close() async {
     _lifecycleEpoch += 1;
     await _lifecycleLock.synchronized(() async {
+      final pathState = _canonicalDbPath == ':memory:'
+          ? null
+          : ReplicaPathCoordinator._pathStates[_canonicalDbPath];
+      pathState?.liveStores.remove(this);
       final db = _db;
       _db = null;
       _cipherVersion = null;

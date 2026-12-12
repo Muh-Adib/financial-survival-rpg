@@ -268,6 +268,123 @@ void main() {
           expect(KeystoreKeyManager.isValidDbKeyHex(convergedKey), isTrue);
           await concurrentService.dispose();
           await cleanupArtifacts(concurrentPath, concurrentKey);
+
+          // 7. Two live services on real SQLCipher + FlutterSecureStorage: binding conflicts
+          //    reject before mutation, and consented wipe invalidates/closes all live handles.
+          final liveDbPath = await resolveDbPath('fsr_w1_02_live_ownership.db');
+          final otherLiveDbPath = await resolveDbPath(
+            'fsr_w1_02_live_ownership_other.db',
+          );
+          const liveKey = 'fsr_w1_02_live_ownership_key_v1';
+          const altLiveKey = 'fsr_w1_02_live_ownership_alt_key_v1';
+          await cleanupArtifacts(liveDbPath, liveKey);
+          await cleanupArtifacts(otherLiveDbPath, altLiveKey);
+
+          final liveService1 = LocalEncryptedFoundationService(
+            dbPath: liveDbPath,
+            keyStorageKey: liveKey,
+          );
+          final liveService2 = LocalEncryptedFoundationService(
+            dbPath: liveDbPath,
+            keyStorageKey: liveKey,
+          );
+          try {
+            final liveBoot1 = await liveService1.initialize();
+            final liveBoot2 = await liveService2.initialize();
+            expect(liveBoot1.encryptedReplicaReady, isTrue);
+            expect(liveBoot2.encryptedReplicaReady, isTrue);
+
+            await liveService1.store!.enqueueOfflineDraft(
+              OfflineDraftCommand(
+                commandId: 'cmd-live-e2e-01',
+                ownerScopeId: 'scope-live-e2e',
+                commandType: 'RECORD_EXPENSE',
+                canonicalPayloadJson: '{"amount":"15000"}',
+                amountMinorStr: '15000',
+                baseScopeVersion: 1,
+              ),
+            );
+            expect(
+              (await liveService2.store!.listPendingOutbox(
+                ownerScopeId: 'scope-live-e2e',
+              )).map((e) => e.commandId),
+              equals(<String>['cmd-live-e2e-01']),
+            );
+
+            // Reject same slot on a different DB path and same DB path on a different slot.
+            final diffPathSvc = LocalEncryptedFoundationService(
+              dbPath: otherLiveDbPath,
+              keyStorageKey: liveKey,
+            );
+            final diffSlotSvc = LocalEncryptedFoundationService(
+              dbPath: liveDbPath,
+              keyStorageKey: altLiveKey,
+            );
+            await expectLater(
+              diffPathSvc.initialize(),
+              throwsA(isA<StorageBindingConflictException>()),
+            );
+            await expectLater(
+              diffSlotSvc.confirmWipeAndRebootstrap(
+                explicitUserConfirmed: true,
+              ),
+              throwsA(isA<StorageBindingConflictException>()),
+            );
+            expect(File(otherLiveDbPath).existsSync(), isFalse);
+
+            // Unconfirmed wipe preserves liveService2 handle and draft data.
+            await expectLater(
+              liveService1.confirmWipeAndRebootstrap(
+                explicitUserConfirmed: false,
+              ),
+              throwsA(isA<ExplicitConsentRequiredException>()),
+            );
+            expect(liveService2.store!.isOpen, isTrue);
+
+            // Consented wipe closes/invalidates liveService2's handle and rotates key.
+            final keyBeforeLiveWipe = await realSecureStorage.read(
+              key: liveKey,
+            );
+            final staleStore2 = liveService2.store!;
+            final wipeLiveOutcome = await liveService1
+                .confirmWipeAndRebootstrap(explicitUserConfirmed: true);
+            expect(wipeLiveOutcome.encryptedReplicaReady, isTrue);
+            expect(liveService2.store, isNull);
+            expect(staleStore2.isOpen, isFalse);
+            expect(
+              await realSecureStorage.read(key: liveKey),
+              isNot(equals(keyBeforeLiveWipe)),
+            );
+            await expectLater(
+              staleStore2.listPendingOutbox(ownerScopeId: 'scope-live-e2e'),
+              throwsA(isA<ReplicaHandleInvalidatedException>()),
+            );
+            await expectLater(
+              staleStore2.enqueueOfflineDraft(
+                OfflineDraftCommand(
+                  commandId: 'cmd-stale-e2e',
+                  ownerScopeId: 'scope-live-e2e',
+                  commandType: 'RECORD_EXPENSE',
+                  canonicalPayloadJson: '{"amount":"500"}',
+                  amountMinorStr: '500',
+                ),
+              ),
+              throwsA(isA<ReplicaHandleInvalidatedException>()),
+            );
+            expect(
+              await liveService1.store!.listPendingOutbox(
+                ownerScopeId: 'scope-live-e2e',
+              ),
+              isEmpty,
+            );
+            await diffPathSvc.dispose();
+            await diffSlotSvc.dispose();
+          } finally {
+            await liveService1.dispose();
+            await liveService2.dispose();
+            await cleanupArtifacts(liveDbPath, liveKey);
+            await cleanupArtifacts(otherLiveDbPath, altLiveKey);
+          }
         } finally {
           await cleanupArtifacts(dbPath, e2eKeyStorageKey);
           await cleanupArtifacts(corruptPath, 'unused_corrupt_key');

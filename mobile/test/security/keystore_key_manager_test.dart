@@ -291,5 +291,87 @@ void main() {
       expect(freshKey, isNot(equals('c' * 64)));
       expect(port.writeCalls, equals(1));
     });
+
+    test('rejects conflicting slot/identity bindings before any keystore read, write, or delete', () async {
+      final firstReadEntered = Completer<void>();
+      final releaseFirstRead = Completer<void>();
+      final port = _InMemorySecureStoragePort()
+        ..onReadHook = (callIndex) async {
+          if (callIndex == 1) {
+            firstReadEntered.complete();
+            await releaseFirstRead.future;
+          }
+        };
+      var dbAExists = false;
+      var dbBExists = false;
+      var dbBDeleted = false;
+
+      final managerA = KeystoreKeyManager(
+        storage: port,
+        databaseFileExists: () async => dbAExists,
+        deleteDatabaseFiles: () async {
+          dbAExists = false;
+        },
+        keyStorageKey: 'slot_shared',
+        lockIdentity: 'db:/tmp/a.db',
+      );
+      final managerBDiffPath = KeystoreKeyManager(
+        storage: port,
+        databaseFileExists: () async => dbBExists,
+        deleteDatabaseFiles: () async {
+          dbBDeleted = true;
+          dbBExists = false;
+        },
+        keyStorageKey: 'slot_shared',
+        lockIdentity: 'db:/tmp/b.db',
+      );
+      final managerADiffSlot = KeystoreKeyManager(
+        storage: port,
+        databaseFileExists: () async => dbAExists,
+        deleteDatabaseFiles: () async {
+          dbAExists = false;
+        },
+        keyStorageKey: 'slot_other',
+        lockIdentity: 'db:/tmp/a.db',
+      );
+
+      final futureA = managerA.obtainOrProvisionDbKey();
+      await firstReadEntered.future;
+
+      await expectLater(
+        managerBDiffPath.obtainOrProvisionDbKey(),
+        throwsA(isA<StorageBindingConflictException>()),
+      );
+      await expectLater(
+        managerBDiffPath.confirmWipeAndRebootstrap(explicitUserConfirmed: true),
+        throwsA(isA<StorageBindingConflictException>()),
+      );
+      await expectLater(
+        managerADiffSlot.obtainOrProvisionDbKey(),
+        throwsA(isA<StorageBindingConflictException>()),
+      );
+      expect(port.readCalls, equals(1));
+      expect(port.writeCalls, equals(0));
+      expect(port.deleteCalls, equals(0));
+      expect(dbBDeleted, isFalse);
+
+      releaseFirstRead.complete();
+      final keyA = await futureA;
+      dbAExists = true;
+      expect(KeystoreKeyManager.isValidDbKeyHex(keyA), isTrue);
+
+      // Conflicts remain rejected once slot_shared and db:/tmp/a.db are established.
+      await expectLater(
+        managerBDiffPath.confirmWipeAndRebootstrap(explicitUserConfirmed: true),
+        throwsA(isA<StorageBindingConflictException>()),
+      );
+      await expectLater(
+        managerADiffSlot.confirmWipeAndRebootstrap(explicitUserConfirmed: true),
+        throwsA(isA<StorageBindingConflictException>()),
+      );
+      expect(port.values['slot_shared'], equals(keyA));
+      expect(port.values.containsKey('slot_other'), isFalse);
+      expect(dbAExists, isTrue);
+    });
   });
 }

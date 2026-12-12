@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fsr_mobile/security/encrypted_replica_store.dart';
 import 'package:fsr_mobile/security/keystore_key_manager.dart';
 import 'package:path/path.dart' as p;
@@ -36,9 +37,26 @@ class _ServiceAsyncMutex {
   }
 }
 
-class _RefCountedServiceMutex {
+class _DbLifecycleState {
+  _DbLifecycleState(this.canonicalDbPath);
+
+  final String canonicalDbPath;
   final _ServiceAsyncMutex mutex = _ServiceAsyncMutex();
-  int activeWaiters = 0;
+  final Set<LocalEncryptedFoundationService> registeredServices =
+      <LocalEncryptedFoundationService>{};
+  int activeLockWaiters = 0;
+
+  bool isLive() =>
+      registeredServices.isNotEmpty ||
+      ReplicaPathCoordinator.hasLiveStoresOrOps(canonicalDbPath);
+
+  bool isLiveForNamespace(Object namespaceToken) =>
+      registeredServices.any(
+        (s) =>
+            KeystoreKeyManager.storageNamespaceToken(s._storagePort) ==
+            namespaceToken,
+      ) ||
+      ReplicaPathCoordinator.hasLiveStoresOrOps(canonicalDbPath);
 }
 
 /// Integrates [KeystoreKeyManager] (`ThisDeviceOnly`, `resetOnError: false`)
@@ -49,13 +67,31 @@ class LocalEncryptedFoundationService {
     SecureKeyValuePort? storagePort,
     this.sqlCipherDriver,
     this.keyStorageKey = KeystoreKeyManager.dbKeyStorageKey,
-  }) : _canonicalDbPath = p.normalize(p.absolute(dbPath)) {
+  }) : _canonicalDbPath = ReplicaPathCoordinator.canonicalizeDbPath(dbPath),
+       _storagePort =
+           storagePort ??
+           const FlutterSecureStoragePort(
+             FlutterSecureStorage(
+               aOptions: KeystoreKeyManager.androidOptions,
+               iOptions: KeystoreKeyManager.iosOptions,
+             ),
+           ) {
+    if (keyStorageKey.trim().isEmpty) {
+      throw InvalidKeyMaterialException(
+        'keyStorageKey must not be empty or whitespace.',
+      );
+    }
     _keyManager = KeystoreKeyManager(
-      storage: storagePort,
-      databaseFileExists: () async => File(dbPath).exists(),
+      storage: _storagePort,
+      databaseFileExists: () async =>
+          _anyDbArtifactExistsSync(_canonicalDbPath),
       deleteDatabaseFiles: _deleteDatabaseArtifacts,
       keyStorageKey: keyStorageKey,
       lockIdentity: 'db:$_canonicalDbPath',
+      isBindingLiveCheck: () =>
+          _dbLifecycleStates[_canonicalDbPath]?.isLive() ?? false,
+      isNamespaceLiveCheck: (ns) =>
+          _dbLifecycleStates[_canonicalDbPath]?.isLiveForNamespace(ns) ?? false,
     );
   }
 
@@ -66,40 +102,71 @@ class LocalEncryptedFoundationService {
     return LocalEncryptedFoundationService(dbPath: p.join(dir.path, fileName));
   }
 
-  static final Map<String, _RefCountedServiceMutex> _dbLifecycleLocks =
-      <String, _RefCountedServiceMutex>{};
+  static final Map<String, _DbLifecycleState> _dbLifecycleStates =
+      <String, _DbLifecycleState>{};
 
   final String dbPath;
   final String _canonicalDbPath;
+  final SecureKeyValuePort _storagePort;
   final String keyStorageKey;
   final SqlCipherDriver? sqlCipherDriver;
   late final KeystoreKeyManager _keyManager;
   EncryptedReplicaStore? _store;
   int _lifecycleEpoch = 0;
+  int _boundWipeGeneration = 0;
   bool _disposed = false;
 
   EncryptedReplicaStore? get store => _store;
 
-  Future<T> _withDbLifecycleLock<T>(Future<T> Function() action) async {
-    final lockKey = '$_canonicalDbPath::$keyStorageKey';
-    final entry = _dbLifecycleLocks.putIfAbsent(
-      lockKey,
-      _RefCountedServiceMutex.new,
+  static bool _anyDbArtifactExistsSync(String canonicalPath) {
+    for (final suffix in const <String>['', '-journal', '-wal', '-shm']) {
+      if (File('$canonicalPath$suffix').existsSync()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  _DbLifecycleState _stateForDb() {
+    return _dbLifecycleStates.putIfAbsent(
+      _canonicalDbPath,
+      () => _DbLifecycleState(_canonicalDbPath),
     );
-    entry.activeWaiters += 1;
+  }
+
+  void _validateAndRegisterBinding({required bool forMutation}) {
+    final dbState = _stateForDb();
+    KeystoreKeyManager.claimCanonicalServiceBinding(
+      storage: _storagePort,
+      keyStorageKey: keyStorageKey,
+      lockIdentity: 'db:$_canonicalDbPath',
+      isBindingLiveCheck: dbState.isLive,
+      isNamespaceLiveCheck: dbState.isLiveForNamespace,
+      syncDbArtifactsExistCheck: () =>
+          _anyDbArtifactExistsSync(_canonicalDbPath),
+      forMutation: forMutation,
+    );
+    dbState.registeredServices.add(this);
+  }
+
+  Future<T> _withDbLifecycleLock<T>(Future<T> Function() action) async {
+    final state = _stateForDb();
+    state.activeLockWaiters += 1;
     try {
-      return await entry.mutex.synchronized(action);
+      return await state.mutex.synchronized(action);
     } finally {
-      entry.activeWaiters -= 1;
-      if (entry.activeWaiters == 0) {
-        _dbLifecycleLocks.remove(lockKey);
+      state.activeLockWaiters -= 1;
+      if (state.activeLockWaiters == 0 &&
+          !state.isLive() &&
+          !_anyDbArtifactExistsSync(_canonicalDbPath)) {
+        _dbLifecycleStates.remove(_canonicalDbPath);
       }
     }
   }
 
   Future<void> _deleteDatabaseArtifacts() async {
     for (final suffix in const <String>['', '-journal', '-wal', '-shm']) {
-      final f = File('$dbPath$suffix');
+      final f = File('$_canonicalDbPath$suffix');
       if (await f.exists()) {
         await f.delete();
       }
@@ -115,10 +182,20 @@ class LocalEncryptedFoundationService {
         errorSummary: 'Service instance has already been disposed.',
       );
     }
+
+    // Validate canonical slot/DB binding synchronously BEFORE any mutation or wait.
+    _validateAndRegisterBinding(forMutation: false);
+
     final myEpoch = _lifecycleEpoch;
+    final capturedWipeGen = ReplicaPathCoordinator.currentWipeGeneration(
+      _canonicalDbPath,
+    );
 
     return _withDbLifecycleLock(() async {
-      if (_disposed || _lifecycleEpoch != myEpoch) {
+      if (_disposed ||
+          _lifecycleEpoch != myEpoch ||
+          ReplicaPathCoordinator.currentWipeGeneration(_canonicalDbPath) !=
+              capturedWipeGen) {
         return const LocalBootstrapOutcome(
           encryptedReplicaReady: false,
           keyLossDetected: false,
@@ -141,7 +218,10 @@ class LocalEncryptedFoundationService {
       EncryptedReplicaStore? candidateStore;
       try {
         final dbKey = await _keyManager.obtainOrProvisionDbKey();
-        if (_disposed || _lifecycleEpoch != myEpoch) {
+        if (_disposed ||
+            _lifecycleEpoch != myEpoch ||
+            ReplicaPathCoordinator.currentWipeGeneration(_canonicalDbPath) !=
+                capturedWipeGen) {
           return const LocalBootstrapOutcome(
             encryptedReplicaReady: false,
             keyLossDetected: false,
@@ -152,13 +232,20 @@ class LocalEncryptedFoundationService {
         }
 
         candidateStore = EncryptedReplicaStore(
-          dbPath: dbPath,
+          dbPath: _canonicalDbPath,
           driver: sqlCipherDriver,
         );
-        await candidateStore.open(encryptionKeyHex: dbKey);
+        await candidateStore.openForServiceLifecycle(
+          encryptionKeyHex: dbKey,
+          expectedWipeGeneration: capturedWipeGen,
+          allowDuringActiveWipe: false,
+        );
 
-        if (_disposed || _lifecycleEpoch != myEpoch) {
-          await candidateStore.close();
+        if (_disposed ||
+            _lifecycleEpoch != myEpoch ||
+            ReplicaPathCoordinator.currentWipeGeneration(_canonicalDbPath) !=
+                capturedWipeGen) {
+          await candidateStore.invalidateAndCloseForWipe();
           return const LocalBootstrapOutcome(
             encryptedReplicaReady: false,
             keyLossDetected: false,
@@ -169,11 +256,20 @@ class LocalEncryptedFoundationService {
         }
 
         _store = candidateStore;
+        _boundWipeGeneration = capturedWipeGen;
         return LocalBootstrapOutcome(
           encryptedReplicaReady: true,
           keyLossDetected: false,
           cipherVersion: candidateStore.cipherVersion ?? 'unknown',
           errorSummary: null,
+        );
+      } on ReplicaHandleInvalidatedException catch (err) {
+        await candidateStore?.invalidateAndCloseForWipe();
+        return LocalBootstrapOutcome(
+          encryptedReplicaReady: false,
+          keyLossDetected: false,
+          cipherVersion: 'lifecycle_superseded',
+          errorSummary: err.message,
         );
       } on KeyCorruptOrLostException catch (err) {
         await candidateStore?.close();
@@ -228,84 +324,144 @@ class LocalEncryptedFoundationService {
       );
     }
 
+    // Validate canonical slot/DB binding BEFORE invalidating handles, deleting files,
+    // or rotating keystore keys.
+    _validateAndRegisterBinding(forMutation: true);
+
     _lifecycleEpoch += 1;
     final myEpoch = _lifecycleEpoch;
+    final myWipeGen = ReplicaPathCoordinator.beginWipeRequest(_canonicalDbPath);
+
+    final dbState = _stateForDb();
+    for (final svc in dbState.registeredServices) {
+      svc._store = null;
+    }
 
     return _withDbLifecycleLock(() async {
-      if (_disposed || _lifecycleEpoch != myEpoch) {
-        return const LocalBootstrapOutcome(
-          encryptedReplicaReady: false,
-          keyLossDetected: false,
-          cipherVersion: 'lifecycle_superseded',
-          errorSummary: 'Wipe & re-bootstrap superseded by newer lifecycle op.',
-        );
-      }
-
-      await _store?.close();
-      _store = null;
-
-      EncryptedReplicaStore? candidateStore;
       try {
-        final freshKey = await _keyManager.confirmWipeAndRebootstrap(
-          explicitUserConfirmed: explicitUserConfirmed,
-        );
-        if (_disposed || _lifecycleEpoch != myEpoch) {
-          return const LocalBootstrapOutcome(
-            encryptedReplicaReady: false,
-            keyLossDetected: false,
-            cipherVersion: 'lifecycle_superseded',
-            errorSummary: 'Wipe & re-bootstrap superseded before store open.',
-          );
-        }
-
-        candidateStore = EncryptedReplicaStore(
-          dbPath: dbPath,
-          driver: sqlCipherDriver,
-        );
-        await candidateStore.open(encryptionKeyHex: freshKey);
-
-        if (_disposed || _lifecycleEpoch != myEpoch) {
-          await candidateStore.close();
+        if (_disposed ||
+            _lifecycleEpoch != myEpoch ||
+            ReplicaPathCoordinator.currentWipeGeneration(_canonicalDbPath) !=
+                myWipeGen) {
           return const LocalBootstrapOutcome(
             encryptedReplicaReady: false,
             keyLossDetected: false,
             cipherVersion: 'lifecycle_superseded',
             errorSummary:
-                'Wipe & re-bootstrap superseded before handle publication.',
+                'Wipe & re-bootstrap superseded by newer lifecycle op.',
           );
         }
 
-        _store = candidateStore;
-        return LocalBootstrapOutcome(
-          encryptedReplicaReady: true,
-          keyLossDetected: false,
-          cipherVersion: candidateStore.cipherVersion ?? 'unknown',
-          errorSummary: null,
+        // Wait for any in-flight operations on pre-wipe handles to drain and fail closed,
+        // then close and invalidate every live store handle before deleting DB/WAL/SHM
+        // and rotating the keystore key.
+        await ReplicaPathCoordinator.waitForActiveOpsToDrain(_canonicalDbPath);
+        await ReplicaPathCoordinator.invalidateAndCloseAllLiveStores(
+          _canonicalDbPath,
         );
-      } on WrongKeyOrCorruptDatabaseException catch (err) {
-        await candidateStore?.close();
-        return LocalBootstrapOutcome(
-          encryptedReplicaReady: false,
-          keyLossDetected: true,
-          cipherVersion: 'locked_wrong_key',
-          errorSummary: err.message,
-        );
-      } on KeystoreAccessException catch (err) {
-        await candidateStore?.close();
-        return LocalBootstrapOutcome(
-          encryptedReplicaReady: false,
-          keyLossDetected: false,
-          cipherVersion: 'keystore_unavailable',
-          errorSummary: err.message,
-        );
-      } on InvalidKeyMaterialException catch (err) {
-        await candidateStore?.close();
-        return LocalBootstrapOutcome(
-          encryptedReplicaReady: false,
-          keyLossDetected: true,
-          cipherVersion: 'invalid_key_material',
-          errorSummary: err.message,
-        );
+        for (final svc in dbState.registeredServices) {
+          if (svc._boundWipeGeneration < myWipeGen) {
+            svc._store = null;
+          }
+        }
+
+        if (_disposed ||
+            _lifecycleEpoch != myEpoch ||
+            ReplicaPathCoordinator.currentWipeGeneration(_canonicalDbPath) !=
+                myWipeGen) {
+          return const LocalBootstrapOutcome(
+            encryptedReplicaReady: false,
+            keyLossDetected: false,
+            cipherVersion: 'lifecycle_superseded',
+            errorSummary:
+                'Wipe & re-bootstrap superseded while draining live handles.',
+          );
+        }
+
+        EncryptedReplicaStore? candidateStore;
+        try {
+          final freshKey = await _keyManager.confirmWipeAndRebootstrap(
+            explicitUserConfirmed: explicitUserConfirmed,
+          );
+          if (_disposed ||
+              _lifecycleEpoch != myEpoch ||
+              ReplicaPathCoordinator.currentWipeGeneration(_canonicalDbPath) !=
+                  myWipeGen) {
+            return const LocalBootstrapOutcome(
+              encryptedReplicaReady: false,
+              keyLossDetected: false,
+              cipherVersion: 'lifecycle_superseded',
+              errorSummary: 'Wipe & re-bootstrap superseded before store open.',
+            );
+          }
+
+          candidateStore = EncryptedReplicaStore(
+            dbPath: _canonicalDbPath,
+            driver: sqlCipherDriver,
+          );
+          await candidateStore.openForServiceLifecycle(
+            encryptionKeyHex: freshKey,
+            expectedWipeGeneration: myWipeGen,
+            allowDuringActiveWipe: true,
+          );
+
+          if (_disposed ||
+              _lifecycleEpoch != myEpoch ||
+              ReplicaPathCoordinator.currentWipeGeneration(_canonicalDbPath) !=
+                  myWipeGen) {
+            await candidateStore.invalidateAndCloseForWipe();
+            return const LocalBootstrapOutcome(
+              encryptedReplicaReady: false,
+              keyLossDetected: false,
+              cipherVersion: 'lifecycle_superseded',
+              errorSummary:
+                  'Wipe & re-bootstrap superseded before handle publication.',
+            );
+          }
+
+          _store = candidateStore;
+          _boundWipeGeneration = myWipeGen;
+          return LocalBootstrapOutcome(
+            encryptedReplicaReady: true,
+            keyLossDetected: false,
+            cipherVersion: candidateStore.cipherVersion ?? 'unknown',
+            errorSummary: null,
+          );
+        } on ReplicaHandleInvalidatedException catch (err) {
+          await candidateStore?.invalidateAndCloseForWipe();
+          return LocalBootstrapOutcome(
+            encryptedReplicaReady: false,
+            keyLossDetected: false,
+            cipherVersion: 'lifecycle_superseded',
+            errorSummary: err.message,
+          );
+        } on WrongKeyOrCorruptDatabaseException catch (err) {
+          await candidateStore?.close();
+          return LocalBootstrapOutcome(
+            encryptedReplicaReady: false,
+            keyLossDetected: true,
+            cipherVersion: 'locked_wrong_key',
+            errorSummary: err.message,
+          );
+        } on KeystoreAccessException catch (err) {
+          await candidateStore?.close();
+          return LocalBootstrapOutcome(
+            encryptedReplicaReady: false,
+            keyLossDetected: false,
+            cipherVersion: 'keystore_unavailable',
+            errorSummary: err.message,
+          );
+        } on InvalidKeyMaterialException catch (err) {
+          await candidateStore?.close();
+          return LocalBootstrapOutcome(
+            encryptedReplicaReady: false,
+            keyLossDetected: true,
+            cipherVersion: 'invalid_key_material',
+            errorSummary: err.message,
+          );
+        }
+      } finally {
+        ReplicaPathCoordinator.finishWipeRequest(_canonicalDbPath, myWipeGen);
       }
     });
   }
@@ -314,8 +470,21 @@ class LocalEncryptedFoundationService {
     _disposed = true;
     _lifecycleEpoch += 1;
     await _withDbLifecycleLock(() async {
-      await _store?.close();
+      final ownStore = _store;
       _store = null;
+      await ownStore?.close();
+
+      final dbState = _dbLifecycleStates[_canonicalDbPath];
+      dbState?.registeredServices.remove(this);
+      if (dbState != null &&
+          !dbState.isLive() &&
+          !_anyDbArtifactExistsSync(_canonicalDbPath)) {
+        KeystoreKeyManager.releaseUnusedServiceBinding(
+          storage: _storagePort,
+          keyStorageKey: keyStorageKey,
+          lockIdentity: 'db:$_canonicalDbPath',
+        );
+      }
     });
   }
 }
