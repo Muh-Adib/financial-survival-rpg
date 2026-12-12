@@ -1,6 +1,6 @@
 # Financial Survival RPG
 
-**Current branch checkpoint:** D01–D60 closed; [WP0 consolidated specification candidate](docs/wp0/README.md) is under review. The text below documents the historical Python prototype, not the selected Flutter/Rust/PostgreSQL architecture or permission to run engineering. No implementation/merge/deployment authorized.
+**Current gate:** [Wave 1 decision](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7627234644) clears B06 for Wave 1 only against PR #15 at `e418a19a8bb07d505558272df80bb4164251f3e6`. W1-01 has [independent W1-01 verification](https://github.com/Muh-Adib/financial-survival-rpg/issues/7#issuecomment-7649604539); W1-02 device evidence and W1-03 PostgreSQL acceptance remain separate. Wave 2+ and release/deployment remain gated. The runnable Python example below is a historical reference; it is not the new application.
 
 **Milestone M1-B: tested local ledger, receivables and asset valuation — not a complete MVP or production service.**
 
@@ -26,7 +26,7 @@ The demo creates a disposable in-memory database and runs the PRD's capped credi
 
 ## Architecture and decisions
 
-- Python + SQLite local-first prototype, selected from the PRD's open implementation choices. The Python engine is a portable executable reference for the future mobile/backend implementation; no Flutter or React Native decision is locked in.
+- Python + SQLite local-first prototype, selected from the PRD's open implementation choices. The Python engine is a portable executable reference for the future mobile/backend implementation; the selected application architecture is Flutter and Rust/PostgreSQL, as recorded in WP0.
 - All financial writes through `Engine.post`: `BEGIN IMMEDIATE` serializes writers database-wide (stronger, less concurrent than per-scope locking). Both journals and recovery event creation are committed atomically; invariant failures roll back. Financial and budget postings are independently append-only, with scope-aware keys.
 - Ledger balances are derived, not separately mutable caches. The budget deficit uses a reserved system target that is not a normal Virtual Pocket. No automatic debits to Vault/Bills. Direct protected-pocket use requires explicit approval.
 - One base currency per scope; this reference implements IDR only. `PARTY` is reserved in schema, not enabled in the API.
